@@ -6,7 +6,7 @@ import type { TooltipConfig } from './types.js'
 /** Hover time before the tooltip shows */
 const HOVER_DELAY = 500
 /** Time to move the pointer from the element to the tooltip */
-const LEAVE_DELAY = 150
+const LEAVE_DELAY = 1500
 /** Press time on a touch screen, as long as the system's own long press */
 const PRESS_DELAY = 500
 /** Time the tooltip stays after a long press */

@@ -1,9 +1,40 @@
+@use '../shared/mixins' as *;
+
+$arc-duration: 1333ms;
+$arc-ease: cubic-bezier(.4, 0, .2, 1);
+
+// registered, so that the circle can move to a new value
+@property --progress-value {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+// finished part of the turning circle
+@property --md-progress-arc {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: .25;
+}
+
+/// Round end of an arc
+@function arc-end($angle, $round, $color) {
+    $at: 'calc(var(--_start) + #{$angle})';
+
+    @return 'radial-gradient(circle at calc(50% + var(--_radius) * sin(#{$at})) calc(50% - var(--_radius) * cos(#{$at})), var(#{$color}) calc(var(#{$round}) - .25px), transparent calc(var(#{$round}) + .25px))';
+}
+
 .md-progress {
     // override these to restyle the progress indicators; without a modifier it is a linear one
     --progress-indicator: var(--md-primary);
     --progress-track: var(--md-secondary-container);
     --progress-thickness: 4px;
-    --progress-size: 48px;
+    --progress-size: 40px;
+
+    // browsers that can read the attributes don't need `--progress-value` from the page
+    @supports (width: attr(x type(<length>))) {
+        --progress-value: calc(attr(value type(<number>), 0) / attr(max type(<number>), 1));
+    }
 
     display: block;
     width: 100%;
@@ -36,8 +67,26 @@
     overflow: hidden;
     appearance: none;
     print-color-adjust: exact;
+    // cuts a 4px gap after the bar and rounds the start of the track; without `--progress-value` there is no gap
+    --_side: left;
+    --_to: right;
+    --_bar: calc(var(--progress-value, 0) * 100%);
+    --_round: calc(var(--progress-thickness) / 2);
+    --_rest: calc(var(--_bar) + min(4px, var(--_bar)) + var(--_round));
+    mask:
+        linear-gradient(to var(--_to), #000 var(--_bar), transparent 0),
+        radial-gradient(circle at var(--_side) var(--_rest) top 50%, #000 var(--_round), transparent 0),
+        linear-gradient(to var(--_to), transparent var(--_rest), #000 0);
 
-    &:dir(rtl) { background-position: left; }
+    // where the bar moves to a new value, the gap moves with it
+    @supports selector(::-webkit-progress-value) { transition: --progress-value .25s cubic-bezier(.4, 0, .6, 1); }
+
+    &:dir(rtl) {
+        --_side: right;
+        --_to: left;
+
+        background-position: left;
+    }
 
     &::-webkit-progress-bar {
         background: none;
@@ -50,6 +99,8 @@
         background: var(--progress-indicator);
         border-radius: calc(var(--progress-thickness) / 2);
         box-shadow: none;
+        // Firefox sizes its bar without CSS, so it jumps there
+        transition: inline-size .25s cubic-bezier(.4, 0, .6, 1);
     }
 
     &::-moz-progress-bar {
@@ -58,23 +109,39 @@
         box-shadow: none;
     }
 
-    &:indeterminate {
-        background: linear-gradient(var(--progress-indicator), var(--progress-indicator)) 0 / 46.67% 100% no-repeat var(--progress-track);
-        animation: mdProgressSlide 1.45s infinite linear;
-    }
+    &:indeterminate { @include progress-bars(var(--progress-indicator), var(--progress-track)); }
 
     &.md-progress--circular {
         --_share: var(--progress-value, 0);
+        --_start: 0turn;
 
-        // half a degree and half a pixel of fading smooth the edges
-        background: conic-gradient(var(--progress-indicator) calc(var(--_share) * 360deg), var(--progress-track) calc(var(--_share) * 360deg + min(.5deg, var(--_share) * 100deg)));
+        // the ends are circles on the ring, so the gap of 4px starts after half a circle
+        --_arc: calc(var(--_share) * 1turn);
+        --_radius: calc(50% - var(--progress-thickness) / 2);
+        --_space: min(atan2(calc(var(--progress-thickness) + 4px), calc((var(--progress-size) - var(--progress-thickness)) / 2)), var(--_arc));
+        --_track-start: calc(var(--_arc) + var(--_space));
+        --_track-end: calc(1turn - var(--_space));
+        --_end: min(var(--progress-thickness) / 2, var(--_share) * 1000px);
+        // no ends without a track between them
+        --_track-round: min(var(--progress-thickness) / 2, sin(clamp(0deg, var(--_track-end) - var(--_track-start), 90deg)) * 1000px);
+
+        // half a pixel of fading smooths the edges
+        background:
+            #{arc-end('0deg', '--_end', '--progress-indicator')},
+            #{arc-end('var(--_arc)', '--_end', '--progress-indicator')},
+            #{arc-end('var(--_track-start)', '--_track-round', '--progress-track')},
+            #{arc-end('var(--_track-end)', '--_track-round', '--progress-track')},
+            conic-gradient(from var(--_start), var(--progress-indicator) var(--_arc), transparent 0 var(--_track-start), var(--progress-track) 0 var(--_track-end), transparent 0);
         border-radius: 0;
         mask: radial-gradient(closest-side, transparent calc(100% - var(--progress-thickness) - .5px), #000 calc(100% - var(--progress-thickness)), #000 calc(100% - .5px), transparent);
+        transition: --progress-value .5s cubic-bezier(0, 0, .2, 1);
 
         &:indeterminate {
-            --_share: .25;
+            --_share: var(--md-progress-arc);
+            // the arc grows to both sides while it turns, so one end seems to chase the other
+            --_start: calc(var(--md-progress-arc) * -.5turn);
 
-            animation: mdProgressSpin 1.2s infinite linear;
+            animation: mdProgressArc $arc-duration infinite $arc-ease, mdProgressTurn 4 * $arc-duration infinite $arc-ease, mdProgressSpin calc($arc-duration * 360 / 306) infinite linear;
         }
     }
 
@@ -89,9 +156,12 @@
         &:indeterminate:indeterminate {
             --_share: 1;
 
-            background-size: 100% 100%;
             animation: mdProgressPulse 2s infinite ease-in-out;
         }
+
+        transition: none !important;
+
+        &::-webkit-progress-value { transition: none; }
     }
 
     @media (forced-colors: active) {
@@ -103,15 +173,20 @@
     }
 }
 
-@keyframes mdProgressSlide {
-    from { background-position: -87.5% 0; }
-    to { background-position: 187.5% 0; }
+@include progress-bars-motion;
+
+// from 10 to 270 degrees and back
+@keyframes mdProgressArc {
+    0%, 100% { --md-progress-arc: .0278; }
+    50% { --md-progress-arc: .75; }
+}
+
+@keyframes mdProgressTurn {
+    @for $i from 1 through 8 {
+        #{$i * 12.5%} { transform: rotate(#{$i * 135deg}); }
+    }
 }
 
 @keyframes mdProgressSpin {
-    to { transform: rotate(1turn); }
-}
-
-@keyframes mdProgressPulse {
-    50% { opacity: .4; }
+    to { rotate: 1turn; }
 }

@@ -1,10 +1,10 @@
 /*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { a as applyTheme, e as ensureId, c as componentFunction } from './chunks/component.js';
 import { a as createElem, s as setAttributes } from './chunks/helpers.js';
-import { o as onDismiss, p as placePopup } from './chunks/popup.js';
+import { o as onDismiss, a as placePopup } from './chunks/popup.js';
 
 const HOVER_DELAY = 500;
-const LEAVE_DELAY = 150;
+const LEAVE_DELAY = 1500;
 const PRESS_DELAY = 500;
 const PRESS_DURATION = 1500;
 let current = null;

@@ -65,16 +65,28 @@ export function placePopup(popup: HTMLElement, anchor: Element, options: Omit<Pl
     popup.style.top = popup.style.left = '0'
 
     const view = document.documentElement,
-        { top, left, maxHeight } = place(
+        { top, left, maxHeight, side } = place(
             anchor.getBoundingClientRect(),
             { width: popup.offsetWidth, height: popup.offsetHeight },
             { width: view.clientWidth, height: view.clientHeight },
             { ...options, rtl: getComputedStyle(anchor).direction === 'rtl' }
         )
 
+    // the lists open away from their anchor
+    popup.setAttribute('data-md-side', side)
     popup.style.top = `${top}px`
     popup.style.left = `${left}px`
     if (maxHeight !== null) popup.style.maxHeight = `${maxHeight}px`
+}
+
+/** Places an open menu, or list of a select, next to its anchor */
+export function placeList(list: HTMLElement, anchor: Element): void {
+    placePopup(list, anchor, { gap: 4, align: 'start', side: 'below' })
+
+    // the items don't shrink with an opening list, which would show a scrollbar; offsets ignore that
+    const bottom = Math.max(0, ...Array.from(list.children, child => (child as HTMLElement).offsetTop + (child as HTMLElement).offsetHeight))
+
+    list.style.overflowY = bottom > list.clientHeight ? 'auto' : 'hidden'
 }
 
 /**
@@ -101,10 +113,11 @@ export function onDismiss(popup: HTMLElement, anchor: Element, dismiss: () => vo
 
 /** Scrolls a popup as little as needed to show one of its items, without scrolling the page */
 export function revealItem(popup: HTMLElement, item: HTMLElement): void {
-    const box = popup.getBoundingClientRect(), rect = item.getBoundingClientRect()
+    // offsets, as the sizes on the screen still change while the popup opens
+    const top = item.offsetTop - MARGIN, bottom = item.offsetTop + item.offsetHeight + MARGIN
 
-    if (rect.top < box.top + MARGIN) popup.scrollTop -= box.top + MARGIN - rect.top
-    else if (rect.bottom > box.bottom - MARGIN) popup.scrollTop += rect.bottom - box.bottom + MARGIN
+    if (top < popup.scrollTop) popup.scrollTop = top
+    else if (bottom > popup.scrollTop + popup.clientHeight) popup.scrollTop = bottom - popup.clientHeight
 }
 
 /** Finds items by typing: letters typed quickly form a word, and the same letter again moves on */

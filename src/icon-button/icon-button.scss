@@ -22,22 +22,20 @@
     &--filled {
         --ibtn-container: var(--md-primary);
         --ibtn-on-container: var(--md-on-primary);
-        // not `highest`: the icon has less than 4.5:1 contrast on it in some dark themes
-        --ibtn-unselected-container: var(--md-surface-container-high);
-        --ibtn-on-unselected-container: var(--md-primary);
+        --ibtn-unselected-container: var(--md-surface-container);
+        --ibtn-on-unselected-container: var(--md-on-surface-variant);
         --ibtn-on-selected-container: var(--ibtn-on-container);
     }
 
     &--tonal {
         --ibtn-container: var(--md-secondary-container);
         --ibtn-on-container: var(--md-on-secondary-container);
-        --ibtn-unselected-container: var(--md-surface-container-highest);
-        --ibtn-on-unselected-container: var(--md-on-surface-variant);
-        --ibtn-on-selected-container: var(--ibtn-on-container);
+        --ibtn-selected-container: var(--md-secondary);
+        --ibtn-on-selected-container: var(--md-on-secondary);
     }
 
     &--outlined {
-        --ibtn-outline: var(--md-outline);
+        --ibtn-outline: var(--md-outline-variant);
         --ibtn-selected-container: var(--md-inverse-surface);
         --ibtn-on-selected-container: var(--md-inverse-on-surface);
     }
@@ -51,7 +49,6 @@
     border: 1px solid var(--ibtn-outline);
     border-radius: var(--ibtn-radius);
     box-shadow: none;
-    transition: color .15s linear, background-color .15s linear;
     @include button-reset;
 
     // 48px touch target: 4px around the button and its 1px border
@@ -75,7 +72,13 @@
         color: var(--ibtn-on-selected-container);
         background: var(--ibtn-selected-container);
         border-color: transparent;
+        border-radius: min(12px, var(--ibtn-radius));
     }
+
+    @include press-shape(var(--ibtn-radius));
+    transition: border-radius .2s $spring, color .15s linear, background-color .15s linear;
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
 
     &:focus-visible {
         outline: 2px solid var(--ibtn-focus);

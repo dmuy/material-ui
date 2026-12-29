@@ -73,10 +73,8 @@
 		.demo-row + .demo-row { border-top: 1px solid var(--md-outline-variant); }
 		.demo-row h3 { margin: 0; color: var(--md-on-surface-variant); font-size: 14px; font-weight: 400; line-height: 20px; }
 		.demo-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
-		/* the filled field starts where the border of the outlined one next to it does */
 		.demo-items:has(> .md-text-field) { align-items: end; }
 		.demo-items:has(> .md-text-field > p) { align-items: start; }
-		.demo-items > .md-text-field:not(.md-text-field--outlined) { margin-top: 8px; }
 		.demo-items > .md-progress:not(.md-progress--circular) { flex: 1; max-width: 320px; margin-right: 16px; }
 		.demo-control { display: inline-flex; align-items: center; min-width: 136px; cursor: pointer; }
 		.demo-control:has(:disabled) { cursor: default; }
@@ -873,6 +871,35 @@ This is the fifth line.</textarea>
 							<hr>
 							<a class="md-menu__item" href="#button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Go to buttons</a>
 							<button type="button" class="md-menu__item" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Delete<span class="md-menu__trailing">Del</span></button>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Density</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-density0">0</button>
+						<div class="md-menu" id="menu-density0" style="--menu-density: 0">
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 1</button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Item 2<span class="md-menu__trailing">Ctrl+C</span></button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 3</button>
+						</div>
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-density-1">-1</button>
+						<div class="md-menu" id="menu-density-1" style="--menu-density: -1">
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 1</button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Item 2<span class="md-menu__trailing">Ctrl+C</span></button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 3</button>
+						</div>
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-density-2">-2</button>
+						<div class="md-menu" id="menu-density-2" style="--menu-density: -2">
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 1</button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Item 2<span class="md-menu__trailing">Ctrl+C</span></button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 3</button>
+						</div>
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-density-3">-3</button>
+						<div class="md-menu" id="menu-density-3" style="--menu-density: -3">
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 1</button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Item 2<span class="md-menu__trailing">Ctrl+C</span></button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Item 3</button>
 						</div>
 					</div>
 				</div>

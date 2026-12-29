@@ -18,7 +18,8 @@ const DEFAULTS = Object.freeze({
 });
 const OPEN_CLASS = "mdtoast--open";
 const MODAL_CLASS = "mdtoast--modal";
-const ANIMATION_DURATION = 250;
+const ANIMATION_DURATION = 150;
+const HIDE_DURATION = 100;
 const DRAG_SLOP = 8;
 const DISMISS_FRACTION = 0.35;
 const FLING_VELOCITY = 0.5;
@@ -77,7 +78,7 @@ class MDToast {
       const callbacks = this.options.callbacks;
       if (callbacks && callbacks.hidden) callbacks.hidden.call(this);
       if (callback) callback.call(this);
-    }, ANIMATION_DURATION);
+    }, HIDE_DURATION);
   }
   build() {
     const opts = this.options, toast = document.createElement("div"), message = document.createElement("div");

@@ -13,6 +13,9 @@
     initial-value: 16px;
 }
 
+// the handle goes a little too far and comes back
+$overshoot: cubic-bezier(.175, .885, .32, 1.275);
+
 .md-switch {
     // override these to restyle the switches
     --sw-container: var(--md-surface-container-highest);
@@ -44,16 +47,20 @@
     // It is 16px, 24px when on and 28px while pressed.
     background: radial-gradient(circle at var(--md-switch-position) 50%, var(--_handle) calc(var(--md-switch-handle) - .5px), transparent var(--md-switch-handle)) border-box;
     background-color: var(--sw-container);
-    transition: color .15s linear, background-color .15s linear, --md-switch-handle .2s cubic-bezier(.2, 0, 0, 1), --md-switch-position .2s cubic-bezier(.2, 0, 0, 1);
+    transition: color .067s linear, background-color .067s linear, --md-switch-handle .25s $standard, --md-switch-position .3s $overshoot;
 
     // the tint follows the handle
     &::after {
         mask-position: 0 50%;
-        transition: opacity .15s linear, mask-position .2s cubic-bezier(.2, 0, 0, 1);
+        transition: opacity .15s linear, mask-position .3s $overshoot;
     }
 
     &:is(:hover, :focus-visible, :active) { color: var(--sw-active-outline); }
-    &:active { --md-switch-handle: 14.25px; }
+    &:active {
+        --md-switch-handle: 14.25px;
+
+        transition: color .067s linear, background-color .067s linear, --md-switch-handle .1s linear, --md-switch-position .3s $overshoot;
+    }
 
     &:checked {
         --_handle: var(--sw-on-selected);

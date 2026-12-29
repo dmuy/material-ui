@@ -9,7 +9,7 @@ const MIN_START_DEG = 90;
 const MIN_DEG_INCR = 6;
 const END_DEG = 360;
 const VIEW_ANIM_SPEED = 350;
-const HIDE_ANIM_SPEED = 300;
+const HIDE_ANIM_SPEED = 200;
 const FORMAT_24H = "hh:mm";
 const DEFAULTS = Object.freeze({
   timeFormat: "hh:mm:ss.000",
@@ -168,7 +168,6 @@ class MDTimePicker {
       wrapper: createElem("div", { class: "mdtp__wrapper", tabindex: -1, role: "dialog", "aria-modal": "true", "aria-label": "Select time" }),
       timeHolder: {
         wrapper: createElem("section", { class: "mdtp__time_holder" }),
-        headline: createElem("div", { class: "mdtp__headline" }, "Select time"),
         hour: spinButton("mdtp__time_h", "Hour", 23),
         dots: createElem("span", { class: "mdtp__timedots", "aria-hidden": "true" }, ":"),
         minute: spinButton("mdtp__time_m", "Minute", 59),
@@ -181,6 +180,7 @@ class MDTimePicker {
         clock: {
           wrapper: createElem("div", { class: "mdtp__clock" }),
           dot: createElem("span", { class: "mdtp__clock_dot" }),
+          hand: createElem("span", { class: "mdtp__hand" }),
           hours: createElem("div", { class: "mdtp__hour_holder", role: "listbox", "aria-label": "Hour" }),
           minutes: createElem("div", { class: "mdtp__minute_holder", role: "listbox", "aria-label": "Minute" })
         },
@@ -192,6 +192,8 @@ class MDTimePicker {
         }
       }
     };
+    /** Clockwise angle of the clock hand; not reduced to one turn, so that it takes the shortest way */
+    this.handAngle = 0;
     /** Hour digits with their clockwise angle from 12 o'clock, used to map pointer positions */
     this.hourPositions = [];
     /** Pointer currently dragging the clock hand */
@@ -271,6 +273,7 @@ class MDTimePicker {
     this.timepicker.clockHolder.clock.hours.querySelectorAll(".mdtp__digit").forEach((div) => {
       setSelected(div, Number(div.dataset.hour) === selectedH);
     });
+    this.moveHand();
   }
   /**
    * Sets the minute value of the selected time
@@ -285,6 +288,7 @@ class MDTimePicker {
     this.timepicker.clockHolder.clock.minutes.querySelectorAll(".mdtp__digit").forEach((div) => {
       setSelected(div, Number(div.dataset.minute) === value);
     });
+    this.moveHand();
   }
   /**
    * Sets the time period of the selected time
@@ -450,7 +454,7 @@ class MDTimePicker {
    */
   setup() {
     const picker = this.timepicker, wrapper = picker.wrapper, time = picker.timeHolder, clock = picker.clockHolder, is24hour = this.config.is24hour;
-    time.wrapper.append(time.headline, time.hour, time.dots, time.minute);
+    time.wrapper.append(time.hour, time.dots, time.minute);
     if (!is24hour) {
       time.am_pm.append(time.am, time.pm);
       time.wrapper.appendChild(time.am_pm);
@@ -478,7 +482,7 @@ class MDTimePicker {
       clock.clock.minutes.appendChild(minute);
     }
     this.bindClockPointer();
-    clock.clock.wrapper.append(clock.clock.dot, clock.clock.hours, clock.clock.minutes);
+    clock.clock.wrapper.append(clock.clock.dot, clock.clock.hand, clock.clock.hours, clock.clock.minutes);
     clock.wrapper.appendChild(clock.clock.wrapper);
     if (this.config.clearBtn) clock.buttonsHolder.wrapper.appendChild(clock.buttonsHolder.btnClear);
     clock.buttonsHolder.wrapper.append(clock.buttonsHolder.btnCancel, clock.buttonsHolder.btnOk);
@@ -515,6 +519,7 @@ class MDTimePicker {
     const { timeHolder, clockHolder } = this.timepicker, { hours, minutes } = clockHolder.clock;
     this.activeView = view;
     this.setDisabled(view);
+    this.moveHand();
     toggleClass(timeHolder.hour, "active", view === "hours");
     toggleClass(timeHolder.minute, "active", view === "minutes");
     hours.classList.add("animate");
@@ -531,6 +536,13 @@ class MDTimePicker {
       if (view !== "minutes") minutes.classList.add("hidden");
       minutes.classList.remove("animate");
     }, view === "minutes" ? 20 : VIEW_ANIM_SPEED);
+  }
+  /** Turns the clock hand to the selected hour or minute, whichever is shown */
+  moveHand() {
+    const { hour, minute } = this.selected, { hand } = this.timepicker.clockHolder.clock, hours = this.activeView === "hours", angle = hours ? hour % 12 * HOUR_DEG_INCR : minute * MIN_DEG_INCR;
+    this.handAngle += ((angle - this.handAngle) % END_DEG + END_DEG * 1.5) % END_DEG - END_DEG / 2;
+    hand.style.transform = `rotate(${this.handAngle}deg)`;
+    toggleClass(hand, "inner", hours && this.config.is24hour && hour > 0 && hour < 13);
   }
   /**
    * Hour and minute boxes: focus or click shows their dial, and the arrow and Page keys change their value

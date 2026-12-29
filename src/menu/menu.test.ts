@@ -33,6 +33,20 @@ afterEach(() => {
 })
 
 describe('mdMenu()', () => {
+    it('scrolls only when the items are taller than the menu', () => {
+        mdMenu()
+        Object.defineProperty($('menu'), 'clientHeight', { value: 100 })
+        Object.defineProperty($('delete'), 'offsetHeight', { value: 44, configurable: true })
+        Object.defineProperty($('delete'), 'offsetTop', { value: 52, configurable: true })
+        $('button').click()
+        expect($('menu').style.overflowY).toBe('hidden')
+
+        $('button').click()
+        Object.defineProperty($('delete'), 'offsetTop', { value: 200 })
+        $('button').click()
+        expect($('menu').style.overflowY).toBe('auto')
+    })
+
     it('sets the roles and opens on a click', () => {
         const shown = vi.fn(), hidden = vi.fn()
 

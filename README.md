@@ -265,9 +265,8 @@ Methods, called as `mdtimepicker(target, 'name', ...args)`: `show`, `hide`, `set
 ### Styling
 ```css
 .mdtp__wrapper {
-  --mdtp-primary: #00639b;            /* hand, selected digit, buttons */
-  --mdtp-primary-container: #cde5ff;  /* active hour or minute box */
-  --mdtp-period: #e6f0fa;             /* selected AM/PM */
+  --mdtp-primary: #00639b;  /* hand, active hour or minute box, buttons */
+  --mdtp-period: #cde5ff;   /* selected AM/PM */
 }
 ```
 See [src/timepicker/timepicker.scss](src/timepicker/timepicker.scss) for the full list.
@@ -422,6 +421,7 @@ An open menu, select list or tooltip is above everything else on the page, also 
   --menu-container: #eef1f6;  /* background */
   --menu-on-container: #1a1c1e;
   --menu-radius: 8px;
+  --menu-density: -2;         /* closer items: from 0 to -3 */
   max-width: 320px;
 }
 ```
@@ -483,6 +483,7 @@ With the keyboard, Enter, Space, the arrows or typing open the list. The arrows,
   --select-container: #eef1f6;
   --select-selected: #cde5ff;
   --select-on-selected: #001d32;
+  --select-density: -2;      /* closer options: from 0 to -3 */
 }
 ```
 See [src/select/select.scss](src/select/select.scss) for the full list.
@@ -675,7 +676,7 @@ import '@dmuy/material-ui/button.css'
 | `md-button md-button--outlined` | Outlined |
 | `md-button md-button--elevated` | Elevated |
 
-For a leading icon, put an inline `<svg>` before the text. It is sized to 18px and takes the text color, unless the `<svg>` has its own `fill`.
+For a leading icon, put an inline `<svg>` before the text. It is sized to 20px and takes the text color, unless the `<svg>` has its own `fill`.
 
 Disable a `<button>` with `disabled`. A link has no `disabled`: remove its `href` and add `role="link" aria-disabled="true"`. `aria-disabled` only changes the look, so a `<button>` with it still reacts to clicks.
 
@@ -753,7 +754,7 @@ Put the `<label>`, the `<input>` or `<textarea>`, and the optional `<p>` directl
 
 For a multi-line field, use a `<textarea>` and set its height with `rows`. A label that is too long for one line ends in "…".
 
-Show an error with `aria-invalid="true"`. It colors the border, the label and the text below. Link that text with `aria-describedby`, so that screen readers read it:
+Show an error with `aria-invalid="true"`. It colors the background or border, the label and the text below. Link that text with `aria-describedby`, so that screen readers read it:
 ```html
 <!-- Vue -->
 <div class="md-text-field md-text-field--outlined">
@@ -768,7 +769,7 @@ Disable it with `disabled` on the input.
 ```css
 .md-text-field {
   --tf-container: #e6e0e9;  /* background */
-  --tf-focus: #00639b;      /* line, cursor and label with focus */
+  --tf-focus: #00639b;      /* cursor, and focus outline of a select */
   --tf-radius: 8px;
 }
 ```
@@ -865,7 +866,7 @@ import '@dmuy/material-ui/progress.css'
 
 Without a `value` it is indeterminate: it keeps moving. With reduced motion it fades in and out instead.
 
-**The circular one needs the value twice**, because CSS can't read `value` in every browser. Set `--progress-value` to the finished part, from 0 to 1. Without it the circle stays empty. Keep `value` too, for screen readers. With a `max`, divide by it:
+**The circular one needs the value twice**, because CSS can't read `value` in every browser. Set `--progress-value` to the finished part, from 0 to 1. Without it the circle stays empty in some browsers. On the linear one it is optional: those browsers then show the gap between the bar and the track too. Keep `value` too, for screen readers. With a `max`, divide by it:
 ```html
 <!-- Vue -->
 <progress class="md-progress md-progress--circular" :value="done" :max="total" :style="{ '--progress-value': done / total }" aria-label="Uploading"></progress>
@@ -877,7 +878,7 @@ Without a `value` it is indeterminate: it keeps moving. With reduced motion it f
   --progress-indicator: #00639b;
   --progress-track: #cde5ff;
   --progress-thickness: 4px;
-  --progress-size: 48px;  /* diameter of the circular one */
+  --progress-size: 40px;  /* diameter of the circular one */
 }
 ```
 See [src/progress/progress.scss](src/progress/progress.scss) for the full list. The linear one is as wide as its container. Set another `width` with a class.
@@ -912,3 +913,5 @@ npm test
 npm run build
 ```
 Open `demo/index.html` after a build.
+
+Before you add or change a component, read [GUIDELINES.md](GUIDELINES.md): the Material Design 3 values, motion and conventions to follow.

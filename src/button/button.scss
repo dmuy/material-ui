@@ -24,7 +24,10 @@
         --btn-on-container: var(--md-on-secondary-container);
     }
 
-    &--outlined { --btn-outline: var(--md-outline); }
+    &--outlined {
+        --btn-on-container: var(--md-on-surface-variant);
+        --btn-outline: var(--md-outline-variant);
+    }
 
     &--elevated {
         --btn-container: var(--md-surface-container-low);
@@ -36,26 +39,19 @@
 // repeated to win over a page's own styles, such as `button:hover:not(:disabled)`
 .md-button.md-button.md-button {
     gap: 8px;
-    // Material 3 paddings, less the 1px border
-    padding: 0 11px;
+    // 16px with the border
+    padding: 0 15px;
     color: var(--btn-on-container);
     background: var(--btn-container);
     border: 1px solid var(--btn-outline);
     border-radius: var(--btn-radius);
     box-shadow: var(--btn-shadow);
     @include button-reset;
+    @include press-shape(var(--btn-radius));
 
     > svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    &:has(> svg) { padding-inline-end: 15px; }
-
-    &:is(.md-button--filled, .md-button--tonal, .md-button--outlined, .md-button--elevated) {
-        padding: 0 23px;
-
-        &:has(> svg) { padding-inline-start: 15px; }
+        width: 20px;
+        height: 20px;
     }
 
     &:focus-visible {

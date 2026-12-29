@@ -40,4 +40,4 @@ export const DEFAULTS: Readonly<DialogConfig> = Object.freeze({
 })
 
 /** Duration of the hide transition (ms); matches the stylesheet */
-export const HIDE_DURATION = 200
+export const HIDE_DURATION = 150

@@ -34,15 +34,20 @@
         inset: -2px;
         background-color: var(--_mark);
         mask: $check-mark center / 100% 100% no-repeat;
-        transform: scale(0);
-        transition: transform .15s cubic-bezier(.2, 0, 0, 1);
+        // drawn from left to right: scaled, such a small mark moves by parts of a pixel, which looks like shaking
+        clip-path: inset(0 100% 0 0);
+        // hidden once the box behind it has faded
+        transition: clip-path 0s .05s;
     }
 
     &:is(:checked, :indeterminate) {
         color: var(--cb-selected);
         background-color: currentColor;
 
-        &::before { transform: none; }
+        &::before {
+            clip-path: inset(0);
+            transition: clip-path .25s $standard;
+        }
     }
 
     &:indeterminate::before { mask: linear-gradient(#000, #000) center / 10px 2px no-repeat; }

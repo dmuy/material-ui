@@ -31,7 +31,6 @@ export declare class MDTimePicker {
         wrapper: HTMLDivElement;
         timeHolder: {
             wrapper: HTMLElement;
-            headline: HTMLDivElement;
             hour: HTMLSpanElement;
             dots: HTMLSpanElement;
             minute: HTMLSpanElement;
@@ -44,6 +43,7 @@ export declare class MDTimePicker {
             clock: {
                 wrapper: HTMLDivElement;
                 dot: HTMLSpanElement;
+                hand: HTMLSpanElement;
                 hours: HTMLDivElement;
                 minutes: HTMLDivElement;
             };
@@ -55,6 +55,8 @@ export declare class MDTimePicker {
             };
         };
     };
+    /** Clockwise angle of the clock hand; not reduced to one turn, so that it takes the shortest way */
+    private handAngle;
     private hTimeout;
     private mTimeout;
     private visibilityTimeout;
@@ -157,6 +159,8 @@ export declare class MDTimePicker {
      * @param view View name
      */
     private switchView;
+    /** Turns the clock hand to the selected hour or minute, whichever is shown */
+    private moveHand;
     /**
      * Hour and minute boxes: focus or click shows their dial, and the arrow and Page keys change their value
      * @param box Hour or minute box

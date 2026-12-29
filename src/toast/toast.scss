@@ -1,10 +1,9 @@
 @use 'sass:list';
 @use '../shared/mixins' as *;
 
-// Material 3 motion: emphasized easing; durations match ANIMATION_DURATION in vars.ts
-$ease-decelerate: cubic-bezier(.05, .7, .1, 1);
-$ease-accelerate: cubic-bezier(.3, 0, .8, .15);
-$duration: .25s;
+// match ANIMATION_DURATION and HIDE_DURATION in vars.ts
+$duration: .15s;
+$hide-duration: .1s;
 // Material 3 elevation level 3
 $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
 
@@ -57,7 +56,9 @@ $types: (
     pointer-events: auto;
     touch-action: auto;
     transform: none;
-    transition: transform $duration $ease-decelerate, opacity $duration linear;
+    // room for the shadow
+    clip-path: inset(-16px);
+    transition: transform $duration $standard, clip-path $duration $standard, opacity $duration linear;
     will-change: transform;
     z-index: 100002;
 
@@ -98,6 +99,7 @@ $types: (
 
         // Material 3 opacity on focus and press: 10%
         @include state-layer($active: .1);
+        @include press-shape;
 
         // 48px touch target
         &::before {
@@ -123,10 +125,11 @@ $types: (
 
     &.mdt--load {
         opacity: 0;
-        transition: transform $duration $ease-accelerate, opacity $duration linear;
+        // it grows from its edge of the screen, and only fades when it leaves
+        transition: opacity $hide-duration linear, clip-path 0s $hide-duration;
 
-        &[data-position^='bottom'] { transform: translateY(100%); }
-        &[data-position^='top'] { transform: translateY(-100%); }
+        &[data-position^='bottom'] { clip-path: inset(100% -16px -16px); }
+        &[data-position^='top'] { clip-path: inset(-16px -16px 100%); }
     }
 }
 
@@ -147,9 +150,11 @@ $types: (
 @media (prefers-reduced-motion: reduce) {
     .mdtoast,
     .mdtoast.mdt--load[data-position] {
-        transform: none;
+        clip-path: none;
         transition: opacity $duration linear;
     }
+
+    .mdtoast.mdt--load[data-position] { transition-duration: $hide-duration; }
 }
 
 body.mdtoast--modal {

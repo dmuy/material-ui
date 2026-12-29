@@ -36,7 +36,7 @@ const DEFAULTS = Object.freeze({
   textField: "item",
   callbacks: null
 });
-const HIDE_DURATION = 200;
+const HIDE_DURATION = 150;
 
 function createButton(className, text) {
   const button = createElem("button", { type: "button", class: className });

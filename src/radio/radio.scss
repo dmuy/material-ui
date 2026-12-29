@@ -30,12 +30,13 @@
     // The dot is a background in the same box as the ring, so it is always centered on it. As an element of its own
     // it would be rounded to whole pixels separately, and be off-center on a screen scaled to 125%.
     background: radial-gradient(circle, currentColor calc(var(--md-radio-dot) - .5px), transparent var(--md-radio-dot)) border-box;
-    transition: color .15s linear, --md-radio-dot .2s cubic-bezier(.2, 0, 0, 1);
+    transition: color .05s linear, --md-radio-dot .05s linear;
 
     &:checked {
         --md-radio-dot: 5.25px;
 
         color: var(--radio-selected);
+        transition: color .05s linear, --md-radio-dot .3s $emphasized-decelerate;
     }
 
     &:focus-visible {

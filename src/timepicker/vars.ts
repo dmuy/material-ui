@@ -25,7 +25,7 @@ export const END_DEG = 360
 export const VIEW_ANIM_SPEED = 350
 
 /** Duration of the hide animation (ms) */
-export const HIDE_ANIM_SPEED = 300
+export const HIDE_ANIM_SPEED = 200
 
 /** Format used when `is24hour` is set and no `format` is given */
 export const FORMAT_24H = 'hh:mm'

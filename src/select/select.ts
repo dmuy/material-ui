@@ -1,6 +1,6 @@
 import { applyTheme, ensureId } from '../shared/component.js'
 import { createElem, setAttributes, toggleClass } from '../shared/helpers.js'
-import { isCharacter, onDismiss, placePopup, revealItem, Typeahead } from '../shared/popup.js'
+import { isCharacter, onDismiss, placeList, revealItem, Typeahead } from '../shared/popup.js'
 import type { SelectConfig } from './types.js'
 
 /** Options that Page Up and Page Down move by */
@@ -76,6 +76,7 @@ export class Select {
         // Safari doesn't focus a button on a click
         button.focus({ preventScroll: true })
         this.isOpen = true
+        list.classList.remove('md-select--keyboard')
         this.build()
         this.active = element.options[element.selectedIndex] || this.choices[0] || null
         list.showPopover()
@@ -253,7 +254,7 @@ export class Select {
         const { element, list } = this
 
         list.style.width = `${element.offsetWidth}px`
-        placePopup(list, element, { gap: 4, align: 'start', side: 'below' })
+        placeList(list, element)
     }
 
     private markActive(): void {
@@ -349,6 +350,7 @@ export class Select {
 
         e.preventDefault()
         this.show()
+        this.list.classList.add('md-select--keyboard')
 
         if (this.isOpen && index >= 0) {
             this.active = choices[index]

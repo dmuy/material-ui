@@ -13,4 +13,4 @@ export declare const BUTTONS: Readonly<{
 /** Default configuration */
 export declare const DEFAULTS: Readonly<DialogConfig>;
 /** Duration of the hide transition (ms); matches the stylesheet */
-export declare const HIDE_DURATION = 200;
+export declare const HIDE_DURATION = 150;

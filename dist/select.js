@@ -1,7 +1,7 @@
 /*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { a as applyTheme, e as ensureId, c as componentFunction } from './chunks/component.js';
 import { a as createElem, s as setAttributes, t as toggleClass } from './chunks/helpers.js';
-import { T as Typeahead, i as isCharacter, o as onDismiss, p as placePopup, r as revealItem } from './chunks/popup.js';
+import { T as Typeahead, i as isCharacter, o as onDismiss, p as placeList, r as revealItem } from './chunks/popup.js';
 
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
@@ -123,6 +123,7 @@ class Select {
       }
       e.preventDefault();
       this.show();
+      this.list.classList.add("md-select--keyboard");
       if (this.isOpen && index >= 0) {
         this.active = choices[index];
         this.markActive();
@@ -163,6 +164,7 @@ class Select {
     if (this.isOpen || !element.isConnected || element.matches(":disabled")) return;
     button.focus({ preventScroll: true });
     this.isOpen = true;
+    list.classList.remove("md-select--keyboard");
     this.build();
     this.active = element.options[element.selectedIndex] || this.choices[0] || null;
     list.showPopover();
@@ -283,7 +285,7 @@ class Select {
   position() {
     const { element, list } = this;
     list.style.width = `${element.offsetWidth}px`;
-    placePopup(list, element, { gap: 4, align: "start", side: "below" });
+    placeList(list, element);
   }
   markActive() {
     const index = this.active ? this.active.index : -1, row = this.rows[index];

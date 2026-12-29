@@ -1,7 +1,7 @@
 /*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { a as applyTheme, e as ensureId, c as componentFunction } from './chunks/component.js';
 import { s as setAttributes } from './chunks/helpers.js';
-import { T as Typeahead, i as isCharacter, o as onDismiss, p as placePopup, r as revealItem } from './chunks/popup.js';
+import { T as Typeahead, i as isCharacter, o as onDismiss, p as placeList, r as revealItem } from './chunks/popup.js';
 
 class Menu {
   constructor(element, config) {
@@ -147,7 +147,7 @@ class Menu {
     (_a = this.config.events.shown) == null ? void 0 : _a.call(this, this);
   }
   position() {
-    placePopup(this.element, this.opener, { gap: 4, align: "start", side: "below" });
+    placeList(this.element, this.opener);
   }
   /** Items that can be chosen */
   get items() {

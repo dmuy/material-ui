@@ -1,6 +1,6 @@
 import { applyTheme, ensureId } from '../shared/component.js'
 import { setAttributes } from '../shared/helpers.js'
-import { isCharacter, onDismiss, placePopup, revealItem, Typeahead } from '../shared/popup.js'
+import { isCharacter, onDismiss, placeList, revealItem, Typeahead } from '../shared/popup.js'
 import type { MenuConfig } from './types.js'
 
 /** A menu that opens from a button; its items are the page's own buttons and links */
@@ -118,7 +118,7 @@ export class Menu {
     }
 
     private position(): void {
-        placePopup(this.element, this.opener, { gap: 4, align: 'start', side: 'below' })
+        placeList(this.element, this.opener)
     }
 
     /** Items that can be chosen */

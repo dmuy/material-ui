@@ -23,7 +23,7 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
     font-family: Roboto, sans-serif;
     font-size: 14px;
     background-color: rgba(0,0,0,.32);
-    transition: background-color .28s ease;
+    transition: background-color .2s linear;
     // above the dialog, which can hold the input
     z-index: 100001;
 
@@ -31,12 +31,10 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
         // override these to restyle only the time picker
         --mdtp-primary: var(--md-primary);
         --mdtp-on-primary: var(--md-on-primary);
-        --mdtp-primary-container: var(--md-primary-container);
-        --mdtp-on-primary-container: var(--md-on-primary-container);
-        --mdtp-period: var(--md-secondary-container);
-        --mdtp-on-period: var(--md-on-secondary-container);
-        --mdtp-surface: var(--md-surface-container-high);
-        --mdtp-surface-highest: var(--md-surface-container-highest);
+        --mdtp-period: var(--md-primary-container);
+        --mdtp-on-period: var(--md-on-primary-container);
+        --mdtp-surface: var(--md-surface-container);
+        --mdtp-surface-lowest: var(--md-surface-container-lowest);
         --mdtp-on-surface: var(--md-on-surface);
         --mdtp-on-surface-variant: var(--md-on-surface-variant);
         --mdtp-error: var(--md-error);
@@ -47,11 +45,11 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
         margin: auto;
         display: flex;
         flex-direction: column;
-        width: 328px;
+        width: 304px;
         height: fit-content;
         max-height: calc(100% - 16px);
         box-sizing: border-box;
-        padding: 24px 24px 20px;
+        padding: 12px;
         opacity: 1;
         outline: none;
         user-select: none;
@@ -59,31 +57,23 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
         background-color: var(--mdtp-surface);
         border-radius: 28px;
         box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
-        transition: transform .28s cubic-bezier(.2, 0, 0, 1), opacity .2s ease;
+        transition: transform .4s $emphasized-decelerate, opacity .2s linear;
         overflow-x: hidden;
         overflow-y: auto;
 
         &.animate {
             transform: scale(.92);
             opacity: 0;
+            transition: transform .2s $emphasized-accelerate, opacity .2s linear;
         }
     }
 
     .mdtp__time_holder {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) auto;
+        grid-template-columns: 100px 16px 100px auto;
+        justify-content: center;
         align-items: center;
         flex-shrink: 0;
-
-        .mdtp__headline {
-            grid-column: 1 / -1;
-            margin-bottom: 20px;
-            font-size: 12px;
-            font-weight: 500;
-            line-height: 16px;
-            letter-spacing: .5px;
-            color: var(--mdtp-on-surface-variant);
-        }
 
         .mdtp__time_h,
         .mdtp__time_m {
@@ -91,26 +81,30 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 80px;
+            height: 120px;
+            box-sizing: border-box;
             font-size: 57px;
             line-height: 64px;
             letter-spacing: -.25px;
-            border-radius: 8px;
-            background-color: var(--mdtp-surface-highest);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            background-color: var(--mdtp-surface-lowest);
             cursor: pointer;
             overflow: hidden;
-            transition: background-color .2s linear, color .2s linear;
+            transition: border-color .15s linear, color .15s linear;
             @include state-layer;
             @include focus-ring;
 
             &.active {
-                color: var(--mdtp-on-primary-container);
-                background-color: var(--mdtp-primary-container);
+                font-weight: 500;
+                color: var(--mdtp-primary);
+                border-color: currentColor;
+
+                @media (forced-colors: active) { border-color: Highlight; }
             }
         }
 
         .mdtp__timedots {
-            width: 24px;
             font-size: 57px;
             line-height: 64px;
             text-align: center;
@@ -120,10 +114,10 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
         .mdtp__ampm {
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            width: 52px;
-            height: 80px;
-            margin-left: 12px;
+            gap: 8px;
+            width: 56px;
+            height: 120px;
+            margin-left: 8px;
 
             button {
                 position: relative;
@@ -138,15 +132,17 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
                 letter-spacing: .15px;
                 color: var(--mdtp-on-surface-variant);
                 border: 0;
-                border-radius: 8px;
-                background-color: var(--mdtp-surface-highest);
+                border-radius: 28px;
+                background-color: var(--mdtp-surface-lowest);
                 cursor: pointer;
                 overflow: hidden;
-                transition: background-color .2s linear, color .2s linear;
                 @include state-layer;
                 @include focus-ring;
+                @include press-shape;
+                transition: border-radius .2s $spring, background-color .15s linear, color .15s linear;
 
                 &.active {
+                    border-radius: 16px;
                     color: var(--mdtp-on-period);
                     background-color: var(--mdtp-period);
                 }
@@ -165,9 +161,9 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
             flex-shrink: 0;
             width: 256px;
             height: 256px;
-            margin: 36px 0 24px;
+            margin: 12px 0;
             border-radius: 50%;
-            background-color: var(--mdtp-surface-highest);
+            background-color: var(--mdtp-surface-lowest);
             cursor: pointer;
             // the hand is dragged with touch too, so don't let the browser scroll or zoom
             touch-action: none;
@@ -187,6 +183,48 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
                 z-index: 3;
             }
 
+            // from the center to the middle of the handle; it turns with a slight overshoot
+            .mdtp__hand {
+                position: absolute;
+                bottom: 50%;
+                left: calc(50% - 1px);
+                width: 2px;
+                height: 96px;
+                background-color: var(--mdtp-primary);
+                transform-origin: bottom;
+                transition: transform .2s cubic-bezier(.3, 1.4, .6, 1), height .2s $standard;
+
+                &::before {
+                    content: '';
+                    position: absolute;
+                    top: -24px;
+                    left: -23px;
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 50%;
+                    background-color: inherit;
+                    transition: scale .2s $standard;
+                }
+
+                // the ring of 1 to 12 in 24-hour mode
+                &.inner {
+                    height: 68px;
+
+                    &::before { scale: calc(40 / 48); }
+                }
+            }
+
+            @media (forced-colors: active) {
+                .mdtp__hand,
+                .mdtp__clock_dot,
+                .mdtp__digit.active span {
+                    --mdtp-primary: Highlight;
+                    --mdtp-on-primary: HighlightText;
+
+                    forced-color-adjust: none;
+                }
+            }
+
             .mdtp__hour_holder,
             .mdtp__minute_holder {
                 position: absolute;
@@ -195,7 +233,7 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
                 height: 100%;
                 opacity: 1;
                 transform: scale(1);
-                transition: transform .35s cubic-bezier(.2, 0, 0, 1), opacity .35s ease;
+                transition: transform .35s $standard, opacity .35s $standard;
                 overflow: hidden;
 
                 &.hidden { display: none; }
@@ -231,31 +269,16 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
                     margin-left: 8px;
                     text-align: center;
                     border-radius: 50%;
-                    transition: background-color .2s, color .15s;
-                }
-
-                // the hand: from the centre to the middle of the selection handle, which covers its end
-                &.active:before {
-                    content: '';
-                    display: block;
-                    position: absolute;
-                    top: calc(50% - 1px);
-                    right: 0;
-                    height: 2px;
-                    width: calc(100% - 32px);
-                    background-color: var(--mdtp-primary);
+                    transition: color .15s linear;
                 }
 
                 &.active {
                     z-index: 2;
 
-                    span {
-                        color: var(--mdtp-on-primary);
-                        background-color: var(--mdtp-primary);
-                    }
+                    span { color: var(--mdtp-on-primary); }
                 }
 
-                &.digit--disabled span {
+                &.digit--disabled:not(.active) span {
                     opacity: .38;
                     cursor: not-allowed;
                 }
@@ -272,8 +295,6 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
                         line-height: 40px;
                         margin-left: 4px;
                     }
-
-                    &.active:before { width: calc(100% - 24px); }
                 }
             }
 
@@ -302,6 +323,7 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
         justify-content: flex-end;
         align-self: stretch;
         gap: 8px;
+        padding: 4px 0;
 
         .mdtp__button {
             position: relative;
@@ -323,6 +345,7 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
             overflow: hidden;
             @include state-layer;
             @include focus-ring;
+            @include press-shape;
 
             &.clear-btn {
                 margin-right: auto;
@@ -347,32 +370,41 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
 
 body[mdtimepicker-display='on'] { overflow: hidden; }
 
+@media (prefers-reduced-motion: reduce) {
+    .mdtimepicker {
+        &,
+        *,
+        *::before,
+        *::after { transition: none !important; }
+    }
+}
+
 // landscape: time selector on the left, dial on the right
-@media (max-height: 540px) and (min-width: 560px) {
+@media (max-height: 540px) and (min-width: 588px) {
     .mdtimepicker {
         .mdtp__wrapper {
             flex-direction: row;
             align-items: flex-start;
             width: fit-content;
+            padding: 24px;
         }
 
         .mdtp__time_holder {
-            width: 216px;
-            grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+            grid-template-columns: 100px 16px 100px;
 
             .mdtp__ampm {
                 grid-column: 1 / -1;
                 width: auto;
                 flex-direction: row;
-                height: 40px;
-                margin: 12px 0 0;
+                height: 56px;
+                margin: 16px 0 0;
             }
         }
 
         .mdtp__clock_holder {
             margin-left: 52px;
 
-            .mdtp__clock { margin: 0 0 16px; }
+            .mdtp__clock { margin: 0 0 20px; }
         }
     }
 }

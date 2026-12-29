@@ -21,7 +21,10 @@ export const OPEN_CLASS = 'mdtoast--open'
 export const MODAL_CLASS = 'mdtoast--modal'
 
 /** Duration of the enter and exit transitions (ms); matches the stylesheet */
-export const ANIMATION_DURATION = 250
+export const ANIMATION_DURATION = 150
+
+/** Hide animation time (in milliseconds) */
+export const HIDE_DURATION = 100
 
 /** Swipe to dismiss: drag distance (px) before a drag starts */
 export const DRAG_SLOP = 8

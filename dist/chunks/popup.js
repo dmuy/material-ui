@@ -38,15 +38,21 @@ function place(anchor, popup, view, { gap, align, side, rtl }) {
 function placePopup(popup, anchor, options) {
   popup.style.maxHeight = "";
   popup.style.top = popup.style.left = "0";
-  const view = document.documentElement, { top, left, maxHeight } = place(
+  const view = document.documentElement, { top, left, maxHeight, side } = place(
     anchor.getBoundingClientRect(),
     { width: popup.offsetWidth, height: popup.offsetHeight },
     { width: view.clientWidth, height: view.clientHeight },
     __spreadProps(__spreadValues({}, options), { rtl: getComputedStyle(anchor).direction === "rtl" })
   );
+  popup.setAttribute("data-md-side", side);
   popup.style.top = `${top}px`;
   popup.style.left = `${left}px`;
   if (maxHeight !== null) popup.style.maxHeight = `${maxHeight}px`;
+}
+function placeList(list, anchor) {
+  placePopup(list, anchor, { gap: 4, align: "start", side: "below" });
+  const bottom = Math.max(0, ...Array.from(list.children, (child) => child.offsetTop + child.offsetHeight));
+  list.style.overflowY = bottom > list.clientHeight ? "auto" : "hidden";
 }
 function onDismiss(popup, anchor, dismiss) {
   const outside = (e) => !(e.target instanceof Node && popup.contains(e.target)), onPointerdown = (e) => {
@@ -64,9 +70,9 @@ function onDismiss(popup, anchor, dismiss) {
   };
 }
 function revealItem(popup, item) {
-  const box = popup.getBoundingClientRect(), rect = item.getBoundingClientRect();
-  if (rect.top < box.top + MARGIN) popup.scrollTop -= box.top + MARGIN - rect.top;
-  else if (rect.bottom > box.bottom - MARGIN) popup.scrollTop += rect.bottom - box.bottom + MARGIN;
+  const top = item.offsetTop - MARGIN, bottom = item.offsetTop + item.offsetHeight + MARGIN;
+  if (top < popup.scrollTop) popup.scrollTop = top;
+  else if (bottom > popup.scrollTop + popup.clientHeight) popup.scrollTop = bottom - popup.clientHeight;
 }
 class Typeahead {
   constructor() {
@@ -104,4 +110,4 @@ function isCharacter(e) {
   return e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
 }
 
-export { Typeahead as T, isCharacter as i, onDismiss as o, placePopup as p, revealItem as r };
+export { Typeahead as T, placePopup as a, isCharacter as i, onDismiss as o, placeList as p, revealItem as r };

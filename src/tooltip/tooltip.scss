@@ -1,3 +1,5 @@
+@use '../shared/mixins' as *;
+
 .md-tooltip {
     // override these to restyle the tooltips
     --tip-container: var(--md-inverse-surface);
@@ -25,13 +27,25 @@
     border: 1px solid transparent;
     border-radius: var(--tip-radius);
     overflow: hidden auto;
-    animation: md-tooltip-in .1s linear;
 
+    &:popover-open { animation: md-tooltip-in .15s $standard-decelerate; }
     &:not(:popover-open) { display: none; }
 
-    @media (prefers-reduced-motion: reduce) { animation: none; }
+    // only where a closing popover can stay on top of the page; elsewhere it closes at once
+    @supports (overlay: auto) {
+        &:not(:popover-open) {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .1s linear, display .1s allow-discrete, overlay .1s allow-discrete;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &:popover-open { animation: none; }
+        &:not(:popover-open) { transition: none; }
+    }
 }
 
 @keyframes md-tooltip-in {
-    from { opacity: 0; }
+    from { opacity: 0; transform: scale(.8); }
 }

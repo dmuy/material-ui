@@ -1,3 +1,13 @@
+// Material 3 easing, as in Google's Material Web: standard for small changes, emphasized for the rest.
+// Decelerate enters the screen, accelerate leaves it, and the plain ones stay on it or come back.
+$standard: cubic-bezier(.2, 0, 0, 1);
+$standard-decelerate: cubic-bezier(0, 0, 0, 1);
+$emphasized: cubic-bezier(.3, 0, 0, 1);
+$emphasized-decelerate: cubic-bezier(.05, .7, .1, 1);
+$emphasized-accelerate: cubic-bezier(.3, 0, .8, .15);
+// Google's default spring, over 250ms
+$spring: cubic-bezier(.4, .6, .2, 1);
+
 // check mark of the checkboxes (18 × 18, centered)
 $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9 7 12.5l7.5-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
 
@@ -19,6 +29,16 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     &:hover::after { opacity: .08; }
     &:focus-visible::after,
     &:active::after { opacity: $active; }
+}
+
+/// Corners that get squarer on press and spring back
+/// @param {Length} $radius Radius of the corners at rest
+@mixin press-shape($radius: 20px) {
+    transition: border-radius .2s $spring;
+
+    &:active:not(:disabled, [aria-disabled='true']) { border-radius: min(8px, #{$radius}); }
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
 /// Layout of the button components. Include it in a single class, so that a page's classes can still change it.
@@ -53,6 +73,9 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     // over the 1px border too
     @include state-layer(-1px);
 
+    // stays pressed while its menu is open
+    &[aria-expanded='true']::after { opacity: .12; }
+
     > svg {
         display: block;
         flex: none;
@@ -81,12 +104,12 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     &[hidden] { display: none; }
 }
 
-/// No moving parts for people who prefer reduced motion. Include it after the transitions.
+/// No moving parts for people who prefer reduced motion, also in states with their own transition
 @mixin control-reduced-motion {
     @media (prefers-reduced-motion: reduce) {
         &,
         &::before,
-        &::after { transition: none; }
+        &::after { transition: none !important; }
     }
 }
 
@@ -106,7 +129,7 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     cursor: pointer;
     // a checked state is drawn with backgrounds, which browsers don't print by default
     print-color-adjust: exact;
-    transition: color .15s linear, background-color .15s linear;
+    transition: color .05s linear, background-color .05s linear;
     -webkit-tap-highlight-color: transparent;
     @include state-layer($touch);
 
@@ -134,36 +157,59 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     max-width: min(280px, 100vw - 16px);
 }
 
-/// Look of a popup list: the menu, and the list of the select
+/// Look and motion of a popup list: the menu, and the list of the select. Include `popup-keyframes` in the file too.
 /// @param {String} $name Prefix of the component's variables
 @mixin popup-list($name) {
     position: fixed;
     inset: auto;
     margin: 0;
-    padding: 8px 0;
-    font: 400 14px/20px Roboto, sans-serif;
+    // the items have the space above and below
+    padding: 0 4px;
+    font: 500 14px/20px Roboto, sans-serif;
     letter-spacing: .1px;
     text-align: start;
     text-transform: none;
     white-space: normal;
     color: var(--#{$name}-on-container);
     background: var(--#{$name}-container);
-    // shown in high-contrast mode only
-    border: 1px solid transparent;
-    background-clip: border-box;
-    border-radius: var(--#{$name}-radius);
+    border: 0;
+    // it grows away from its button or field, and the items spread; the corners keep their shape
+    border-radius: var(--#{$name}-radius) / calc(var(--#{$name}-radius) / var(--md-popup-height));
+    transform: scaleY(var(--md-popup-height));
+    transform-origin: top;
     // Material 3 elevation level 2
     box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
-    outline: none;
+    // shown in high-contrast mode only
+    outline: 1px solid transparent;
+    outline-offset: -1px;
     overflow: hidden auto;
     overscroll-behavior: contain;
-    animation: md-popup-in .12s cubic-bezier(.05, .7, .1, 1);
+
+    &[data-md-side='above'] { transform-origin: bottom; }
+    &:popover-open { animation: md-popup-in .25s $spring, md-popup-fade .1s linear; }
 
     // without the script, a list stays hidden
-    &:not(:popover-open) { display: none; }
+    &:not(:popover-open) {
+        --md-popup-height: .15;
 
-    @media (prefers-reduced-motion: reduce) { animation: none; }
+        display: none;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    // only where a closing popover can stay on top of the page; elsewhere it closes at once
+    @supports (overlay: auto) {
+        &:not(:popover-open) { transition: opacity .1s linear, --md-popup-height .1s linear, display .1s allow-discrete, overlay .1s allow-discrete; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &:popover-open { animation: none; }
+        &:not(:popover-open) { transition: none; }
+    }
 }
+
+/// Keeps an item of a popup list from being squeezed while the list grows
+@mixin popup-unsqueezed { scale: 1 calc(1 / var(--md-popup-height)); }
 
 /// Look of an item in a popup list
 /// @param {String} $name Prefix of the component's variables
@@ -171,15 +217,16 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
     max-width: none;
     height: auto;
-    min-height: 48px;
-    margin: 0;
-    padding: 8px 12px;
+    // from 0 to -3: each step is 4px less
+    min-height: calc(44px + 4px * var(--#{$name}-density));
+    margin: 4px 0;
+    padding: 6px 12px;
     font: inherit;
     letter-spacing: inherit;
     text-align: start;
@@ -191,7 +238,7 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     color: var(--#{$name}-on-container);
     background: none;
     border: 0;
-    border-radius: 0;
+    border-radius: 4px;
     box-shadow: none;
     opacity: 1;
     outline: none;
@@ -199,16 +246,34 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+    @include popup-unsqueezed;
     @include state-layer;
 
     &[hidden] { display: none; }
+}
+
+/// Rounder corners for the first and last item, parallel to those of the list
+/// @param {String} $name Prefix of the component's variables
+/// @param {String} $item Class of the items
+@mixin popup-ends($name, $item) {
+    --_end: max(4px, var(--#{$name}-radius) - 4px);
+
+    > #{$item}:first-child {
+        border-top-left-radius: var(--_end);
+        border-top-right-radius: var(--_end);
+    }
+
+    > #{$item}:last-child {
+        border-bottom-left-radius: var(--_end);
+        border-bottom-right-radius: var(--_end);
+    }
 }
 
 @mixin popup-divider($name) {
     box-sizing: content-box;
     width: auto;
     height: 0;
-    margin: 8px 0;
+    margin: 4px 12px;
     border: 0;
     border-top: 1px solid var(--#{$name}-outline);
     background: none;
@@ -216,8 +281,82 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
 }
 
 @mixin popup-keyframes {
+    // height of an opening list, as a share of the full one. Registered, so that it can grow.
+    @property --md-popup-height {
+        syntax: '<number>';
+        inherits: true;
+        initial-value: 1;
+    }
+
     @keyframes md-popup-in {
-        from { opacity: 0; transform: scale(.96); }
+        from { --md-popup-height: .15; }
+    }
+
+    @keyframes md-popup-fade {
+        from { opacity: 0; }
+    }
+}
+
+/// The two moving bars of an indeterminate linear progress indicator. Include `progress-bars-motion` in the file too.
+/// @param {Color} $indicator Color of the bars
+/// @param {Color} $track Color behind them
+@mixin progress-bars($indicator, $track) {
+    background:
+        linear-gradient(90deg, transparent calc(var(--md-progress-x1) - var(--md-progress-w1)), $indicator 0 calc(var(--md-progress-x1) + var(--md-progress-w1)), transparent 0),
+        linear-gradient(90deg, transparent calc(var(--md-progress-x2) - var(--md-progress-w2)), $indicator 0 calc(var(--md-progress-x2) + var(--md-progress-w2)), transparent 0)
+        $track;
+    // 4px between each bar and the track
+    mask:
+        linear-gradient(90deg, #000 calc(var(--md-progress-x1) - var(--md-progress-w1) - 4px), transparent 0 calc(var(--md-progress-x1) - var(--md-progress-w1)), #000 0 calc(var(--md-progress-x1) + var(--md-progress-w1)), transparent 0 calc(var(--md-progress-x1) + var(--md-progress-w1) + 4px), #000 0),
+        linear-gradient(90deg, #000 calc(var(--md-progress-x2) - var(--md-progress-w2) - 4px), transparent 0 calc(var(--md-progress-x2) - var(--md-progress-w2)), #000 0 calc(var(--md-progress-x2) + var(--md-progress-w2)), transparent 0 calc(var(--md-progress-x2) + var(--md-progress-w2) + 4px), #000 0);
+    mask-composite: intersect;
+    animation: mdProgressX1 2s infinite linear, mdProgressW1 2s infinite linear, mdProgressX2 2s infinite linear, mdProgressW2 2s infinite linear;
+
+    // a full bar that fades in place
+    @media (prefers-reduced-motion: reduce) { animation: mdProgressPulse 2s infinite ease-in-out; }
+}
+
+/// Motion of `progress-bars`, with the curves of Google's Material Web
+@mixin progress-bars-motion {
+    // center and half the width of each bar: registered, so that they can move
+    @each $name in x1, w1, x2, w2 {
+        @property --md-progress-#{$name} {
+            syntax: '<percentage>';
+            inherits: false;
+            initial-value: 50%;
+        }
+    }
+
+    @keyframes mdProgressX1 {
+        0% { --md-progress-x1: -95.167%; }
+        20% { --md-progress-x1: -95.167%; animation-timing-function: cubic-bezier(.5, 0, .701732, .495819); }
+        59.15% { --md-progress-x1: -11.496%; animation-timing-function: cubic-bezier(.302435, .381352, .55, .956352); }
+        100% { --md-progress-x1: 105.444%; }
+    }
+
+    @keyframes mdProgressW1 {
+        0% { --md-progress-w1: 4%; }
+        36.65% { --md-progress-w1: 4%; animation-timing-function: cubic-bezier(.334731, .12482, .785844, 1); }
+        69.15% { --md-progress-w1: 33.074%; animation-timing-function: cubic-bezier(.06, .11, .6, 1); }
+        100% { --md-progress-w1: 4%; }
+    }
+
+    @keyframes mdProgressX2 {
+        0% { --md-progress-x2: -4.889%; animation-timing-function: cubic-bezier(.15, 0, .515058, .409685); }
+        25% { --md-progress-x2: 32.763%; animation-timing-function: cubic-bezier(.31033, .284058, .8, .733712); }
+        48.35% { --md-progress-x2: 79.497%; animation-timing-function: cubic-bezier(.4, .627035, .6, .902026); }
+        100% { --md-progress-x2: 155.389%; }
+    }
+
+    @keyframes mdProgressW2 {
+        0% { --md-progress-w2: 4%; animation-timing-function: cubic-bezier(.205028, .057051, .57661, .453971); }
+        19.15% { --md-progress-w2: 22.855%; animation-timing-function: cubic-bezier(.152313, .196432, .648374, 1.00432); }
+        44.15% { --md-progress-w2: 36.398%; animation-timing-function: cubic-bezier(.257759, -.003163, .211762, 1.38179); }
+        100% { --md-progress-w2: 4%; }
+    }
+
+    @keyframes mdProgressPulse {
+        50% { opacity: .4; }
     }
 }
 
@@ -225,7 +364,10 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
 /// @param {String} $name Prefix of the component's variables
 /// @param {String} $panel Class of the panel
 /// @param {String} $open Class that shows the sheet
-@mixin sheet-modal($name, $panel, $open) {
+/// @param {Number} $duration Time to enter
+/// @param {Function} $enter Easing to enter
+/// @param {Function} $leave Easing to leave
+@mixin sheet-modal($name, $panel, $open, $duration, $enter, $leave) {
     position: fixed;
     inset: 0;
     display: block;
@@ -256,13 +398,13 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
         position: absolute;
         // Material 3 elevation level 1
         box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
-        // Material 3 motion: emphasized accelerate to leave, and decelerate to enter
-        transition: .2s cubic-bezier(.3, 0, .8, .15);
+        // as long as SHEET_HIDE_DURATION in sheet.ts
+        transition: .2s $leave;
     }
 
     &#{$open} #{$panel} {
-        transition-duration: .3s;
-        transition-timing-function: cubic-bezier(.05, .7, .1, 1);
+        transition-duration: $duration;
+        transition-timing-function: $enter;
     }
 
     @media (prefers-reduced-motion: reduce) {

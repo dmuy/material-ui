@@ -36,7 +36,8 @@
     }
 
     &:not(.md-side-sheet--standard) {
-        @include sheet-modal('sheet', '.md-side-sheet__panel', '.md-side-sheet--open');
+        // emphasized both ways: it stops just off screen, from where it can come back
+        @include sheet-modal('sheet', '.md-side-sheet__panel', '.md-side-sheet--open', .5s, $emphasized, $emphasized);
 
         // moved with its position instead of a transform, which would hold the inline date picker in the sheet
         .md-side-sheet__panel {
@@ -47,7 +48,8 @@
             height: auto;
             border-start-start-radius: var(--sheet-radius);
             border-end-start-radius: var(--sheet-radius);
-            transition-property: inset-inline;
+            // Safari doesn't animate `inset-inline`
+            transition-property: left, right;
         }
 
         &.md-side-sheet--drawer .md-side-sheet__panel {

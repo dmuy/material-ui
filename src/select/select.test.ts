@@ -57,6 +57,19 @@ describe('mdSelect()', () => {
         expect(rows()[4].parentElement?.getAttribute('role')).toBe('group')
     })
 
+    it('marks the active option for keyboard users only', () => {
+        const marked = () => document.querySelector('.md-select')!.classList.contains('md-select--keyboard')
+
+        mdSelect()
+        button().click()
+        expect(marked()).toBe(false)
+        key('ArrowDown')
+        expect(marked()).toBe(true)
+        key('Escape')
+        button().click()
+        expect(marked()).toBe(false)
+    })
+
     it('selects with the keyboard and fires input and change once', () => {
         const events: string[] = []
 

@@ -1,9 +1,5 @@
 @use '../shared/mixins' as *;
 
-// Material 3 motion: emphasized easing
-$ease: cubic-bezier(.2, 0, 0, 1);
-$ease-decelerate: cubic-bezier(.05, .7, .1, 1);
-$ease-accelerate: cubic-bezier(.3, 0, .8, .15);
 // Material 3 elevation level 3
 $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
 
@@ -20,7 +16,7 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
         margin-top: -9px;
         border: 2px solid var(--dlg-on-surface-variant);
         border-radius: 2px;
-        transition: background-color .15s linear, border-color .15s linear;
+        transition: background-color .05s linear, border-color .05s linear;
     }
 
     #{$input}:checked + label::before {
@@ -39,11 +35,15 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
         margin-top: -9px;
         background-color: var(--dlg-on-primary);
         mask: $check-mark center / 18px 18px no-repeat;
-        transform: scale(0);
-        transition: transform .15s $ease;
+        // drawn from left to right, as in checkbox.scss
+        clip-path: inset(0 100% 0 0);
+        transition: clip-path 0s .05s;
     }
 
-    #{$input}:checked + label::after { transform: scale(1); }
+    #{$input}:checked + label::after {
+        clip-path: inset(0);
+        transition: clip-path .25s $standard;
+    }
 }
 
 .du-dialog {
@@ -69,7 +69,7 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
     visibility: hidden;
     opacity: 0;
     background-color: transparent;
-    transition: background-color .2s linear, opacity .15s linear, visibility 0s linear .2s;
+    transition: background-color .15s linear, opacity .15s linear, visibility 0s linear .15s;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
@@ -92,10 +92,16 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
         border-radius: var(--dlg-radius);
         box-shadow: $shadow;
         outline: none;
-        transform: translateY(-16px) scale(.92);
-        transform-origin: top center;
-        transition: transform .2s $ease-accelerate;
+        // it unrolls while it slides down, and rolls up again
+        transform: translateY(-50px);
+        transition: transform .15s $emphasized-accelerate;
+        animation: dlg-out .15s $emphasized-accelerate;
         overflow: hidden;
+
+        > :not(.dlg-loader) {
+            opacity: 0;
+            transition: opacity .1s linear;
+        }
     }
 
     // linear progress indicator (`setLoading`)
@@ -126,10 +132,8 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
             position: absolute;
             top: 0;
             left: 0;
-            width: 46.67%;
+            width: 100%;
             height: 100%;
-            background-color: var(--dlg-primary);
-            transform: translateX(-100%);
         }
     }
 
@@ -336,10 +340,13 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
                 background-color: var(--dlg-primary);
                 border-radius: 50%;
                 transform: scale(0);
-                transition: transform .2s $ease;
+                transition: transform .05s linear;
             }
 
-            &:checked + .dlg-select-lbl::after { transform: scale(1); }
+            &:checked + .dlg-select-lbl::after {
+                transform: scale(1);
+                transition: transform .3s $emphasized-decelerate;
+            }
         }
 
         // checkbox
@@ -420,6 +427,7 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
         outline: none;
         cursor: pointer;
         @include state-layer;
+        @include press-shape;
 
         &:focus-visible {
             outline: 2px solid var(--dlg-primary);
@@ -444,34 +452,52 @@ $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
 
         .dlg-wrapper {
             transform: none;
-            transition: transform .4s $ease-decelerate;
+            transition: transform .5s $emphasized;
+            animation: dlg-in .5s $emphasized;
+
+            > :not(.dlg-loader) {
+                opacity: 1;
+                transition: opacity .2s linear .05s;
+            }
         }
     }
 
-    &.dlg--pulse .dlg-wrapper { animation: dlgPulse .2s $ease; }
+    // with the first animation still in the list, it doesn't start again
+    &.dlg--pulse .dlg-wrapper { animation: dlg-in .5s $emphasized, dlgPulse .2s $standard; }
 
     &.dlg--loading {
         .dlg-loader { transform: scaleY(1); }
-        .loading-indicator { animation: dlgLoading 1.45s infinite linear; }
+        .loading-indicator { @include progress-bars(var(--dlg-primary), transparent); }
     }
+}
+
+// the 16px are room for the shadow
+@keyframes dlg-in {
+    from { clip-path: inset(0 0 65% round var(--dlg-radius)); }
+    to { clip-path: inset(-16px round calc(var(--dlg-radius) + 16px)); }
+}
+
+@keyframes dlg-out {
+    from { clip-path: inset(-16px round calc(var(--dlg-radius) + 16px)); }
+    to { clip-path: inset(0 0 65% round var(--dlg-radius)); }
 }
 
 @keyframes dlgPulse {
     50% { transform: scale(1.02); }
 }
 
-@keyframes dlgLoading {
-    0% { transform: translateX(-100%); }
-    50% { transform: translateX(25%); }
-    100% { transform: translateX(225%); }
-}
+@include progress-bars-motion;
 
 @media (prefers-reduced-motion: reduce) {
     .du-dialog,
     .du-dialog .dlg-wrapper,
+    .du-dialog .dlg-wrapper > *,
     .du-dialog.dlg--open .dlg-wrapper {
-        transition-duration: .01ms;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+        animation: none !important;
     }
 
-    .du-dialog.dlg--pulse .dlg-wrapper { animation: none; }
+    .du-dialog label::before,
+    .du-dialog label::after { transition: none !important; }
 }

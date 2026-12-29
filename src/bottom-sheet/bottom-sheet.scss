@@ -13,7 +13,7 @@
 
 // repeated to win over a page's own `div` and `button` styles
 .md-bottom-sheet.md-bottom-sheet.md-bottom-sheet {
-    @include sheet-modal('bsheet', '.md-bottom-sheet__panel', '.md-bottom-sheet--open');
+    @include sheet-modal('bsheet', '.md-bottom-sheet__panel', '.md-bottom-sheet--open', .4s, $emphasized-decelerate, $emphasized-accelerate);
 
     .md-bottom-sheet__panel {
         @include sheet-panel('bsheet');
@@ -23,7 +23,7 @@
         width: auto;
         max-width: var(--bsheet-width);
         height: auto;
-        max-height: calc(100% - 56px);
+        max-height: calc(100% - 72px);
         margin: 0 auto;
         padding: 0;
         border-radius: var(--bsheet-radius) var(--bsheet-radius) 0 0;
@@ -32,6 +32,11 @@
         transition-property: transform;
         // dragging moves the sheet, except on the content, which scrolls
         touch-action: none;
+
+        @media (min-width: 640px) {
+            max-width: min(var(--bsheet-width), 100% - 112px);
+            max-height: calc(100% - 56px);
+        }
     }
 
     &.md-bottom-sheet--open .md-bottom-sheet__panel { transform: none; }

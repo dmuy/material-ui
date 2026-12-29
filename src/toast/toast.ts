@@ -1,5 +1,5 @@
 import { applyDark, mergeOptions } from '../shared/helpers.js'
-import { ANIMATION_DURATION, DEFAULTS, DISMISS_FRACTION, DRAG_SLOP, FLING_VELOCITY, MODAL_CLASS, OPEN_CLASS } from './vars.js'
+import { ANIMATION_DURATION, DEFAULTS, DISMISS_FRACTION, DRAG_SLOP, FLING_VELOCITY, HIDE_DURATION, MODAL_CLASS, OPEN_CLASS } from './vars.js'
 import type { ToastConfig, ToastOptions } from './types.js'
 
 let defaults: ToastOptions = {}
@@ -84,7 +84,7 @@ export class MDToast {
 
             if (callbacks && callbacks.hidden) callbacks.hidden.call(this)
             if (callback) callback.call(this)
-        }, ANIMATION_DURATION)
+        }, HIDE_DURATION)
     }
 
     private build(): HTMLDivElement {

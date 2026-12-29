@@ -35,6 +35,8 @@ export declare function place(anchor: {
 }, { gap, align, side, rtl }: PlacementOptions): Placement;
 /** Places an open popover next to its anchor */
 export declare function placePopup(popup: HTMLElement, anchor: Element, options: Omit<PlacementOptions, 'rtl'>): void;
+/** Places an open menu, or list of a select, next to its anchor */
+export declare function placeList(list: HTMLElement, anchor: Element): void;
 /**
  * Calls back on a press outside the popup, a scroll outside it and a window resize
  * @returns Function that stops listening

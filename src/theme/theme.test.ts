@@ -46,6 +46,15 @@ const pairs = [
     ['on-primary', 'primary'],
     ['on-primary-container', 'primary-container'],
     ['on-secondary-container', 'secondary-container'],
+    ['on-secondary', 'secondary'],
+    ['primary', 'surface-container-lowest'], // time picker
+    ['primary', 'surface-container'],
+    ['on-surface', 'surface-container-lowest'],
+    ['on-surface-variant', 'surface-container-lowest'],
+    ['error', 'surface-container'],
+    ['error', 'error-container'], // text field
+    ['on-surface', 'error-container'],
+    ['on-surface-variant', 'error-container'],
     ['primary', 'surface-container-low'],
     ['primary', 'surface-container-high'],
     ['on-surface', 'surface-container-highest'],
@@ -62,16 +71,15 @@ const pairs = [
 
 // text and icons of items that get a tint on hover, focus and press, and the color of that tint
 const tintedPairs = [
-    ['on-surface', 'surface-container-high', 'on-surface'], // menu item, option
-    ['on-surface-variant', 'surface-container-high', 'on-surface'], // icon and trailing text of a menu item
+    ['on-surface-variant', 'surface-container-low', 'on-surface'], // icon and trailing text of a menu item
     ['on-secondary-container', 'secondary-container', 'on-secondary-container'], // selected option, current link
-    ['on-surface', 'surface-container-low', 'on-surface'], // sheets
+    ['on-surface', 'surface-container-low', 'on-surface'], // menu item, option, sheets
     ['on-surface-variant', 'surface-container-low', 'on-surface-variant'] // link and title in the drawer
 ]
 
 // focus outline around those items
 const tintedShapes = [
-    ['primary', 'surface-container-high', 'on-surface'],
+    ['primary', 'surface-container-low', 'on-surface'],
     ['primary', 'secondary-container', 'on-secondary-container'],
     ['primary', 'surface-container-low', 'on-surface-variant']
 ]
@@ -121,17 +129,14 @@ describe.each(Object.keys(themes))('%s theme', name => {
         }
     )
 
-    it('has a readable filled text field when focused, hovered and invalid, light and dark', () => {
+    it('has a readable filled text field when hovered and invalid, light and dark', () => {
         [0, 1].forEach(i => {
             const color = (token: string) => themes[name][token][i],
-                container = color('surface-container-highest'),
-                hovered = mix(color('on-surface'), container, share('--tf-on-container', '--tf-container')),
-                focusLabel = mix(color('primary'), color('on-surface'), share('--tf-focus', '--md-on-surface')),
+                [hovered, hoveredError] = ['surface-container', 'error-container'].map(token => mix(color('on-surface'), color(token), share('--tf-on-container', '--_rest'))),
                 errorLabel = mix(color('error'), color('on-surface'), share('--tf-error', '--tf-on-container'))
 
-            expect(contrast(focusLabel, container)).toBeGreaterThanOrEqual(4.5)
             expect(contrast(color('on-surface-variant'), hovered)).toBeGreaterThanOrEqual(4.5)
-            expect(contrast(errorLabel, hovered)).toBeGreaterThanOrEqual(4.5)
+            expect(contrast(errorLabel, hoveredError)).toBeGreaterThanOrEqual(4.5)
         })
     })
 

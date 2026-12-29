@@ -53,7 +53,9 @@ describe('mdTooltip()', () => {
         vi.advanceTimersByTime(1000)
         expect(open('save')).toBe(true)
         pointer(popup, 'pointerleave')
-        vi.advanceTimersByTime(200)
+        vi.advanceTimersByTime(1400)
+        expect(open('save')).toBe(true)
+        vi.advanceTimersByTime(100)
         expect(open('save')).toBe(false)
     })
 

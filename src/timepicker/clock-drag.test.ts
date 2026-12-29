@@ -58,6 +58,29 @@ afterEach(() => {
     document.body.innerHTML = ''
 })
 
+describe('clock hand', () => {
+    it('turns the shortest way, also past 12', () => {
+        const picker = setup('11:00 AM'),
+            { hand } = picker.timepicker.clockHolder.clock,
+            angle = () => Number(/-?\d+/.exec(hand.style.transform)![0]),
+            start = angle()
+
+        picker.setHour(13)
+        expect(angle() - start).toBe(60)
+        picker.setHour(11)
+        expect(angle()).toBe(start)
+    })
+
+    it('is shorter for the inner ring of the 24-hour dial', () => {
+        const picker = setup('12:00', { is24hour: true }),
+            { hand } = picker.timepicker.clockHolder.clock
+
+        expect(hand.classList.contains('inner')).toBe(true)
+        picker.setHour(0)
+        expect(hand.classList.contains('inner')).toBe(false)
+    })
+})
+
 describe('clock hand dragging', () => {
     it('moves the hour hand while dragging and switches to minutes on release', () => {
         const picker = setup('10:00 AM'), hours = picker.timepicker.clockHolder.clock.hours
