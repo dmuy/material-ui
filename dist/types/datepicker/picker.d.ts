@@ -220,7 +220,8 @@ export declare class DatePicker {
      */
     private close;
     /**
-     * Positions an inline date picker below the input, or above it if it doesn't fit below
+     * Positions an inline date picker below the input, or above it if it doesn't fit below.
+     * It stays on the screen, over the input if there is no room around it
      */
     private position;
     /**

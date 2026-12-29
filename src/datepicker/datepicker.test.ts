@@ -589,6 +589,34 @@ describe('show and hide', () => {
         expect(document.activeElement).toBe(other)
     })
 
+    it.each([
+        ['below, along the left edge of the input', { left: 20, top: 100 }, { left: '20px', top: '140px', bottom: '' }],
+        ['along the right edge of the input if it is too far right', { left: 700, top: 100 }, { left: '510px', top: '140px', bottom: '' }],
+        ['above if it does not fit below', { left: 20, top: 700 }, { left: '20px', top: '', bottom: '100px' }],
+        ['inside the left edge of a narrow screen', { left: 100, top: 20, screen: [375, 800] }, { left: '8px', top: '60px', bottom: '' }],
+        ['inside the bottom of a short screen', { left: 20, top: 300, screen: [1000, 600] }, { left: '20px', top: '200px', bottom: '' }],
+        ['at the top of a screen shorter than the picker', { left: 20, top: 100, screen: [1000, 390] }, { left: '20px', top: '0px', bottom: '' }],
+    ] as [string, { left: number, top: number, screen?: number[] }, object][])('inline: opens %s', (_, { left, top, screen = [1000, 800] }, expected) => {
+        const el = input()
+
+        duDatepicker(el, { inline: true })
+
+        const picker = pickerOf(el), { container, wrapper } = picker.datepicker
+
+        el.getBoundingClientRect = () => new DOMRect(left, top, 170, 40)
+        Object.defineProperty(wrapper, 'offsetWidth', { value: 360 })
+        Object.defineProperty(container, 'offsetHeight', { value: 400 })
+        vi.stubGlobal('innerWidth', screen[0])
+        vi.stubGlobal('innerHeight', screen[1])
+
+        picker.show()
+        vi.unstubAllGlobals()
+
+        const { left: x, top: y, bottom } = container.style
+
+        expect({ left: x, top: y, bottom }).toEqual(expected)
+    })
+
     it('destroy restores the input and removes the date picker', () => {
         const el = input('08/05/2026')
 

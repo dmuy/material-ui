@@ -606,21 +606,22 @@ export class DatePicker {
     }
 
     /**
-     * Positions an inline date picker below the input, or above it if it doesn't fit below
+     * Positions an inline date picker below the input, or above it if it doesn't fit below.
+     * It stays on the screen, over the input if there is no room around it
      */
     private position(): void {
         const container = this.datepicker.container, wrapper = this.datepicker.wrapper,
             rect = this.opener.getBoundingClientRect(),
-            height = wrapper.offsetHeight, width = wrapper.offsetWidth,
+            height = container.offsetHeight, width = wrapper.offsetWidth,
             viewHeight = window.innerHeight, viewWidth = document.documentElement.clientWidth || window.innerWidth,
-            below = rect.bottom + height <= viewHeight || rect.top < height,
             style: Record<string, string> = {}
 
-        if (below) style.top = `${rect.bottom}px`
-        else style.bottom = `${viewHeight - rect.top}px`
+        if (rect.bottom + height <= viewHeight) style.top = `${rect.bottom}px`
+        else if (rect.top >= height) style.bottom = `${viewHeight - rect.top}px`
+        else style.top = `${Math.max(viewHeight - height, 0)}px`
 
         if (rect.left + width <= viewWidth) style.left = `${Math.max(rect.left, 0)}px`
-        else style.right = `${Math.max(viewWidth - rect.right, 0)}px`
+        else style.left = `${Math.max(Math.min(rect.right, viewWidth) - width, 8)}px`
 
         container.removeAttribute('style')
         Object.keys(style).forEach(key => container.style.setProperty(key, style[key]))
