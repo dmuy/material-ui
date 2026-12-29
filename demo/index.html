@@ -9,6 +9,7 @@
 	<link rel="stylesheet" href="../dist/toast.css">
 	<link rel="stylesheet" href="../dist/dialog.css">
 	<link rel="stylesheet" href="../dist/timepicker.css">
+	<link rel="stylesheet" href="../dist/datepicker.css">
 	<style>
 		body {
 			margin: 0;
@@ -95,9 +96,19 @@
 		<label>Office hours only <input type="text" id="time-office" data-mintime="9:00 AM" data-maxtime="5:00 PM"></label>
 	</div>
 
+	<h2>Date picker</h2>
+	<div class="row">
+		<label>Date <input type="text" id="date"></label>
+		<label>Range <input type="text" id="date-range"></label>
+		<label>Several dates <input type="text" id="date-multiple"></label>
+		<label>Month <input type="text" id="date-month"></label>
+		<label>Below the input <input type="text" id="date-inline"></label>
+	</div>
+
 	<script src="../dist/toast.global.js"></script>
 	<script src="../dist/dialog.global.js"></script>
 	<script src="../dist/timepicker.global.js"></script>
+	<script src="../dist/datepicker.global.js"></script>
 	<script>
 		const root = document.documentElement, $ = id => document.getElementById(id)
 
@@ -196,6 +207,12 @@
 		mdtimepicker('#time-12', { clearBtn: true, events: { timeChanged: data => mdtoast(data.value || 'Time cleared') } })
 		mdtimepicker('#time-24', { is24hour: true })
 		mdtimepicker('#time-office')
+
+		duDatepicker('#date', { format: 'mmmm d, yyyy', clearBtn: true, todayBtn: true, events: { dateChanged: data => mdtoast(data.date || 'Date cleared') } })
+		duDatepicker('#date-range', { range: true, rangeDelim: ' – ' })
+		duDatepicker('#date-multiple', { multiple: true })
+		duDatepicker('#date-month', { type: 'month' })
+		duDatepicker('#date-inline', { inline: true, auto: true, cancelBtn: false })
 	</script>
 </body>
 </html>

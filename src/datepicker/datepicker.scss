@@ -1,0 +1,566 @@
+$ease: cubic-bezier(.2, 0, 0, 1);
+$shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+
+/// Material 3 state layer: a tint of the text color shown on hover and press
+/// @param {Length} $inset Inset of the layer within the element
+@mixin state-layer($inset: 0) {
+    &::after {
+        content: '';
+        position: absolute;
+        top: $inset;
+        left: $inset;
+        right: $inset;
+        bottom: $inset;
+        border-radius: inherit;
+        background-color: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .15s linear;
+    }
+
+    &:hover::after { opacity: .08; }
+    &:focus-visible::after,
+    &:active::after { opacity: .12; }
+}
+
+.dcalendarpicker {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    visibility: hidden;
+    opacity: 0;
+    background-color: transparent;
+    transition: background-color .2s linear, opacity .2s $ease;
+    // above the dialog, which can hold the input
+    z-index: 100001;
+    overflow: hidden;
+
+    .dudp__wrapper {
+        // override these to restyle only the date picker
+        --dudp-primary: var(--md-primary);
+        --dudp-on-primary: var(--md-on-primary);
+        --dudp-range: var(--md-secondary-container);
+        --dudp-on-range: var(--md-on-secondary-container);
+        --dudp-range-preview: color-mix(in srgb, var(--dudp-on-surface) 8%, transparent);
+        --dudp-surface: var(--md-surface-container-high);
+        --dudp-on-surface: var(--md-on-surface);
+        --dudp-on-surface-variant: var(--md-on-surface-variant);
+        --dudp-outline-variant: var(--md-outline-variant);
+        --dudp-error: var(--md-error);
+        // sizes
+        --dudp-cell: 48px;
+        --dudp-circle: 40px;
+
+        // centered by margins: a translate can land on half a pixel, and the text then shifts on hover
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        display: flex;
+        flex-direction: column;
+        width: 360px;
+        height: fit-content;
+        max-width: calc(100vw - 16px);
+        max-height: calc(100% - 16px);
+        box-sizing: border-box;
+        font-family: Roboto, sans-serif;
+        font-size: 14px;
+        line-height: normal;
+        text-align: left;
+        color: var(--dudp-on-surface);
+        background-color: var(--dudp-surface);
+        border-radius: 28px;
+        box-shadow: $shadow;
+        opacity: 0;
+        outline: none;
+        user-select: none;
+        transform: scale(.92);
+        transition: transform .28s $ease, opacity .2s ease;
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        *,
+        *::before,
+        *::after { box-sizing: border-box; }
+
+        button {
+            position: relative;
+            min-width: 0;
+            height: auto;
+            margin: 0;
+            padding: 0;
+            font: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+            background: none;
+            border: 0;
+            border-radius: 0;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+
+            &:focus { outline: none; }
+            &:disabled { cursor: default; }
+        }
+    }
+
+    // header: headline and the selected date
+    .dudp__calendar-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        flex-shrink: 0;
+        padding: 16px 12px 12px 24px;
+        border-bottom: 1px solid var(--dudp-outline-variant);
+
+        .dudp__headline {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            letter-spacing: .1px;
+            color: var(--dudp-on-surface-variant);
+        }
+
+        .dcp_sel-date {
+            margin-top: 32px;
+            font-size: 32px;
+            line-height: 40px;
+            text-align: left;
+            border-radius: 8px;
+
+            &--range {
+                margin-top: 36px;
+                font-size: 24px;
+                line-height: 32px;
+            }
+
+            &:focus-visible { box-shadow: 0 0 0 2px var(--dudp-primary); }
+        }
+    }
+
+    .dudp__cal-container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    // navigation: month and year in view, previous and next month
+    .dudp__nav {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        height: 56px;
+        padding: 0 12px 0 16px;
+
+        .dudp__btn-view {
+            display: inline-flex;
+            align-items: center;
+            height: 40px;
+            margin-right: auto;
+            padding: 0 4px 0 8px;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            letter-spacing: .1px;
+            color: var(--dudp-on-surface-variant);
+            border-radius: 20px;
+            overflow: hidden;
+            @include state-layer;
+
+            .dudp__view-caret {
+                display: inline-flex;
+                margin-left: 8px;
+                transition: transform .2s $ease;
+            }
+
+            svg { display: block; }
+
+            // a year picker has no other view to open
+            &:disabled {
+                padding-right: 8px;
+
+                &::after,
+                .dudp__view-caret { display: none; }
+            }
+        }
+
+        &.dudp__nav--expanded .dudp__view-caret { transform: rotate(180deg); }
+
+        .dudp__btn-today,
+        .dudp__btn-cal-prev,
+        .dudp__btn-cal-next {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            color: var(--dudp-on-surface-variant);
+            border-radius: 50%;
+            opacity: 1;
+            transition: opacity .25s $ease;
+            @include state-layer(4px);
+
+            svg { display: block; }
+
+            &:disabled {
+                opacity: .38;
+
+                &::after { display: none; }
+            }
+
+            &.dp__hidden {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+    }
+
+    .dudp__views {
+        position: relative;
+        flex-shrink: 0;
+        overflow: hidden;
+        // horizontal swipes move the month; vertical ones still scroll
+        touch-action: pan-y;
+
+        // month and year pickers: as tall as the calendar (weekdays and 6 weeks)
+        &.dudp__views--periods { height: calc(var(--dudp-cell) * 7); }
+    }
+
+    // calendars of the previous, current and next months, side by side
+    .dudp__calendar-views {
+        display: flex;
+        opacity: 1;
+        transition: opacity .25s $ease;
+
+        &.dp__animate-out { opacity: 0; }
+
+        &.dp__hidden {
+            visibility: hidden;
+            opacity: 0;
+        }
+    }
+
+    .dudp__calendar {
+        flex: 0 0 100%;
+        padding: 0 12px;
+        opacity: 1;
+        transform: translateX(-100%);
+        transition: none;
+        will-change: transform;
+
+        &.dp__zooming { transition: transform .25s $ease, opacity .25s $ease; }
+
+        // back into place after a swipe too short to move the month
+        &.dp__snap { transition: transform .25s $ease; }
+
+        &.dp__animate-zoom {
+            opacity: 0;
+            transform: translateX(-100%) scale(.85);
+        }
+
+        &.dp__animate-left {
+            transform: translateX(-200%);
+            transition: transform .25s $ease !important;
+        }
+
+        &.dp__animate-right {
+            transform: translateX(0);
+            transition: transform .25s $ease !important;
+        }
+
+        .dudp__weekdays {
+            display: flex;
+            height: var(--dudp-cell);
+
+            span {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 1 1 0;
+                min-width: 0;
+                font-size: 16px;
+                line-height: 24px;
+                letter-spacing: .5px;
+                color: var(--dudp-on-surface);
+            }
+        }
+
+        .dudp__cal-week { display: flex; }
+
+        .dudp__date {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 0;
+            min-width: 0;
+            height: var(--dudp-cell);
+            font-size: 16px;
+            line-height: 24px;
+            letter-spacing: .5px;
+            color: var(--dudp-on-surface);
+            isolation: isolate;
+            // the band of a range, behind the circles
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 100% var(--dudp-circle);
+
+            // circle of the selected date and the outline of today
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: var(--dudp-circle);
+                height: var(--dudp-circle);
+                margin: calc(var(--dudp-circle) / -2) 0 0 calc(var(--dudp-circle) / -2);
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: -1;
+            }
+
+            &::before {
+                border: 1px solid transparent;
+                transition: background-color .2s linear, border-color .2s linear;
+            }
+
+            // state layer
+            &::after {
+                background-color: currentColor;
+                opacity: 0;
+                transition: opacity .15s linear;
+            }
+
+            &:not(.disabled):hover::after { opacity: .08; }
+            &:not(.disabled):active::after { opacity: .12; }
+            &:focus-visible::before { box-shadow: 0 0 0 2px var(--dudp-primary); }
+
+            // blank days of the adjacent months
+            &.dudp__pm,
+            &.dudp__nm { pointer-events: none; }
+
+            &.current {
+                color: var(--dudp-primary);
+
+                &::before { border-color: var(--dudp-primary); }
+            }
+
+            &.in-range {
+                color: var(--dudp-on-range);
+                background-image: linear-gradient(var(--dudp-range), var(--dudp-range));
+            }
+
+            &.in-range-preview { background-image: linear-gradient(var(--dudp-range-preview), var(--dudp-range-preview)); }
+            &.range-from-preview { background-image: linear-gradient(to right, transparent 50%, var(--dudp-range-preview) 50%); }
+            &.range-to-preview { background-image: linear-gradient(to left, transparent 50%, var(--dudp-range-preview) 50%); }
+
+            &.selected,
+            &.range-from,
+            &.range-to {
+                color: var(--dudp-on-primary);
+
+                &::before {
+                    background-color: var(--dudp-primary);
+                    border-color: var(--dudp-primary);
+                }
+            }
+
+            &.disabled {
+                opacity: .38;
+                cursor: not-allowed;
+            }
+        }
+
+        // a range with both ends: the band runs from the start circle to the end circle
+        .dudp__dates-holder {
+            .dudp__date.range-from.range-has-end { background-image: linear-gradient(to right, transparent 50%, var(--dudp-range) 50%); }
+            .dudp__date.range-to.range-has-start { background-image: linear-gradient(to left, transparent 50%, var(--dudp-range) 50%); }
+        }
+    }
+
+    // months and years views, over the calendar
+    .dudp__months-view,
+    .dudp__years-view {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        justify-items: center;
+        padding: 8px 12px;
+        background-color: var(--dudp-surface);
+
+        .dudp__month,
+        .dudp__year {
+            min-width: 72px;
+            height: 36px;
+            padding: 0 12px;
+            font-size: 16px;
+            line-height: 24px;
+            letter-spacing: .5px;
+            white-space: nowrap;
+            color: var(--dudp-on-surface-variant);
+            border-radius: 18px;
+            overflow: hidden;
+            @include state-layer;
+
+            &.current {
+                color: var(--dudp-primary);
+                box-shadow: inset 0 0 0 1px var(--dudp-primary);
+            }
+
+            &.selected {
+                color: var(--dudp-on-primary);
+                background-color: var(--dudp-primary);
+                box-shadow: none;
+            }
+
+            &:disabled {
+                opacity: .38;
+
+                &::after { display: none; }
+            }
+
+            &:focus-visible { outline: 2px solid var(--dudp-primary); outline-offset: 2px; }
+        }
+    }
+
+    .dudp__months-view {
+        align-content: center;
+        row-gap: 20px;
+        opacity: 1;
+        transform: scale(1);
+        transition: transform .25s $ease, opacity .25s $ease;
+
+        &.dp__animate-out {
+            opacity: 0;
+            transform: scale(1.1);
+        }
+
+        &.dp__hidden { display: none; }
+    }
+
+    .dudp__years-view {
+        align-content: start;
+        row-gap: 16px;
+        opacity: 1;
+        transition: opacity .25s $ease;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        &.dp__animate-out,
+        &.dp__hidden { opacity: 0; }
+
+        &.dp__hidden { visibility: hidden; }
+    }
+
+    // action buttons
+    .dudp__buttons {
+        display: flex;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        gap: 8px;
+        padding: 8px 12px 12px;
+
+        .dudp__button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            height: 40px;
+            padding: 0 12px;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            letter-spacing: .1px;
+            color: var(--dudp-primary);
+            border-radius: 20px;
+            overflow: hidden;
+            @include state-layer;
+
+            &.clear {
+                margin-right: auto;
+                color: var(--dudp-error);
+            }
+        }
+    }
+
+    &.dp__open {
+        visibility: visible;
+        opacity: 1;
+        background-color: rgba(0,0,0,.32);
+
+        .dudp__wrapper {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    &.dp__closing {
+        opacity: 0;
+        background-color: transparent;
+    }
+
+    // docked: a popover below the input, without the header
+    &[inline='true'] {
+        top: auto;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        padding: 4px 0;
+        background-color: transparent !important;
+        overflow: visible;
+
+        .dudp__wrapper {
+            position: relative;
+            inset: auto;
+            margin: 0;
+            border-radius: 16px;
+            transform: scale(.96);
+            transform-origin: top center;
+        }
+
+        &.dp__open .dudp__wrapper { transform: none; }
+
+        .dudp__nav { padding-top: 4px; }
+    }
+}
+
+[datepicker-display='on'] { overflow: hidden; }
+
+// landscape: header on the left, smaller cells
+@media (max-height: 540px) and (min-width: 600px) {
+    .dcalendarpicker:not([inline='true']) {
+        .dudp__wrapper {
+            --dudp-cell: 40px;
+            --dudp-circle: 36px;
+
+            flex-direction: row;
+            width: fit-content;
+        }
+
+        .dudp__calendar-header {
+            width: 200px;
+            border-bottom: 0;
+            border-right: 1px solid var(--dudp-outline-variant);
+
+            .dcp_sel-date {
+                font-size: 28px;
+                line-height: 36px;
+
+                &--range {
+                    font-size: 22px;
+                    line-height: 30px;
+                }
+            }
+        }
+
+        .dudp__cal-container { width: 360px; }
+    }
+}

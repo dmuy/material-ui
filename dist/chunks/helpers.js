@@ -57,5 +57,19 @@ function trapTab(e, popup, focusable) {
     first.focus();
   }
 }
+function createButton(className, text) {
+  return createElem("button", { type: "button", class: className }, text);
+}
+function isElement(value) {
+  return typeof Element !== "undefined" && value instanceof Element;
+}
+function isElementList(value) {
+  return Array.isArray(value) || typeof NodeList !== "undefined" && value instanceof NodeList || typeof HTMLCollection !== "undefined" && value instanceof HTMLCollection;
+}
+function applyPickerTheme(popup, input, options) {
+  const { theme, dark } = input.dataset;
+  setAttributes(popup, { "data-md-theme": theme || options.theme });
+  applyDark(popup, dark === void 0 ? options.dark : dark === "auto" ? "auto" : dark !== "false");
+}
 
-export { applyDark as a, toggleClass as b, createElem as c, isPlainObject as i, mergeOptions as m, setAttributes as s, trapTab as t, withoutUndefined as w };
+export { createElem as a, applyPickerTheme as b, createButton as c, trapTab as d, isElementList as e, applyDark as f, isPlainObject as g, isElement as i, mergeOptions as m, setAttributes as s, toggleClass as t, withoutUndefined as w };

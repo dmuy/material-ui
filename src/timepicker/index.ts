@@ -1,5 +1,5 @@
 import { MDTP_DATA, DEFAULT_CLASS, DEFAULTS, FORMAT_24H } from './vars.js'
-import { mergeOptions } from '../shared/helpers.js'
+import { isElement, isElementList, mergeOptions } from '../shared/helpers.js'
 import { MDTimePicker, type PickerHost } from './picker.js'
 import type { TimePickerConfig, TimePickerMethod, TimePickerOptions, TimePickerTarget } from './types.js'
 
@@ -26,16 +26,6 @@ let globalOptions: TimePickerOptions = {}
 
 function isMethod(value: unknown): value is TimePickerMethod {
     return typeof value === 'string' && (METHODS as readonly string[]).indexOf(value) >= 0
-}
-
-function isElementList(value: unknown): value is ArrayLike<HTMLInputElement> {
-    return Array.isArray(value)
-        || (typeof NodeList !== 'undefined' && value instanceof NodeList)
-        || (typeof HTMLCollection !== 'undefined' && value instanceof HTMLCollection)
-}
-
-function isElement(value: unknown): value is HTMLInputElement {
-    return typeof Element !== 'undefined' && value instanceof Element
 }
 
 /**
@@ -80,7 +70,7 @@ function mdtimepicker(...args: unknown[]): void {
 
     if (typeof arg0 === 'string') inputs = document.querySelectorAll<HTMLInputElement>(arg0)
     else if (arg0IsList) inputs = arg0
-    else if (arg0IsElem) inputs = [arg0]
+    else if (arg0IsElem) inputs = [arg0 as HTMLInputElement]
     else inputs = document.querySelectorAll<HTMLInputElement>(DEFAULT_CLASS)
 
     const options = (!hasTarget && arg0 && typeof arg0 === 'object' ? arg0

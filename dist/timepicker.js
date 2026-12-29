@@ -1,5 +1,5 @@
 /*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
-import { c as createElem, t as trapTab, s as setAttributes, b as toggleClass, a as applyDark, m as mergeOptions } from './chunks/helpers.js';
+import { c as createButton, a as createElem, d as trapTab, s as setAttributes, t as toggleClass, b as applyPickerTheme, e as isElementList, i as isElement, m as mergeOptions } from './chunks/helpers.js';
 
 const MDTP_DATA = "_mdtimepicker";
 const DEFAULT_CLASS = ".mdtimepicker-input";
@@ -139,7 +139,6 @@ function parseTime(time, format, hourPadding = false) {
 }
 
 const STEP_KEYS = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 };
-const button = (className, text) => createElem("button", { type: "button", class: className }, text);
 const spinButton = (className, label, max) => createElem("span", {
   class: className,
   role: "spinbutton",
@@ -174,8 +173,8 @@ class MDTimePicker {
         dots: createElem("span", { class: "mdtp__timedots", "aria-hidden": "true" }, ":"),
         minute: spinButton("mdtp__time_m", "Minute", 59),
         am_pm: createElem("div", { class: "mdtp__ampm" }),
-        am: button("mdtp__am", "AM"),
-        pm: button("mdtp__pm", "PM")
+        am: createButton("mdtp__am", "AM"),
+        pm: createButton("mdtp__pm", "PM")
       },
       clockHolder: {
         wrapper: createElem("section", { class: "mdtp__clock_holder" }),
@@ -187,9 +186,9 @@ class MDTimePicker {
         },
         buttonsHolder: {
           wrapper: createElem("div", { class: "mdtp__buttons" }),
-          btnClear: button("mdtp__button clear-btn", "Clear"),
-          btnOk: button("mdtp__button ok", "OK"),
-          btnCancel: button("mdtp__button cancel", "Cancel")
+          btnClear: createButton("mdtp__button clear-btn", "Clear"),
+          btnOk: createButton("mdtp__button ok", "OK"),
+          btnCancel: createButton("mdtp__button cancel", "Cancel")
         }
       }
     };
@@ -485,17 +484,9 @@ class MDTimePicker {
     clock.buttonsHolder.wrapper.append(clock.buttonsHolder.btnCancel, clock.buttonsHolder.btnOk);
     clock.wrapper.appendChild(clock.buttonsHolder.wrapper);
     wrapper.appendChild(clock.wrapper);
-    setAttributes(wrapper, { "data-md-theme": this.input.dataset.theme || this.config.theme });
-    this.setupDark();
+    applyPickerTheme(wrapper, this.input, this.config);
     picker.overlay.appendChild(wrapper);
     return picker.overlay;
-  }
-  /**
-   * Applies dark mode: `data-dark` and `data-dark="true"` turn it on, `"false"` off, `"auto"` follows the system
-   */
-  setupDark() {
-    const attr = this.input.dataset.dark;
-    applyDark(this.timepicker.wrapper, attr === void 0 ? this.config.dark : attr === "auto" ? "auto" : attr !== "false");
   }
   /**
    * Sets the disabled digits of the clock
@@ -716,12 +707,6 @@ const METHODS = [
 let globalOptions = {};
 function isMethod(value) {
   return typeof value === "string" && METHODS.indexOf(value) >= 0;
-}
-function isElementList(value) {
-  return Array.isArray(value) || typeof NodeList !== "undefined" && value instanceof NodeList || typeof HTMLCollection !== "undefined" && value instanceof HTMLCollection;
-}
-function isElement(value) {
-  return typeof Element !== "undefined" && value instanceof Element;
 }
 function resolveConfig(options) {
   const config = mergeOptions(DEFAULTS, globalOptions, options);

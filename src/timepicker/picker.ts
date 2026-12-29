@@ -1,5 +1,5 @@
 import { MDTP_DATA, HOUR_START_DEG, HOUR_DEG_INCR, MIN_START_DEG, MIN_DEG_INCR, END_DEG, VIEW_ANIM_SPEED, HIDE_ANIM_SPEED } from './vars.js'
-import { applyDark, createElem, setAttributes, toggleClass, trapTab } from '../shared/helpers.js'
+import { applyPickerTheme, createButton, createElem, setAttributes, toggleClass, trapTab } from '../shared/helpers.js'
 import { pad, triggerChange } from './helpers.js'
 import { Time, parseTime } from './time.js'
 import type { Period, TimeChangedData, TimePickerConfig, TimePickerEvents, TimePickerView } from './types.js'
@@ -13,8 +13,6 @@ type Timer = ReturnType<typeof setTimeout> | undefined
 
 /** Keys that change the focused hour or minute, and by how much */
 const STEP_KEYS: Record<string, number | undefined> = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }
-
-const button = (className: string, text: string) => createElem('button', { type: 'button', class: className }, text)
 
 const spinButton = (className: string, label: string, max: number) => createElem('span', {
     class: className, role: 'spinbutton', tabindex: 0, 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': max
@@ -51,8 +49,8 @@ export class MDTimePicker {
             dots: createElem('span', { class: 'mdtp__timedots', 'aria-hidden': 'true' }, ':'),
             minute: spinButton('mdtp__time_m', 'Minute', 59),
             am_pm: createElem('div', { class: 'mdtp__ampm' }),
-            am: button('mdtp__am', 'AM'),
-            pm: button('mdtp__pm', 'PM')
+            am: createButton('mdtp__am', 'AM'),
+            pm: createButton('mdtp__pm', 'PM')
         },
         clockHolder: {
             wrapper: createElem('section', { class: 'mdtp__clock_holder' }),
@@ -64,9 +62,9 @@ export class MDTimePicker {
             },
             buttonsHolder: {
                 wrapper: createElem('div', { class: 'mdtp__buttons' }),
-                btnClear: button('mdtp__button clear-btn', 'Clear'),
-                btnOk: button('mdtp__button ok', 'OK'),
-                btnCancel: button('mdtp__button cancel', 'Cancel')
+                btnClear: createButton('mdtp__button clear-btn', 'Clear'),
+                btnOk: createButton('mdtp__button ok', 'OK'),
+                btnCancel: createButton('mdtp__button cancel', 'Cancel')
             }
         }
     }
@@ -475,21 +473,11 @@ export class MDTimePicker {
         wrapper.appendChild(clock.wrapper)
 
         // Setup theme
-        setAttributes(wrapper, { 'data-md-theme': this.input.dataset.theme || this.config.theme })
-        this.setupDark()
+        applyPickerTheme(wrapper, this.input, this.config)
 
         picker.overlay.appendChild(wrapper)
 
         return picker.overlay
-    }
-
-    /**
-     * Applies dark mode: `data-dark` and `data-dark="true"` turn it on, `"false"` off, `"auto"` follows the system
-     */
-    private setupDark(): void {
-        const attr = this.input.dataset.dark
-
-        applyDark(this.timepicker.wrapper, attr === undefined ? this.config.dark : attr === 'auto' ? 'auto' : attr !== 'false')
     }
 
     /**

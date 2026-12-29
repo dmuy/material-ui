@@ -148,10 +148,6 @@ export declare class MDTimePicker {
      */
     private setup;
     /**
-     * Applies dark mode: `data-dark` and `data-dark="true"` turn it on, `"false"` off, `"auto"` follows the system
-     */
-    private setupDark;
-    /**
      * Sets the disabled digits of the clock
      * @param view View name
      */

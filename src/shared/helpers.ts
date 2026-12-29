@@ -121,3 +121,38 @@ export function trapTab(e: KeyboardEvent, popup: HTMLElement, focusable: HTMLEle
         first.focus()
     }
 }
+
+/**
+ * Creates a `<button type="button">`
+ * @param className Class name
+ * @param text Text content
+ */
+export function createButton(className: string, text?: string): HTMLButtonElement {
+    return createElem('button', { type: 'button', class: className }, text)
+}
+
+/** Returns `true` if the value is an HTML element */
+export function isElement(value: unknown): value is HTMLElement {
+    return typeof Element !== 'undefined' && value instanceof Element
+}
+
+/** Returns `true` if the value is a list of elements */
+export function isElementList(value: unknown): value is ArrayLike<HTMLInputElement> {
+    return Array.isArray(value)
+        || (typeof NodeList !== 'undefined' && value instanceof NodeList)
+        || (typeof HTMLCollection !== 'undefined' && value instanceof HTMLCollection)
+}
+
+/**
+ * Applies the theme and dark mode of a picker. The input's `data-theme` and `data-dark` take precedence over the options:
+ * `data-dark` and `data-dark="true"` turn dark mode on, `"false"` off, `"auto"` follows the system
+ * @param popup Popup element of the picker
+ * @param input Input of the picker
+ * @param options Picker options
+ */
+export function applyPickerTheme(popup: HTMLElement, input: HTMLElement, options: { theme: string | null, dark: DarkMode }): void {
+    const { theme, dark } = input.dataset
+
+    setAttributes(popup, { 'data-md-theme': theme || options.theme })
+    applyDark(popup, dark === undefined ? options.dark : dark === 'auto' ? 'auto' : dark !== 'false')
+}

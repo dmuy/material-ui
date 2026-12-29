@@ -9,6 +9,7 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 | [Toast](#toast) | `@dmuy/material/toast` |
 | [Dialog](#dialog) | `@dmuy/material/dialog` |
 | [Time picker](#time-picker) | `@dmuy/material/timepicker` |
+| [Date picker](#date-picker) | `@dmuy/material/datepicker` |
 
 ## Installation
 ```
@@ -22,7 +23,7 @@ import mdtoast from '@dmuy/material/toast'
 mdtoast('Hello!')
 ```
 
-Without a bundler, `toast.global.js` adds a `mdtoast` global. `dialog.global.js` adds `duDialog`, and `timepicker.global.js` adds `mdtimepicker`:
+Without a bundler, `toast.global.js` adds a `mdtoast` global. The others work the same way: `dialog.global.js` adds `duDialog`, `timepicker.global.js` adds `mdtimepicker`, and `datepicker.global.js` adds `duDatepicker`:
 ```html
 <link rel="stylesheet" href="{path-to}/dist/theme.css">
 <link rel="stylesheet" href="{path-to}/dist/toast.css">
@@ -271,21 +272,117 @@ createApp(App).use(timepicker, { is24hour: true }) // options become the default
 ```
 The component and directive are also exported as `MdTimePicker` and `vMdTimePicker`.
 
+## Date picker
+Picks a date, a range, several dates, a month or a year. It opens when its input is clicked, or on Enter.
+```javascript
+import '@dmuy/material/theme.css'
+import '@dmuy/material/datepicker.css'
+import duDatepicker from '@dmuy/material/datepicker'
+
+duDatepicker('#due', {
+  format: 'mmmm d, yyyy',
+  minDate: 'today',
+  events: {
+    dateChanged(data) { console.log(data.date, data._date) } // the text and the Date
+  }
+})
+
+duDatepicker('#due', 'setValue', new Date(2027, 0, 15))
+```
+The first argument is a selector, an input, or a list of inputs. Without it, `duDatepicker(options)` uses every `.duDatepicker-input`.
+
+| Option | Default | Description |
+| ------ | ------- | ----------- |
+| type | `'date'` | `'date'`, `'month'` (gives the first of the month) or `'year'` (gives January 1) |
+| value | `null` | Initial value, used when the input is empty |
+| format | `'mm/dd/yyyy'` | Format of the input value. Month pickers use `'mmmm yyyy'` and year pickers `'yyyy'`. |
+| outFormat | `format` | Format of the dates in `dateChanged` and the `data-*` attributes |
+| selectedFormat | `'D, mmm d'` | Format of the date in the header |
+| minDate, maxDate | `null` | First and last date: text in `format`, a `Date` or `'today'`. The `data-mindate` and `data-maxdate` attributes override them. |
+| minYear, maxYear | `null` | First and last year |
+| disabledDates | `[]` | Dates, or ranges such as `'01/01/2027-01/05/2027'` |
+| disabledDays | `[]` | Days of the week, such as `['Sat', 'Sun']` |
+| auto | `false` | Pick a single date with one click, without OK |
+| inline | `false` | Open below the input instead of as a dialog |
+| clearBtn, cancelBtn, todayBtn | `false`, `true`, `false` | Buttons to show. Today moves the calendar to today without picking it. |
+| overlayClose | `true` | Close when the page behind the dialog is clicked |
+| priorYears, laterYears | `50`, `25` | Years listed before and after the one in view |
+| i18n | `'en'` | `'en'`, `'ru'`, `'es'`, `'tr'`, `'fa'`, `'fr'`, `'de'`, `'ja'`, `'pt'`, `'vi'`, `'zh'`, or your own `Locale` |
+| firstDay | locale | First day of the week, from 1 (Monday) to 7 (Sunday) |
+| buddhistEra | `false` | Show and read years in the Buddhist Era (+543) |
+| root | `'body'` | Element, or its selector, to add the picker to |
+| theme | `null` | Theme of this picker, also `data-theme` on the input. When not set, it uses the page's theme. |
+| dark | `null` | Dark mode: `true`, `false` or `'auto'` (follows the system), also `data-dark` on the input. When not set, the picker follows the page's `color-scheme`. |
+| events | | `ready(picker)`, `shown(picker)`, `hidden(picker)`, `dateChanged(data, picker)` and `onRangeFormat(from, to, picker)`, which returns the text of a range |
+
+In formats, `d` and `dd` are the day, `D` and `DD` the short and full day name, `m` and `mm` the month, `mmm` and `mmmm` the short and full month name, and `yy` and `yyyy` the year. Text in `[brackets]` is kept as is.
+
+The input also gets a `change` event and a `datechanged` event with the data on `event.detail`.
+
+### Ranges and several dates
+```javascript
+duDatepicker('#stay', { range: true, fromTarget: '#from', toTarget: '#to' })
+duDatepicker('#stay', 'setValue', [new Date(2027, 0, 1), new Date(2027, 0, 5)])
+
+duDatepicker('#days', { multiple: true })
+```
+| Option | Default | Description |
+| ------ | ------- | ----------- |
+| range | `false` | Pick a start and end date. `dateChanged` gets `dateFrom`, `dateTo`, `_dateFrom`, `_dateTo` and `value`. |
+| rangeDelim | `'-'` | Text between the two dates |
+| rangeReselect | `'restart'` | What a click does on a complete range: `'restart'` begins a new one, `'nearest'` moves the nearer end |
+| maxRange | `null` | Most days a range can have, counting both ends. `setValue` doesn't check it. |
+| fromTarget, toTarget | `null` | Inputs that show the start and end date separately |
+| multiple | `false` | Pick several dates. `dateChanged` gets `dates` and `_dates`. |
+
+### Methods
+Call them as `duDatepicker(target, 'name', value)`: `show`, `hide`, `destroy`, `setValue`, `setMinDate`, `setMaxDate`, `setMinYear`, `setMaxYear`, `setPriorYears`, `setLaterYears`, `setDisabled`, `setDisabledDays`, `setMaxRange`, `setI18n`, `setTheme` and `setDark`. To call several setters at once, use `duDatepicker(target, 'set', { setMinDate: 'today', setMaxRange: 7 })`. Call `destroy` before removing the input from the page.
+
+`duDatepicker.defaults()` sets options for every date picker created afterwards.
+
+### Keyboard and touch
+The arrow keys move between dates, Home and End go to the start and end of the week, and Page Up and Page Down change the month, or the year with Shift. Enter or Space picks a date, and Escape closes the picker without saving. On touch screens, swipe to change the month.
+
+### Styling
+```css
+.dudp__wrapper {
+  --dudp-primary: #00639b;  /* selected date, today, buttons */
+  --dudp-range: #cde5ff;    /* band between the ends of a range */
+  --dudp-surface: #eef1f6;
+}
+```
+See [src/datepicker/datepicker.scss](src/datepicker/datepicker.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import datepicker from '@dmuy/material/datepicker/vue'
+
+createApp(App).use(datepicker, { format: 'dd/mm/yyyy' }) // options become the defaults
+```
+```html
+<du-datepicker :options="{ range: true }" @datechanged="e => save(e.detail)" />
+<input v-du-datepicker="{ auto: true }">
+```
+The component and directive are also exported as `DuDatepicker` and `vDuDatepicker`.
+
 ## Moving from the single packages
-For `@dmuy/toast` v3, `@dmuy/dialog` v2 and `@dmuy/timepicker` v3:
-* Import from `@dmuy/material/toast`, `/dialog` or `/timepicker`, and load `theme.css` before the component's CSS. The functions and options are the same, except for the points below.
+For `@dmuy/toast` v3, `@dmuy/dialog` v2, `@dmuy/timepicker` v3 and `@dmuy/datepicker` v3:
+* Import from `@dmuy/material/toast`, `/dialog`, `/timepicker` or `/datepicker`, and load `theme.css` before the component's CSS. The functions and options are the same, except for the points below.
 * `dark` is unset by default, which follows the page's `color-scheme`. It was `false`.
 * The CSS no longer loads Roboto.
 * There is no Vue 2 plugin and no CommonJS build. The single packages still have both.
 
-Dialog and time picker:
+Dialog and pickers:
 * `theme` is unset by default, which follows the page's theme. It was `'blue'`; for that, use `<html data-md-theme="blue">`.
 * A custom theme is a `[data-md-theme='name']` rule that sets the `--md-*` colors.
-* Dark mode no longer adds the `dlg--dark` or `mdtp--dark` class. Use `light-dark()` in custom colors instead.
+* Dark mode no longer adds the `dlg--dark`, `mdtp--dark` or `dudp--dark` class. Use `light-dark()` in custom colors instead.
+
+Pickers only:
+* The `darkMode` option is now `dark`, and the `data-dark-mode` attribute is now `data-dark`. The date picker's `setDarkMode` method is now `setDark`.
+* `theme: 'dark'` is gone. Use `dark: true`.
 
 Time picker only:
-* The `darkMode` option is now `dark`, and the `data-dark-mode` attribute is now `data-dark`.
-* `theme: 'dark'` is gone. Use `dark: true`.
 * AM/PM, Clear, Cancel and OK are `<button>` elements instead of `<span>`. Custom CSS for `.mdtp__ampm span` needs `button` instead.
 
 Dialog only:

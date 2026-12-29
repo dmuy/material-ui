@@ -46,3 +46,24 @@ export declare function withoutUndefined<T extends object>(obj: T): Partial<T>;
  * @param focusable Focusable elements of the popup, in tab order
  */
 export declare function trapTab(e: KeyboardEvent, popup: HTMLElement, focusable: HTMLElement[]): void;
+/**
+ * Creates a `<button type="button">`
+ * @param className Class name
+ * @param text Text content
+ */
+export declare function createButton(className: string, text?: string): HTMLButtonElement;
+/** Returns `true` if the value is an HTML element */
+export declare function isElement(value: unknown): value is HTMLElement;
+/** Returns `true` if the value is a list of elements */
+export declare function isElementList(value: unknown): value is ArrayLike<HTMLInputElement>;
+/**
+ * Applies the theme and dark mode of a picker. The input's `data-theme` and `data-dark` take precedence over the options:
+ * `data-dark` and `data-dark="true"` turn dark mode on, `"false"` off, `"auto"` follows the system
+ * @param popup Popup element of the picker
+ * @param input Input of the picker
+ * @param options Picker options
+ */
+export declare function applyPickerTheme(popup: HTMLElement, input: HTMLElement, options: {
+    theme: string | null;
+    dark: DarkMode;
+}): void;

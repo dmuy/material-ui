@@ -1,5 +1,5 @@
 /*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
-import { c as createElem, m as mergeOptions, a as applyDark, i as isPlainObject, t as trapTab } from './chunks/helpers.js';
+import { a as createElem, m as mergeOptions, f as applyDark, g as isPlainObject, d as trapTab } from './chunks/helpers.js';
 
 const BUTTONS = Object.freeze({
   /** No buttons */

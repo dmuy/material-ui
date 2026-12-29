@@ -6,6 +6,7 @@
         "material-design",
         "material-3",
         "components",
+        "date-picker",
         "dialog",
         "snackbar",
         "time-picker",
@@ -48,6 +49,15 @@
             "default": "./dist/timepicker/vue.js"
         },
         "./timepicker.css": "./dist/timepicker.css",
+        "./datepicker": {
+            "types": "./dist/types/datepicker/index.d.ts",
+            "default": "./dist/datepicker.js"
+        },
+        "./datepicker/vue": {
+            "types": "./dist/types/datepicker/vue.d.ts",
+            "default": "./dist/datepicker/vue.js"
+        },
+        "./datepicker.css": "./dist/datepicker.css",
         "./dist/*": "./dist/*",
         "./package.json": "./package.json"
     },
@@ -62,7 +72,7 @@
         "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
         "build:js": "rollup --config rollup.config.mjs",
         "build:types": "tsc -p tsconfig.build.json",
-        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css && postcss --no-map -u autoprefixer -r dist/*.css",
+        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css src/datepicker/datepicker.scss:dist/datepicker.css && postcss --no-map -u autoprefixer -r dist/*.css",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
         "prepublishOnly": "npm run typecheck && npm test && npm run build"
