@@ -98,3 +98,26 @@ export function withoutUndefined<T extends object>(obj: T): Partial<T> {
 
     return result
 }
+
+/**
+ * Keeps Tab and Shift+Tab within a popup
+ * @param e Tab key event
+ * @param popup Popup element, focusable itself
+ * @param focusable Focusable elements of the popup, in tab order
+ */
+export function trapTab(e: KeyboardEvent, popup: HTMLElement, focusable: HTMLElement[]): void {
+    const first = focusable[0],
+        last = focusable[focusable.length - 1],
+        active = document.activeElement
+
+    if (!focusable.length) {
+        e.preventDefault()
+        popup.focus()
+    } else if (e.shiftKey && (active === first || active === popup)) {
+        e.preventDefault()
+        last.focus()
+    } else if (!e.shiftKey && active === last) {
+        e.preventDefault()
+        first.focus()
+    }
+}

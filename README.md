@@ -242,6 +242,8 @@ An attribute overrides its option. In formats, `h` is the 12-hour hour, `hh` the
 
 The input also gets a `change` event and a `timechanged` event with the data on `event.detail`. When the time is cleared, `data.time` is `null` and `data.value` is empty.
 
+With the keyboard, Tab moves between the hour, minute, AM/PM and the buttons. In the hour or minute, Up and Down change it by 1, and Page Up and Page Down by 5; values outside the limits are skipped. Enter opens the picker, and Escape closes it without saving.
+
 Methods, called as `mdtimepicker(target, 'name', ...args)`: `show`, `hide`, `setValue`, `setMinTime`, `setMaxTime`, `setHour`, `setMinute`, `setPeriod`, `resetSelected` and `destroy`. Call `destroy` before removing the input from the page.
 
 `mdtimepicker.defaults()` sets options for every time picker created afterwards.
@@ -284,6 +286,7 @@ Dialog and time picker:
 Time picker only:
 * The `darkMode` option is now `dark`, and the `data-dark-mode` attribute is now `data-dark`.
 * `theme: 'dark'` is gone. Use `dark: true`.
+* AM/PM, Clear, Cancel and OK are `<button>` elements instead of `<span>`. Custom CSS for `.mdtp__ampm span` needs `button` instead.
 
 Dialog only:
 * The dialog's `z-index` is 100000 instead of 999999, so toasts show above it.

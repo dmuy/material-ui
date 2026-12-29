@@ -44,5 +44,18 @@ function withoutUndefined(obj) {
   });
   return result;
 }
+function trapTab(e, popup, focusable) {
+  const first = focusable[0], last = focusable[focusable.length - 1], active = document.activeElement;
+  if (!focusable.length) {
+    e.preventDefault();
+    popup.focus();
+  } else if (e.shiftKey && (active === first || active === popup)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
 
-export { applyDark as a, createElem as c, isPlainObject as i, mergeOptions as m, setAttributes as s, toggleClass as t, withoutUndefined as w };
+export { applyDark as a, toggleClass as b, createElem as c, isPlainObject as i, mergeOptions as m, setAttributes as s, trapTab as t, withoutUndefined as w };

@@ -36,8 +36,8 @@ export declare class MDTimePicker {
             dots: HTMLSpanElement;
             minute: HTMLSpanElement;
             am_pm: HTMLDivElement;
-            am: HTMLSpanElement;
-            pm: HTMLSpanElement;
+            am: HTMLButtonElement;
+            pm: HTMLButtonElement;
         };
         clockHolder: {
             wrapper: HTMLElement;
@@ -49,9 +49,9 @@ export declare class MDTimePicker {
             };
             buttonsHolder: {
                 wrapper: HTMLDivElement;
-                btnClear: HTMLSpanElement;
-                btnOk: HTMLSpanElement;
-                btnCancel: HTMLSpanElement;
+                btnClear: HTMLButtonElement;
+                btnOk: HTMLButtonElement;
+                btnCancel: HTMLButtonElement;
             };
         };
     };
@@ -161,6 +161,19 @@ export declare class MDTimePicker {
      * @param view View name
      */
     private switchView;
+    /**
+     * Hour and minute boxes: focus or click shows their dial, and the arrow and Page keys change their value
+     * @param box Hour or minute box
+     * @param view View the box belongs to
+     */
+    private bindTimeBox;
+    /**
+     * Moves the hour or minute shown, past disabled values and around the end
+     * @param step Amount to add
+     */
+    private step;
+    /** Tells screen readers the selected hour, with its period in 12-hour mode */
+    private describeHour;
     /**
      * Triggers the change events on the input element and the `timeChanged` callback
      * @param data Event data

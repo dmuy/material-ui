@@ -1,5 +1,5 @@
 import { BUTTONS, DEFAULTS, HIDE_DURATION } from './vars.js'
-import { applyDark, createElem, isPlainObject, mergeOptions } from '../shared/helpers.js'
+import { applyDark, createElem, isPlainObject, mergeOptions, trapTab } from '../shared/helpers.js'
 import { createButton, includesValue, sameValue } from './helpers.js'
 import type {
     ButtonType,
@@ -607,24 +607,7 @@ export class Dialog {
                     return (radiosSeen[el.name] = true)
                 })
 
-        if (!focusable.length) {
-            e.preventDefault()
-            wrapper.focus()
-
-            return
-        }
-
-        const first = focusable[0],
-            last = focusable[focusable.length - 1],
-            active = document.activeElement
-
-        if (e.shiftKey && (active === first || active === wrapper)) {
-            e.preventDefault()
-            last.focus()
-        } else if (!e.shiftKey && active === last) {
-            e.preventDefault()
-            first.focus()
-        }
+        trapTab(e, wrapper, focusable)
     }
 
     /** Briefly scales the dialog: feedback that it can't be dismissed that way */

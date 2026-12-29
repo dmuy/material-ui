@@ -1,5 +1,5 @@
 /*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
-import { c as createElem, m as mergeOptions, a as applyDark, i as isPlainObject } from './chunks/helpers.js';
+import { c as createElem, m as mergeOptions, a as applyDark, i as isPlainObject, t as trapTab } from './chunks/helpers.js';
 
 const BUTTONS = Object.freeze({
   /** No buttons */
@@ -467,19 +467,7 @@ class Dialog {
       if (radiosSeen[el.name]) return false;
       return radiosSeen[el.name] = true;
     });
-    if (!focusable.length) {
-      e.preventDefault();
-      wrapper.focus();
-      return;
-    }
-    const first = focusable[0], last = focusable[focusable.length - 1], active = document.activeElement;
-    if (e.shiftKey && (active === first || active === wrapper)) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && active === last) {
-      e.preventDefault();
-      first.focus();
-    }
+    trapTab(e, wrapper, focusable);
   }
   /** Briefly scales the dialog: feedback that it can't be dismissed that way */
   pulse() {

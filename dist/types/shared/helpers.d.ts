@@ -39,3 +39,10 @@ export declare function toggleClass(el: Element, className: string, force: boole
  * @param obj Source object
  */
 export declare function withoutUndefined<T extends object>(obj: T): Partial<T>;
+/**
+ * Keeps Tab and Shift+Tab within a popup
+ * @param e Tab key event
+ * @param popup Popup element, focusable itself
+ * @param focusable Focusable elements of the popup, in tab order
+ */
+export declare function trapTab(e: KeyboardEvent, popup: HTMLElement, focusable: HTMLElement[]): void;

@@ -1,5 +1,5 @@
 import { MDTP_DATA, HOUR_START_DEG, HOUR_DEG_INCR, MIN_START_DEG, MIN_DEG_INCR, END_DEG, VIEW_ANIM_SPEED, HIDE_ANIM_SPEED } from './vars.js'
-import { applyDark, createElem, setAttributes, toggleClass } from '../shared/helpers.js'
+import { applyDark, createElem, setAttributes, toggleClass, trapTab } from '../shared/helpers.js'
 import { pad, triggerChange } from './helpers.js'
 import { Time, parseTime } from './time.js'
 import type { Period, TimeChangedData, TimePickerConfig, TimePickerEvents, TimePickerView } from './types.js'
@@ -10,6 +10,15 @@ export interface PickerHost extends HTMLInputElement {
 }
 
 type Timer = ReturnType<typeof setTimeout> | undefined
+
+/** Keys that change the focused hour or minute, and by how much */
+const STEP_KEYS: Record<string, number | undefined> = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }
+
+const button = (className: string, text: string) => createElem('button', { type: 'button', class: className }, text)
+
+const spinButton = (className: string, label: string, max: number) => createElem('span', {
+    class: className, role: 'spinbutton', tabindex: 0, 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': max
+})
 
 /**
  * Time picker class
@@ -34,30 +43,30 @@ export class MDTimePicker {
     /** Time picker elements */
     readonly timepicker = {
         overlay: createElem('div', { class: 'mdtimepicker hidden' }),
-        wrapper: createElem('div', { class: 'mdtp__wrapper', tabindex: 0 }),
+        wrapper: createElem('div', { class: 'mdtp__wrapper', tabindex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Select time' }),
         timeHolder: {
             wrapper: createElem('section', { class: 'mdtp__time_holder' }),
             headline: createElem('div', { class: 'mdtp__headline' }, 'Select time'),
-            hour: createElem('span', { class: 'mdtp__time_h' }, '12'),
-            dots: createElem('span', { class: 'mdtp__timedots' }, ':'),
-            minute: createElem('span', { class: 'mdtp__time_m' }, '00'),
+            hour: spinButton('mdtp__time_h', 'Hour', 23),
+            dots: createElem('span', { class: 'mdtp__timedots', 'aria-hidden': 'true' }, ':'),
+            minute: spinButton('mdtp__time_m', 'Minute', 59),
             am_pm: createElem('div', { class: 'mdtp__ampm' }),
-            am: createElem('span', { class: 'mdtp__am' }, 'AM'),
-            pm: createElem('span', { class: 'mdtp__pm' }, 'PM')
+            am: button('mdtp__am', 'AM'),
+            pm: button('mdtp__pm', 'PM')
         },
         clockHolder: {
             wrapper: createElem('section', { class: 'mdtp__clock_holder' }),
             clock: {
                 wrapper: createElem('div', { class: 'mdtp__clock' }),
                 dot: createElem('span', { class: 'mdtp__clock_dot' }),
-                hours: createElem('div', { class: 'mdtp__hour_holder' }),
-                minutes: createElem('div', { class: 'mdtp__minute_holder' })
+                hours: createElem('div', { class: 'mdtp__hour_holder', role: 'listbox', 'aria-label': 'Hour' }),
+                minutes: createElem('div', { class: 'mdtp__minute_holder', role: 'listbox', 'aria-label': 'Minute' })
             },
             buttonsHolder: {
                 wrapper: createElem('div', { class: 'mdtp__buttons' }),
-                btnClear: createElem('span', { class: 'mdtp__button clear-btn' }, 'Clear'),
-                btnOk: createElem('span', { class: 'mdtp__button ok' }, 'OK'),
-                btnCancel: createElem('span', { class: 'mdtp__button cancel' }, 'Cancel')
+                btnClear: button('mdtp__button clear-btn', 'Clear'),
+                btnOk: button('mdtp__button ok', 'OK'),
+                btnCancel: button('mdtp__button cancel', 'Cancel')
             }
         }
     }
@@ -77,7 +86,8 @@ export class MDTimePicker {
         if (e.key !== 'Enter') return
 
         e.preventDefault()
-        this.show()
+        // Enter still held down from the OK button must not reopen it
+        if (!e.repeat) this.show()
     }
 
     /**
@@ -92,6 +102,7 @@ export class MDTimePicker {
         this.config = config
         this.wasReadOnly = el.readOnly
         this.input.readOnly = true
+        this.input.setAttribute('aria-haspopup', 'dialog')
 
         this.setMinTime(this.input.dataset.mintime || this.config.minTime)
         this.setMaxTime(this.input.dataset.maxtime || this.config.maxTime)
@@ -102,6 +113,7 @@ export class MDTimePicker {
         picker.wrapper.addEventListener('click', e => e.stopPropagation())
         picker.wrapper.addEventListener('keydown', e => {
             if (e.key === 'Escape') this.hide()
+            else if (e.key === 'Tab') trapTab(e, picker.wrapper, Array.from(picker.wrapper.querySelectorAll<HTMLElement>('button, [tabindex="0"]')))
         })
 
         picker.timeHolder.am.addEventListener('click', () => {
@@ -110,12 +122,8 @@ export class MDTimePicker {
         picker.timeHolder.pm.addEventListener('click', () => {
             if (this.selected.getPeriod() !== 'PM') this.setPeriod('pm')
         })
-        picker.timeHolder.hour.addEventListener('click', () => {
-            if (this.activeView !== 'hours') this.switchView('hours')
-        })
-        picker.timeHolder.minute.addEventListener('click', () => {
-            if (this.activeView !== 'minutes') this.switchView('minutes')
-        })
+        this.bindTimeBox(picker.timeHolder.hour, 'hours')
+        this.bindTimeBox(picker.timeHolder.minute, 'minutes')
 
         picker.clockHolder.buttonsHolder.btnOk.addEventListener('click', () => {
             const selected = this.selected
@@ -175,9 +183,10 @@ export class MDTimePicker {
         const selectedH = this.selected.getHour(is12Hour)
 
         this.timepicker.timeHolder.hour.textContent = pad(selectedH)
+        this.describeHour()
 
         this.timepicker.clockHolder.clock.hours.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(div => {
-            toggleClass(div, 'active', Number(div.dataset.hour) === selectedH)
+            setSelected(div, Number(div.dataset.hour) === selectedH)
         })
     }
 
@@ -192,9 +201,10 @@ export class MDTimePicker {
 
         this.selected.setMinutes(value)
         this.timepicker.timeHolder.minute.textContent = pad(value)
+        this.timepicker.timeHolder.minute.setAttribute('aria-valuenow', String(value))
 
         this.timepicker.clockHolder.clock.minutes.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(div => {
-            toggleClass(div, 'active', Number(div.dataset.minute) === value)
+            setSelected(div, Number(div.dataset.minute) === value)
         })
     }
 
@@ -210,8 +220,16 @@ export class MDTimePicker {
         const selectedPeriod = this.selected.getPeriod()
 
         this.setDisabled(this.activeView)
-        toggleClass(this.timepicker.timeHolder.am, 'active', selectedPeriod === 'AM')
-        toggleClass(this.timepicker.timeHolder.pm, 'active', selectedPeriod === 'PM')
+        this.describeHour()
+
+        const { am, pm } = this.timepicker.timeHolder
+
+        ;[am, pm].forEach(el => {
+            const selected = el.textContent === selectedPeriod
+
+            toggleClass(el, 'active', selected)
+            el.setAttribute('aria-pressed', String(selected))
+        })
     }
 
     /**
@@ -379,6 +397,7 @@ export class MDTimePicker {
             document.body.removeAttribute('mdtimepicker-display')
 
         this.input.readOnly = this.wasReadOnly
+        this.input.removeAttribute('aria-haspopup')
         this.input.removeEventListener('click', this.onInputClick)
         this.input.removeEventListener('keydown', this.onInputKeydown)
         this.timepicker.overlay.remove()
@@ -409,7 +428,7 @@ export class MDTimePicker {
             const value = i + 1,
                 deg = ((HOUR_START_DEG + (i * HOUR_DEG_INCR)) % END_DEG) - (is24hour && value < 13 ? 15 : 0),
                 is24 = value === 24,
-                hour = createElem('div', { class: `mdtp__digit rotate-${deg}`, 'data-hour': is24 ? 0 : value }),
+                hour = createElem('div', { class: `mdtp__digit rotate-${deg}`, role: 'option', 'data-hour': is24 ? 0 : value }),
                 hourInner = createElem('span', null, is24 ? '00' : value)
 
             hour.appendChild(hourInner)
@@ -429,7 +448,7 @@ export class MDTimePicker {
         // Setup minutes
         for (let i = 0; i < 60; i++) {
             const deg = (MIN_START_DEG + (i * MIN_DEG_INCR)) % END_DEG,
-                minute = createElem('div', { class: `mdtp__digit rotate-${deg}`, 'data-minute': i }),
+                minute = createElem('div', { class: `mdtp__digit rotate-${deg}`, role: 'option', 'aria-label': pad(i), 'data-minute': i }),
                 minuteInner = createElem('span')
 
             minute.appendChild(minuteInner)
@@ -486,13 +505,13 @@ export class MDTimePicker {
 
                 if (!this.config.is24hour && this.selected.getPeriod() !== time.getPeriod()) time.invert()
 
-                toggleClass(hour, 'digit--disabled', this.isDisabled(time.getHour(), 0, true))
+                setDigitDisabled(hour, this.isDisabled(time.getHour(), 0, true))
             })
         } else {
             clock.minutes.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(minute => {
                 const disabled = this.isDisabled(this.selected.getHour(), Number(minute.dataset.minute), true)
 
-                toggleClass(minute, 'digit--disabled', disabled)
+                setDigitDisabled(minute, disabled)
             })
         }
     }
@@ -528,6 +547,65 @@ export class MDTimePicker {
             if (view !== 'minutes') minutes.classList.add('hidden')
             minutes.classList.remove('animate')
         }, view === 'minutes' ? 20 : VIEW_ANIM_SPEED)
+    }
+
+    /**
+     * Hour and minute boxes: focus or click shows their dial, and the arrow and Page keys change their value
+     * @param box Hour or minute box
+     * @param view View the box belongs to
+     */
+    private bindTimeBox(box: HTMLElement, view: TimePickerView): void {
+        const activate = () => {
+            if (this.activeView !== view) this.switchView(view)
+        }
+
+        box.addEventListener('click', activate)
+        box.addEventListener('focus', activate)
+        box.addEventListener('keydown', e => {
+            const step = STEP_KEYS[e.key]
+
+            if (!step) return
+
+            e.preventDefault()
+            // the dial may have moved on to the minutes
+            activate()
+            this.step(step)
+        })
+    }
+
+    /**
+     * Moves the hour or minute shown, past disabled values and around the end
+     * @param step Amount to add
+     */
+    private step(step: number): void {
+        const { selected } = this,
+            hours = this.activeView === 'hours',
+            count = hours ? 24 : 60,
+            current = hours ? selected.hour : selected.minute
+
+        for (let i = 1; i < count; i++) {
+            const value = (((current + step * i) % count) + count) % count
+
+            if (hours ? this.isDisabled(value, 0, true) : this.isDisabled(selected.hour, value, true)) continue
+
+            if (hours) {
+                this.setHour(value)
+                // passing 12 changes the period
+                this.setPeriod(selected.getPeriod())
+            } else this.setMinute(value)
+
+            return
+        }
+    }
+
+    /** Tells screen readers the selected hour, with its period in 12-hour mode */
+    private describeHour(): void {
+        const hour = this.selected.hour
+
+        setAttributes(this.timepicker.timeHolder.hour, {
+            'aria-valuenow': hour,
+            'aria-valuetext': this.config.is24hour ? null : `${this.selected.getHour(true)} ${this.selected.getPeriod()}`
+        })
     }
 
     /**
@@ -673,4 +751,14 @@ export class MDTimePicker {
     private emit(name: Exclude<keyof TimePickerEvents, 'timeChanged'>): void {
         this.config.events?.[name]?.call(this, this)
     }
+}
+
+function setSelected(digit: HTMLElement, selected: boolean): void {
+    toggleClass(digit, 'active', selected)
+    digit.setAttribute('aria-selected', String(selected))
+}
+
+function setDigitDisabled(digit: HTMLElement, disabled: boolean): void {
+    toggleClass(digit, 'digit--disabled', disabled)
+    digit.setAttribute('aria-disabled', String(disabled))
 }
