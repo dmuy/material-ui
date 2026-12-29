@@ -1,0 +1,59 @@
+@use 'sass:color';
+@use 'sass:math';
+
+/// Mixes two colors, rounded to whole channels for tidy output
+@function mix($a, $b, $weight) {
+    $c: color.mix($a, $b, $weight);
+
+    @return rgb(
+        math.round(color.channel($c, 'red', $space: rgb)),
+        math.round(color.channel($c, 'green', $space: rgb)),
+        math.round(color.channel($c, 'blue', $space: rgb))
+    );
+}
+
+// Material 3 baseline palette, light and dark: `light-dark()` picks one from the element's `color-scheme`
+:root,
+[data-md-theme='purple'] {
+    --md-primary: light-dark(#65558f, #d0bcff);
+    --md-on-primary: light-dark(#fff, #381e72);
+    --md-primary-container: light-dark(#cbb8f9, #4f378b);
+    --md-on-primary-container: light-dark(#4f378a, #eaddff);
+    --md-secondary-container: light-dark(#e8def8, #4a4458);
+    --md-on-secondary-container: light-dark(#4a4458, #e8def8);
+    --md-surface-container-high: light-dark(#ece6f0, #2b2930);
+    --md-surface-container-highest: light-dark(#e6e0e9, #36343b);
+    --md-on-surface: light-dark(#1d1b20, #e6e0e9);
+    --md-on-surface-variant: light-dark(#49454f, #cac4d0);
+    --md-outline-variant: light-dark(#cac4d0, #49454f);
+    --md-error: light-dark(#b3261e, #f2b8b5);
+    --md-inverse-surface: light-dark(#322f35, #e6e0e9);
+    --md-inverse-on-surface: light-dark(#f5eff7, #322f35);
+    --md-inverse-primary: light-dark(#d0bcff, #6750a4);
+}
+
+// Other themes derive the accents and surfaces from one color, dark enough for white text on top of it;
+// the text, error and inverse surface colors stay the baseline ones
+$themes: (
+    'blue': #1565c0,
+    'red': #c62828,
+    'green': #2a7230,
+    'teal': #00695c,
+    'indigo': #283593
+);
+
+@each $name, $c in $themes {
+    [data-md-theme='#{$name}'] {
+        --md-primary: light-dark(#{$c}, #{mix($c, #fff, 40%)});
+        --md-on-primary: light-dark(#fff, #{mix($c, #000, 45%)});
+        --md-primary-container: light-dark(#{mix($c, #fff, 30%)}, #{mix($c, #000, 75%)});
+        --md-on-primary-container: light-dark(#{mix($c, #000, 60%)}, #{mix($c, #fff, 15%)});
+        --md-secondary-container: light-dark(#{mix($c, #fff, 20%)}, #{mix($c, #2b2b2b, 35%)});
+        --md-on-secondary-container: light-dark(#{mix($c, #000, 60%)}, #{mix($c, #fff, 15%)});
+        --md-surface-container-high: light-dark(#{mix($c, #f2f2f2, 5%)}, #{mix($c, #2a2a2a, 5%)});
+        --md-surface-container-highest: light-dark(#{mix($c, #e8e8e8, 6%)}, #{mix($c, #363636, 5%)});
+        --md-outline-variant: light-dark(#{mix($c, #c8c8c8, 8%)}, #{mix($c, #4a4a4a, 8%)});
+        // darkened for 4.5:1 contrast on the light inverse surface
+        --md-inverse-primary: light-dark(#{mix($c, #fff, 40%)}, #{mix($c, #000, 85%)});
+    }
+}

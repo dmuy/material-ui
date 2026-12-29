@@ -1,0 +1,78 @@
+{
+    "name": "@dmuy/material",
+    "version": "0.1.0",
+    "description": "Framework-free Material Design 3 components with optional Vue 3 plugins.",
+    "keywords": [
+        "material-design",
+        "material-3",
+        "components",
+        "snackbar",
+        "toast",
+        "typescript",
+        "vue"
+    ],
+    "license": "MIT",
+    "author": {
+        "name": "Dionlee Uy",
+        "email": "dionleeuy@gmail.com"
+    },
+    "type": "module",
+    "exports": {
+        "./theme.css": "./dist/theme.css",
+        "./toast": {
+            "types": "./dist/types/toast/index.d.ts",
+            "default": "./dist/toast.js"
+        },
+        "./toast/vue": {
+            "types": "./dist/types/toast/vue.d.ts",
+            "default": "./dist/toast/vue.js"
+        },
+        "./toast.css": "./dist/toast.css",
+        "./dist/*": "./dist/*",
+        "./package.json": "./package.json"
+    },
+    "sideEffects": [
+        "*.css"
+    ],
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "npm run clean && npm run build:js && npm run build:types && npm run build:css",
+        "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+        "build:js": "rollup --config rollup.config.mjs",
+        "build:types": "tsc -p tsconfig.build.json",
+        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css && postcss --no-map -u autoprefixer -r dist/theme.css dist/toast.css",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    },
+    "browserslist": [
+        "> 0.5%",
+        "last 2 versions",
+        "Firefox ESR",
+        "not dead"
+    ],
+    "peerDependencies": {
+        "vue": "^3.0.0"
+    },
+    "peerDependenciesMeta": {
+        "vue": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "@rollup/plugin-terser": "^1.1.0",
+        "autoprefixer": "^10.7.1",
+        "esbuild": "^0.28.2",
+        "jsdom": "^31.1.0",
+        "postcss": "^8.5.34",
+        "postcss-cli": "^12.0.0",
+        "rollup": "^4.70.2",
+        "rollup-plugin-esbuild": "^6.2.1",
+        "sass": "^1.109.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.47"
+    }
+}

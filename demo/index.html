@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>@dmuy/material</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+	<link rel="stylesheet" href="../dist/theme.css">
+	<link rel="stylesheet" href="../dist/toast.css">
+	<style>
+		body {
+			margin: 0;
+			padding: 24px;
+			color: var(--md-on-surface);
+			background-color: light-dark(#fff, #141218);
+			font: 400 14px/20px Roboto, sans-serif;
+		}
+		h1 { font-weight: 400; font-size: 32px; line-height: 40px; margin: 0 0 24px; }
+		h2 { font-weight: 400; font-size: 24px; line-height: 32px; margin: 32px 0 16px; }
+		.row { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+		button {
+			height: 40px;
+			padding: 0 24px;
+			color: var(--md-on-primary);
+			background-color: var(--md-primary);
+			font: 500 14px/20px Roboto, sans-serif;
+			letter-spacing: .1px;
+			border: none;
+			border-radius: 20px;
+			cursor: pointer;
+		}
+		label { display: inline-flex; align-items: center; gap: 8px; }
+		select { height: 40px; padding: 0 8px; font: inherit; }
+	</style>
+</head>
+<body>
+	<h1>@dmuy/material</h1>
+	<div class="row">
+		<label>Theme
+			<select id="theme">
+				<option>purple</option>
+				<option>blue</option>
+				<option>red</option>
+				<option>green</option>
+				<option>teal</option>
+				<option>indigo</option>
+			</select>
+		</label>
+		<label>Color scheme
+			<select id="scheme">
+				<option value="light dark">System</option>
+				<option value="light">Light</option>
+				<option value="dark">Dark</option>
+			</select>
+		</label>
+	</div>
+
+	<h2>Toast</h2>
+	<div class="row" id="toasts">
+		<button type="button" data-toast="basic">Basic</button>
+		<button type="button" data-toast="action">With action</button>
+		<button type="button" data-toast="long">Long message</button>
+		<button type="button" data-toast="info">Info</button>
+		<button type="button" data-toast="error">Error</button>
+		<button type="button" data-toast="warning">Warning</button>
+		<button type="button" data-toast="success">Success</button>
+	</div>
+	<label>Position
+		<select id="toast-position">
+			<option>top left</option>
+			<option>top center</option>
+			<option>top right</option>
+			<option selected>bottom left</option>
+			<option>bottom center</option>
+			<option>bottom right</option>
+		</select>
+	</label>
+
+	<script src="../dist/toast.global.js"></script>
+	<script>
+		const root = document.documentElement, $ = id => document.getElementById(id)
+
+		function applyTheme() {
+			root.dataset.mdTheme = $('theme').value
+			root.style.colorScheme = $('scheme').value
+		}
+
+		$('theme').addEventListener('change', applyTheme)
+		$('scheme').addEventListener('change', applyTheme)
+		applyTheme()
+
+		const toasts = {
+			basic: o => mdtoast('Photo saved to your library', o),
+			action: o => mdtoast('Message archived', {
+				...o,
+				interaction: true,
+				actionText: 'Undo',
+				action() {
+					this.hide()
+					mdtoast('Message restored', o)
+				}
+			}),
+			long: o => mdtoast('The backup could not finish because the connection dropped. Your files are safe, and the backup continues when you are online again.', { ...o, interaction: true, actionText: 'Dismiss' }),
+			info: o => mdtoast.info('A new version is available', o),
+			error: o => mdtoast.error('Couldn\'t send the message', { ...o, interaction: true, actionText: 'Retry', interactionTimeout: 10000 }),
+			warning: o => mdtoast.warning('Storage is almost full', { ...o, interaction: true, interactionTimeout: 10000 }),
+			success: o => mdtoast.success('Profile updated', o)
+		}
+
+		$('toasts').addEventListener('click', e => {
+			const show = toasts[e.target.dataset.toast]
+
+			if (show) show({ position: $('toast-position').value })
+		})
+	</script>
+</body>
+</html>
