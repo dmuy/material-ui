@@ -1,0 +1,171 @@
+@use '../shared/mixins' as *;
+
+.md-nav-bar {
+    // override these to restyle the navigation bars
+    --navbar-container: var(--md-surface-container);
+    --navbar-on-container: var(--md-on-surface-variant);
+    --navbar-current: var(--md-secondary-container);
+    --navbar-on-current: var(--md-on-secondary-container);
+    // label below the icon of the current page
+    --navbar-current-label: var(--md-secondary);
+    --navbar-focus: var(--md-primary);
+    --navbar-height: 64px;
+
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    margin: 0;
+    // room for the home indicator of a phone, and for a camera at the side
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    // the items follow the width of the bar
+    container: md-nav-bar / inline-size;
+
+    // stays at the bottom of the window, below sheets, dialogs, pickers and toasts
+    &--fixed {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 10;
+    }
+
+    &[hidden] { display: none; }
+}
+
+// repeated to win over a page's own `nav` and `a` styles
+.md-nav-bar.md-nav-bar.md-nav-bar {
+    color: var(--navbar-on-container);
+    background: var(--navbar-container);
+    border: 0;
+    // its edge in high-contrast mode
+    outline: 1px solid transparent;
+
+    .md-nav-bar__item {
+        position: relative;
+        // holds the pill, which is behind the icon and the label
+        z-index: 0;
+        display: grid;
+        flex: 1 1 0;
+        grid-template: 32px auto / 1fr;
+        align-content: center;
+        justify-items: center;
+        align-items: center;
+        gap: 4px;
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: var(--navbar-height);
+        margin: 0;
+        padding: 6px 0;
+        font: 500 12px/16px Roboto, sans-serif;
+        letter-spacing: .5px;
+        text-align: center;
+        text-decoration: none;
+        text-shadow: none;
+        text-transform: none;
+        overflow-wrap: anywhere;
+        color: var(--navbar-on-container);
+        background: none;
+        border: 0;
+        border-radius: 8px;
+        box-shadow: none;
+        outline: none;
+        appearance: none;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        @include state-layer;
+
+        // pill behind the icon, and its tint. In a grid, their place is a grid area.
+        &::before,
+        &::after {
+            grid-area: 1 / 1 / 2 / 2;
+            inset: 0;
+            width: 56px;
+            margin: 0 auto;
+            border-radius: 16px;
+        }
+
+        &::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            background: var(--navbar-current);
+            opacity: 0;
+            // it grows sideways from the icon
+            clip-path: inset(0 50% round 16px);
+            transition: opacity .1s linear, clip-path 0s .1s;
+        }
+
+        &::after { background-color: var(--navbar-on-current); }
+
+        > svg,
+        > .md-badged > svg {
+            display: block;
+            flex: none;
+            width: 24px;
+            height: 24px;
+
+            &:not([fill]) { fill: currentColor; }
+        }
+
+        &[aria-current]:not([aria-current='false']) {
+            color: var(--navbar-current-label);
+
+            &::before {
+                opacity: 1;
+                clip-path: inset(0 round 16px);
+                transition: opacity .1s linear, clip-path .25s $spring;
+            }
+
+            > svg,
+            > .md-badged > svg { color: var(--navbar-on-current); }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--navbar-focus);
+            outline-offset: -2px;
+        }
+
+        // wider windows: the label next to the icon, both in the pill
+        @container md-nav-bar (min-width: 600px) {
+            flex: 0 1 144px;
+            grid-template: 40px / auto auto;
+            justify-content: center;
+            min-width: min-content;
+            padding: 0 20px;
+            white-space: nowrap;
+            @include badge-room;
+
+            &::before,
+            &::after {
+                grid-area: 1 / 1 / 2 / 3;
+                inset-inline: -16px;
+                width: auto;
+                margin: 0;
+                border-radius: 20px;
+            }
+
+            &::before { clip-path: inset(0 50% round 20px); }
+
+            &[aria-current]:not([aria-current='false']) {
+                color: var(--navbar-on-current);
+
+                &::before { clip-path: inset(0 round 20px); }
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &::before { transition: opacity .1s linear !important; }
+        }
+
+        // backgrounds are gone there
+        @media (forced-colors: active) {
+            &[aria-current]:not([aria-current='false']) {
+                --navbar-current: Highlight;
+                --navbar-on-current: HighlightText;
+                --navbar-current-label: CanvasText;
+                --navbar-focus: CanvasText;
+
+                forced-color-adjust: none;
+            }
+        }
+    }
+}

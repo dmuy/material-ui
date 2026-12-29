@@ -1,0 +1,75 @@
+.md-badge {
+    // override these to restyle the badges
+    --badge-container: var(--md-error);
+    --badge-on-container: var(--md-on-error);
+}
+
+// repeated to win over a page's own `span` styles
+.md-badge.md-badge.md-badge {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0 4px;
+    font: 500 11px/16px Roboto, sans-serif;
+    letter-spacing: .5px;
+    text-align: center;
+    text-transform: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    color: var(--badge-on-container);
+    background: var(--badge-container);
+    border: 0;
+    border-radius: 8px;
+    // a tap goes to the button or link below it
+    pointer-events: none;
+
+    // without a number it is a dot
+    &:empty {
+        min-width: 6px;
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border-radius: 3px;
+    }
+
+    &[hidden] { display: none; }
+
+    // Google places it from the top corner of the 24px icon: 12 × 14px over it, a dot 6 × 6px.
+    // The icon is centered in its box, so measured from the center that corner is 12px away.
+    :is(.md-badged, .md-icon-button) > & {
+        position: absolute;
+        inset-inline-start: 50%;
+        bottom: calc(50% - 2px);
+
+        &:empty {
+            inset-inline-start: calc(50% + 6px);
+            bottom: calc(50% + 6px);
+        }
+    }
+
+    @media (forced-colors: active) {
+        --badge-container: CanvasText;
+        --badge-on-container: Canvas;
+
+        forced-color-adjust: none;
+    }
+}
+
+// box around an icon that has a badge
+.md-badged {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+
+    > svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+
+        // icons drawn with strokes have `fill="none"`
+        &:not([fill]) { fill: currentColor; }
+    }
+}

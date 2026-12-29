@@ -21,7 +21,7 @@ export const OPEN_CLASS = 'mdtoast--open'
 export const MODAL_CLASS = 'mdtoast--modal'
 
 /** Duration of the enter and exit transitions (ms); matches the stylesheet */
-export const ANIMATION_DURATION = 150
+export const ANIMATION_DURATION = 250
 
 /** Hide animation time (in milliseconds) */
 export const HIDE_DURATION = 100

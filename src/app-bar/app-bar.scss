@@ -1,0 +1,142 @@
+@use '../shared/mixins' as *;
+
+.md-app-bar {
+    // override these to restyle the app bars
+    --appbar-container: transparent;
+    // once the page scrolls under a sticky one
+    --appbar-scrolled: var(--md-surface-container);
+    --appbar-on-container: var(--md-on-surface);
+    --appbar-on-container-variant: var(--md-on-surface-variant);
+
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 64px;
+    margin: 0;
+    // room for the status bar of a phone, and for a camera at the side
+    padding: env(safe-area-inset-top) calc(4px + env(safe-area-inset-right)) 0 calc(4px + env(safe-area-inset-left));
+
+    // below sheets, dialogs, pickers and toasts
+    &--sticky {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    &[hidden] { display: none; }
+}
+
+// repeated to win over a page's own `header` and `h1` styles
+.md-app-bar.md-app-bar.md-app-bar {
+    color: var(--appbar-on-container);
+    background: var(--appbar-container);
+    border: 0;
+
+    // Without the script it always has a background, so the page never shows through its text
+    &.md-app-bar--sticky:not([data-md-scrolled='false']) { background: var(--appbar-scrolled); }
+
+    &[data-md-scrolled] {
+        transition: background-color .1s linear;
+
+        // shown in high-contrast mode only, where the background doesn't change
+        &::after {
+            content: '';
+            position: absolute;
+            inset: auto 0 0;
+            border-bottom: 1px solid transparent;
+            pointer-events: none;
+        }
+
+        &[data-md-scrolled='false']::after { display: none; }
+    }
+
+    // 48px for each button of 40px
+    > .md-icon-button { margin: 4px; }
+    // the first one leads back or to a menu, and is as dark as the title
+    > .md-icon-button:first-child:not([class*='md-icon-button--']) { --ibtn-on-container: var(--appbar-on-container); }
+
+    .md-app-bar__text {
+        flex: 1;
+        min-width: 0;
+        margin: 0 4px;
+
+        // 16px from the edge without a leading button
+        &:first-child { margin-inline-start: 12px; }
+        &:last-child { margin-inline-end: 12px; }
+    }
+
+    .md-app-bar__title,
+    .md-app-bar__subtitle {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: start;
+        text-transform: none;
+    }
+
+    // Material 3 title large and label medium
+    .md-app-bar__title {
+        font: 400 22px/28px Roboto, sans-serif;
+        letter-spacing: 0;
+        color: inherit;
+    }
+
+    .md-app-bar__subtitle {
+        font: 500 12px/16px Roboto, sans-serif;
+        letter-spacing: .5px;
+        color: var(--appbar-on-container-variant);
+    }
+
+    // the text in a row of its own, below the buttons, where it can wrap
+    &:is(.md-app-bar--medium, .md-app-bar--large) {
+        flex-wrap: wrap;
+        padding-top: calc(8px + env(safe-area-inset-top));
+
+        .md-app-bar__text {
+            order: 1;
+            flex: 0 0 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 8px 12px 12px;
+
+            // moves the trailing buttons to the end
+            + * { margin-inline-start: auto; }
+        }
+
+        .md-app-bar__title,
+        .md-app-bar__subtitle {
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+    }
+
+    // headline medium and label large
+    &.md-app-bar--medium {
+        .md-app-bar__title { font: 400 28px/36px Roboto, sans-serif; }
+
+        .md-app-bar__subtitle {
+            margin-top: 4px;
+            font: 500 14px/20px Roboto, sans-serif;
+            letter-spacing: .1px;
+        }
+    }
+
+    // display small and title medium
+    &.md-app-bar--large {
+        .md-app-bar__title { font: 400 36px/44px Roboto, sans-serif; }
+
+        .md-app-bar__subtitle {
+            margin-top: 8px;
+            font: 500 16px/24px Roboto, sans-serif;
+            letter-spacing: .15px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) { transition: none !important; }
+
+    @media (forced-colors: active) {
+        &[data-md-scrolled]::after { border-color: CanvasText; }
+    }
+}

@@ -5,7 +5,7 @@ export declare const DEFAULTS: Readonly<ToastConfig>;
 export declare const OPEN_CLASS = "mdtoast--open";
 export declare const MODAL_CLASS = "mdtoast--modal";
 /** Duration of the enter and exit transitions (ms); matches the stylesheet */
-export declare const ANIMATION_DURATION = 150;
+export declare const ANIMATION_DURATION = 250;
 /** Hide animation time (in milliseconds) */
 export declare const HIDE_DURATION = 100;
 /** Swipe to dismiss: drag distance (px) before a drag starts */

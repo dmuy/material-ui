@@ -23,7 +23,7 @@ When they disagree, the site wins. Three habits that prevent mistakes:
 * **Get pictures at full size.** The site first loads blurry ones. Replace the end of the image address (`=w…` or `=s…`) with `=s0`.
 * **Step through the videos frame by frame** to see what moves, from where and for how long.
 
-Redesigned so far: buttons and icon buttons (May 2025), menu, text field (June 2026), time picker (October 2026) and progress indicators (August 2024).
+Redesigned so far: progress indicators (August 2024), buttons, icon buttons, floating action buttons, navigation bar and app bar (May 2025), list (December 2025), menu, text field (June 2026), chips (August 2026) and time picker (October 2026).
 
 In the tables below, sizes are in px, and color names are the `--md-*` variables without the prefix.
 
@@ -44,7 +44,7 @@ In the tables below, sizes are in px, and color names are the `--md-*` variables
 * The look sits in the repeated class (`.md-thing.md-thing.md-thing`), which wins over a page's own `button` or `input` styles.
 * Private variables start with `--_`.
 * Take colors from the theme. Keep every `light-dark()` inside `@supports (color: light-dark(#000, #fff))`, or build tools replace it.
-* Look in [src/shared/_mixins.scss](src/shared/_mixins.scss) first: easing, `state-layer`, `press-shape`, `button-reset`, `control-reset`, `popup-list`, `sheet-modal`. For popups use [src/shared/popup.ts](src/shared/popup.ts), for sheets [src/shared/sheet.ts](src/shared/sheet.ts).
+* Look in [src/shared/_mixins.scss](src/shared/_mixins.scss) first: easing, `state-layer`, `press-shape`, `button-reset`, `control-reset`, `popup-list`, `sheet-modal`, `badge-room`. For popups use [src/shared/popup.ts](src/shared/popup.ts), for sheets [src/shared/sheet.ts](src/shared/sheet.ts).
 
 ### Check by eye
 - [ ] Chrome, Firefox and Safari (or WebKit)
@@ -67,7 +67,7 @@ Colors come in pairs: text or icons in `on-x` belong on `x`. Don't mix pairs wit
 | `primary-container` | Strong but calmer fill: floating action button, selected AM/PM |
 | `secondary` | Selected toggle in the tonal style |
 | `secondary-container` | Selected item, tonal button, track of a progress bar |
-| tertiary, tertiary-container (not in our theme) | Contrasting accent. Google uses it for the selected menu item; ours uses `secondary-container`. |
+| `tertiary`, `tertiary-container` | Contrasting accent. Only the floating action button uses it. Google also uses it for the selected menu item; ours uses `secondary-container`. |
 | `error`, `error-container` | Errors, badges |
 | `on-surface` | Main text, and tint of disabled parts |
 | `on-surface-variant` | Labels, secondary text, icons |
@@ -80,7 +80,7 @@ Surfaces show layers by color, not by shadow. In light mode a higher one is dark
 | Surface | Google's tone, light / dark | Used by |
 | ------- | --------------------------- | ------- |
 | `surface-container-lowest` | 100 / 4 | Fields and dial inside the time picker |
-| surface (the page; not in our theme) | 98 / 6 | App bar, tabs, list |
+| surface (the page; not in our theme) | 98 / 6 | App bar, tabs, list, chips, outlined card. Ours are transparent. |
 | `surface-container-low` | 96 / 10 | Menu, sheets, elevated button and card |
 | `surface-container` | 94 / 12 | Text field, time picker, navigation bar, toolbar |
 | `surface-container-high` | 92 / 17 | Dialog, date picker, search bar |
@@ -106,14 +106,14 @@ Use the lowest level that works. A surface color is often enough.
 | Name | Radius | Used by |
 | ---- | ------ | ------- |
 | Extra small | 4 | Toast, tooltip, inner corners of a group, menu item |
-| Small | 8 | Chip, pressed button |
-| Medium | 12 | Card, selected toggle, selected menu item |
+| Small | 8 | Pressed button and chip, image in a list |
+| Medium | 12 | Card, chip, selected toggle, selected menu item |
 | Large | 16 | Text field, menu, floating action button, side sheet |
 | Large increased | 20 | Medium floating action button |
 | Extra large | 28 | Dialog, pickers, bottom sheet |
 | Extra large increased | 32 | |
 | Extra extra large | 48 | |
-| Full | half the height | Button, badge, search bar |
+| Full | half the height | Button, badge, selected chip, search bar |
 
 * **Shape shows state** in Expressive: a pressed button gets squarer, a selected toggle turns from round to square.
 * For shapes inside each other: inner radius = outer radius − the space between them. The first and last item of a menu do this.
@@ -137,7 +137,7 @@ Write texts in sentence case ("Discard draft?"), and name the action on a button
 ### Space and size
 * Work in steps of 4. Common: 4, 8, 12, 16, 24, 32, 48.
 * Touch targets are at least 48 × 48, also when the control looks smaller. We add them with a pseudo-element or a margin; two targets must not overlap.
-* Icons are 24, or 20 in buttons and menus, or 18 in chips.
+* Icons are 24, or 20 in buttons, menus and lists, or 18 in filter and input chips.
 * Density: each step takes 4px off the height, to −3 at most. Never the default.
 
 Window sizes (general knowledge, not checked again for this file):
@@ -156,8 +156,8 @@ A state layer tints the component with its own text color:
 | State | Google | Ours |
 | ----- | ------ | ---- |
 | Hover | 8% | 8% |
-| Focus | 10% | 12% (toast 10%) |
-| Press | 10% | 12% (toast 10%) |
+| Focus | 10% | 12% (toast and floating action button 10%) |
+| Press | 10% | 12% (toast and floating action button 10%) |
 | Drag | 16% | not used |
 
 * **Focus:** an outline for keyboard users only (`:focus-visible`). Google draws 3px in `secondary`, 2px away. Ours is 2px in `primary`; use that for new components, so they match.
@@ -198,6 +198,7 @@ Rules:
 * Contrast: 4.5:1 for text, 3:1 for icons, borders that matter and focus outlines. `theme.test.ts` checks our pairs, with the hover and press tint, in every theme. Add the pairs of a new component.
 * Google's new text fields and outlined buttons have very light edges (`outline-variant`), below 3:1. We follow Google, and a page can set a stronger outline through the component's variable.
 * Follow the [ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/) for roles and keys. Escape closes menus, lists, tooltips and sheets. Focus returns to where it was.
+* Fixed and sticky parts of a page (app bar, navigation bar, floating action button) have `z-index: 10`. Sheets, dialogs, pickers and toasts start at 100000.
 * High contrast mode removes shadows and backgrounds. Give popups a transparent border or outline, which becomes visible there. Draw what must stay visible with system colors and `forced-color-adjust: none`.
 
 ## Components we have
@@ -209,7 +210,7 @@ Main values as built, and where we differ from Google on purpose or don't cover 
 | Icon button | 40, icon 24, full radius, pressed 8, selected 12. Selected: filled `primary`, tonal `secondary`, outlined `inverse-surface`. | Only the small size and default width. |
 | Text field | 56 high, radius 16, 16 at the sides, 8 above and below. Label 12/16 inside the field, for both variants. Filled: `surface-container`, no line. Outlined: 1px `outline-variant`, same on focus. Error: `error-container`, or an `error` outline. Helper text 2 below, 16 inset. | No icons, prefix, counter, or connected fields (2 apart, inner corners 4). |
 | Select | A text field with the menu's list, which looks, moves and scrolls the same: both use `popup-list` and `placeList()` | Selected option `secondary-container`, Google `tertiary-container` |
-| Menu | 112–280 wide, radius 16, 4 inside, level 2. Items 44 high with 4 between, 12 at the sides, icon 20, radius 4; at the ends 12. Opens over 250ms from its button. | No submenus, groups with gaps, or vibrant colors |
+| Menu | 112–280 wide, radius 16, 4 inside, level 2. Items 44 high with 4 between, 12 at the sides, icon 20, radius 4; at the ends 12. Text label large (weight 500), as in Google's pictures; the Compose token says body large. Opens over 250ms from its button. | No submenus, groups with gaps, or vibrant colors |
 | Checkbox | 18, border 2, radius 2, tint 40 | The check is drawn from left to right |
 | Radio button | 20, dot about 10, tint 40 | |
 | Switch | 52 × 32, border 2, handle 16 off, 24 on, 28 pressed, tint 40 | No icon in the handle |
@@ -217,16 +218,24 @@ Main values as built, and where we differ from Google on purpose or don't cover 
 | Dialog | 280–560 wide, radius 28, 24 inside, `surface-container-high`, level 3. Unrolls downward over 500ms, closes in 150ms. | No full-screen dialog |
 | Date picker | 360 wide, radius 28, days 40, `surface-container-high` | |
 | Time picker | 304 × 472, 12 inside, `surface-container`. Boxes 100 × 120, 16 between. AM/PM 56 × 56, round, selected 16. Dial 256, handle 48. Low windows: side by side, 24 inside, 52 between. | No keyboard input or scrolling variant |
-| Toast (snackbar) | At least 48 high, radius 4, level 3. Grows from its edge in 150ms, fades in 100ms. One at a time, for 4–10 seconds. | Google keeps a snackbar with an action until someone acts. Ours closes after 5 seconds unless told otherwise. |
+| Toast (snackbar) | At least 48 high, radius 4, level 3. Grows from its edge in 250ms while its text fades in, and leaves with a fade of 100ms. One at a time, for 4–10 seconds. | Google keeps a snackbar with an action until someone acts. Ours closes after 5 seconds unless told otherwise. |
 | Tooltip (plain) | At least 24 high, 8 at the sides, 4 above and below, 4 from its target, radius 4. Shows after 500ms, stays 1.5s after the pointer leaves. | Up to 200 wide, Google 320. No minimum width of 40. |
 | Side sheet | Radius 16, 24 inside, `surface-container-low` | |
 | Navigation drawer | Up to 360 wide, item radius full | Google no longer recommends it. Use an expanded navigation rail. |
 | Bottom sheet | Up to 640 wide, radius 28, handle 32 × 4. At least 72 free above; from 640px wide 56 above and at the sides. | |
+| Floating action button | 56, 80 and 96; radius 16, 20 and 28; icon 24, 28 and 36. Extended: sides 16, 26 and 28; space to the icon 8, 12 and 16; label title medium, title large and headline small. `primary-container` and five other colors. Level 3, hover 4. | Keeps its shape on press, as Google's does. No menu. It doesn't move or shrink on scroll. |
+| Chips | 32 high, border 1 `outline-variant`, radius 12, pressed 8, selected full. Text label large, `on-surface-variant`. Selected: `secondary-container` without border. 8 apart. Assist: 12 at the sides, icon 20, gap 4. Filter: 20 at the sides, icon 18. Input: 12 before, 8 after, avatar 24. | Google no longer recommends assist and suggestion chips, and uses its smallest outlined button with square corners instead. Ours have that look. A filter chip keeps its width when selected, Google's gets wider. No elevated chip, and no chip with a menu. |
+| App bar (was: top app bar) | Small 64, title large. Medium 112 (136 with subtitle), headline medium. Large 120 (152), display small. 4 at the sides, buttons 48 apart, title 16 from the edge. `surface-container` once the page scrolls. | Medium and large don't shrink to small on scroll. No centered title, image or search. |
+| Navigation bar | 64 high, `surface-container`. Pill 56 × 32 `secondary-container`, 6 from the top, label medium 4 below. Current label `secondary`. From 600 wide: pill 40 high, label 4 next to the icon. The pill grows sideways from the icon in 250ms. | The page chooses the filled icon. No tall variant of 80. |
+| Tabs | 48 high with a line of 1 `outline-variant`, title small, 16 at the sides. Primary: 64 with an icon above, line 3 high with a radius of 3, 2 shorter than the label at each side but at least 24. Secondary: icon next to the label, line 2 high, as wide as the tab. The line slides in 350ms, the front edge first. | Tabs that scroll start at the edge, Google's 52 in. No swiping between panels. |
+| Card | Radius 12, 16 inside, at most 8 apart. Elevated: `surface-container-low`, level 1, hover 2. Filled: `surface-container-highest`, hover 1. Outlined: 1 `outline-variant`, hover 1. | No dragging |
+| List | 56, 72 or 88 high; 16 at the sides, 10 above and below, 12 between the parts. Icon 20, avatar 40, image 56 with radius 8, trailing text label small. Radius 4, hover 12, press, focus and selected 16; ends of the list 16. Selected `secondary-container`. Segmented: `surface-container`, 2 apart. | The Tab key goes from item to item. Google uses the arrow keys, which needs a script. No swiping, dragging or items that open. |
+| Badge | Dot 6, or 16 high and up to four characters, label small, `error`. Bottom corner 6 × 6 (dot) or 12 × 14 (number) over the top corner of the icon. | |
 
 ### Which one to use
 General guidance. The Guidelines page of each component has the details.
 
-* **Buttons, strongest first:** filled (one per screen), tonal, elevated (only on a busy background), outlined, text.
+* **Buttons, strongest first:** floating action button, filled (one per screen), tonal, elevated (only on a busy background), outlined, text.
 * **Dialog** for a decision that must be made now. **Toast** for a short message that can be missed. **Sheet** for extra content next to the task.
 * **Radio buttons** for one of up to about five options, **select** for more, **checkboxes** for several, **switch** for a setting that applies at once.
 * **Progress:** show the real value if you know it.
@@ -243,8 +252,6 @@ From Google's Compose tokens. Check the site before building: the tokens can be 
 | Button group, standard | 40 high, 12 apart. The pressed button gets 15% wider and its neighbors narrower. |
 | Button group, connected | 2 apart, outer corners full, inner corners 8, pressed 4, selected full. Replaces segmented buttons. |
 | Split button | 40 high, 2 apart, inner corners 4, hover and press 12. The arrow half becomes round while its menu is open. |
-| Floating action button | 56, radius 16, icon 24 · medium 80, radius 20, icon 28 · large 96, radius 28, icon 36. `primary-container`, level 3. One per screen, for its main action. |
-| Extended floating action button | Same heights and radii. Sides 16, 26 or 28; space to the icon 8, 12 or 16. |
 | Floating action button menu | Items 56 high, full radius, 24 at the sides, icon 24, 4 apart. Close button 56, round, 8 from the items. |
 | Toolbar, floating | 64 high, full radius, 8 inside, 4 between, level 3, 16 from the edge (24 if vertical) |
 | Toolbar, docked | 64 high, 16 at the sides, 4–32 between. Replaces the bottom app bar. |
@@ -252,8 +259,6 @@ From Google's Compose tokens. Check the site before building: the tokens can be 
 ### Selection and input
 | Component | Values |
 | --------- | ------ |
-| Chips | 32 high, border 1 `outline-variant`, label large, icon 18, avatar 24. Selected: `secondary-container` without border. Radius 8 in the older tokens; the newest ones have 12, selected full, pressed 8. |
-| Chip types | Assist: an action. Filter: choose from a set. Input: something the user entered, can be removed. Suggestion: a proposed answer. |
 | Slider | Track 16 high, full radius, `primary` and `secondary-container`. Handle 4 × 44, 2 wide while pressed or focused, 6 between handle and track. Stop dots 4. Value label `inverse-surface`, 12 above. |
 | Search bar | 56 high, full radius, `surface-container-high`, body large, 16 at the sides, avatar 30 |
 | Search view | Docked: radius 28, header 56. Full screen: no radius, header 72. |
@@ -261,20 +266,12 @@ From Google's Compose tokens. Check the site before building: the tokens can be 
 ### Navigation
 | Component | Values |
 | --------- | ------ |
-| App bar | 64 high, title large, `surface`, `surface-container` once the page scrolls. Icons 24, 4 from the edge. Medium: 112 (136 with subtitle), headline medium. Large: 120 (152), display small. |
-| Navigation bar | 64 high (80 for the tall one), `surface-container`, for 3–5 destinations. Pill 56 × 32 `secondary-container`, icon 24, label medium 4 below. Active label `secondary`. On wider windows the label sits next to the icon in a pill of 40. |
 | Navigation rail, collapsed | 96 wide (80 narrow), first item 44 from the top, 4 between, pill 56 × 32, label medium |
 | Navigation rail, expanded | 220–360 wide, items 56 high, 16 at the sides, 8 between icon and label, label large. As a modal: `surface-container`, radius 16, level 2. |
-| Tabs, primary | 48 high (64 with icon and label), title small. Line 3 high with a radius of 3, as wide as the label. Active text `primary`. |
-| Tabs, secondary | 48 high. Line 2 high, as wide as the tab. Active text `on-surface`. |
 
 ### Content and feedback
 | Component | Values |
 | --------- | ------ |
-| Card | Radius 12. Elevated: `surface-container-low`, level 1. Filled: `surface-container-highest`. Outlined: page color, 1 `outline-variant`. |
-| List | Item 56 high with one line, 72 with two, 88 with three. 16 at the sides, 10 above and below, 12 to the icon or image. Text body large, second line body medium. Avatar 40, image 56. |
-| List, Expressive | Icon 20. Item radius 4, hover 12, press, focus and selected 16, in a list with radius 16. Segmented: 2 between items. Selected `secondary-container`. |
-| Badge | Dot 6, or 16 high with a number in label small. `error`, full radius. |
 | Divider | 1, `outline-variant` |
 | Rich tooltip | `surface-container`, radius 12, level 2. Title title small, text body medium, actions in `primary`. |
 | Loading indicator | 48 box with a 38 shape that changes form, `primary`; or `on-primary-container` on a round `primary-container`. For waits under about 5 seconds, instead of an indeterminate circle. |
@@ -296,3 +293,9 @@ Bugs we have had, and what to do instead.
 | Safari didn't animate `inset-inline` | Animate `left` and `right`. |
 | A browser dropped a whole rule, because its selector list had another browser's pseudo-element | One rule for each `::-webkit-…` and `::-moz-…`. Firefox also can't animate `::-moz-progress-bar`. |
 | A second animation on the same element restarted the first when it ended | Keep the first one in the list: `animation: first …, second …`. |
+| A selected chip got wider and pushed the others away | Keep the space the same in every state, and only divide it differently: 20 and 20 around the label becomes 30 and 10. |
+| A pseudo-element had to be exactly as large as the icon or the label, not as its button | Make the button a grid. The `grid-area` of an absolutely positioned pseudo-element is then its containing block. |
+| The pill of the current page covered its label | A positioned pseudo-element is above plain text. Give it `z-index: -1`, and the item `z-index: 0` to hold it. |
+| Disabled items that were also selected looked active | `:is()` and `:has()` count as much as their strongest argument. Set the color again in the combined state, and test that combination. |
+| An indicator had to slide from one element to another | Every tab has its own. The script measures the old one and passes its edges as variables, and a keyframe with only `from` starts there. The end is plain CSS, so it is still right after a resize. |
+| Playwright's high contrast mode stopped after some screenshots | Open a new page with `forcedColors: 'active'` for each picture. |

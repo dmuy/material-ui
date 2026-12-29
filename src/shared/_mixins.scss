@@ -55,6 +55,16 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     &[hidden] { display: none; }
 }
 
+/// Makes room for a number on an icon that has its label next to it, so that a long one doesn't cover the label
+@mixin badge-room {
+    > .md-badged > .md-badge:not(:empty) {
+        position: static;
+        align-self: flex-start;
+        margin-block: -2px 0;
+        margin-inline: -12px 0;
+    }
+}
+
 /// Look of the button components that a page's own `button` and `a` styles could change
 @mixin button-reset {
     font: 500 14px/20px Roboto, sans-serif;

@@ -22,6 +22,14 @@
 	<link rel="stylesheet" href="../dist/radio.css">
 	<link rel="stylesheet" href="../dist/switch.css">
 	<link rel="stylesheet" href="../dist/progress.css">
+	<link rel="stylesheet" href="../dist/fab.css">
+	<link rel="stylesheet" href="../dist/chip.css">
+	<link rel="stylesheet" href="../dist/app-bar.css">
+	<link rel="stylesheet" href="../dist/nav-bar.css">
+	<link rel="stylesheet" href="../dist/tabs.css">
+	<link rel="stylesheet" href="../dist/card.css">
+	<link rel="stylesheet" href="../dist/list.css">
+	<link rel="stylesheet" href="../dist/badge.css">
 	<style>
 		html { scroll-padding-top: 24px; }
 		body {
@@ -90,6 +98,28 @@
 		.demo-sheet > h3 { margin: 0; font-size: 22px; font-weight: 400; line-height: 28px; }
 		.demo-sheet > p { margin: 0; }
 
+		.demo-chips { gap: 16px 8px; }
+		.demo-badges { gap: 12px 32px; }
+		.demo-frames { gap: 16px; align-items: start; }
+		.demo-frame { width: 360px; max-width: 100%; border: 1px solid var(--md-outline-variant); overflow: auto; }
+		.demo-frame[tabindex] { height: 200px; }
+		.demo-frame:focus-visible, .demo-page:focus-visible { outline: 2px solid var(--md-primary); }
+		.demo-tall { height: 400px; padding: 16px; }
+		/* the transform keeps the fixed parts of the example inside it */
+		.demo-phone { height: 480px; transform: translate(0); overflow: hidden; }
+		.demo-phone .md-fab--fixed { bottom: 80px; }
+		.demo-page { box-sizing: border-box; height: 100%; padding-bottom: 152px; overflow: auto; }
+		.demo-wide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+		.demo-tab-panel { padding: 16px; }
+		.demo-tab-panel:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; border-radius: 8px; }
+		.demo-list { max-width: 400px; }
+		.demo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; align-items: start; }
+		.md-card h4, .md-card strong { display: block; margin: 0; font: 500 16px/24px Roboto, sans-serif; }
+		.md-card p { margin: 0 0 8px; }
+		.md-card.demo-media { --card-padding: 0px; overflow: hidden; }
+		.demo-media > img { display: block; width: 100%; }
+		.demo-media > :last-child { display: block; padding: 16px; }
+
 		@media (max-width: 839px) {
 			html { scroll-padding-top: 72px; }
 			body { display: block; }
@@ -112,6 +142,18 @@
 		<symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></symbol>
 		<symbol id="icon-more" viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
 		<symbol id="icon-heart" viewBox="0 0 24 24"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></symbol>
+		<symbol id="icon-heart-outline" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M16.5 3c-1.7 0-3.4.8-4.5 2.1C10.9 3.8 9.2 3 7.5 3 4.4 3 2 5.4 2 8.5c0 3.8 3.4 6.9 8.5 11.5l1.5 1.4 1.5-1.4C18.6 15.4 22 12.3 22 8.5 22 5.4 19.6 3 16.5 3zm-4.4 15.6-.1.1-.1-.1C7.1 14.2 4 11.4 4 8.5 4 6.5 5.5 5 7.5 5c1.5 0 3 1 3.6 2.4h1.8C13.5 6 15 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.9-3.1 5.7-7.9 10.1z"/></symbol>
+		<symbol id="icon-star-outline" viewBox="0 0 24 24"><path fill-rule="evenodd" d="m22 9.2-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7 6.2-3.7 6.2 3.7-1.6-7zm-10 6.2-3.8 2.3 1-4.3-3.3-2.9 4.4-.4L12 6.1l1.7 4 4.4.4-3.3 2.9 1 4.3z"/></symbol>
+		<symbol id="icon-home" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+		<symbol id="icon-home-outline" viewBox="0 0 24 24"><path fill-rule="evenodd" d="m12 5.7 5 4.5V18h-2v-6H9v6H7v-7.8zM12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></symbol>
+		<symbol id="icon-mail" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></symbol>
+		<symbol id="icon-mail-outline" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M22 6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2zm-2 0-8 5-8-5zm0 12H4V8l8 5 8-5z"/></symbol>
+		<symbol id="icon-person" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></symbol>
+		<symbol id="icon-person-outline" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 5.9a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2m0 9c3 0 6.1 1.5 6.1 2.1v1.1H5.9V17c0-.6 3.1-2.1 6.1-2.1M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 9c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4z"/></symbol>
+		<symbol id="icon-edit" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 17.3V21h3.8L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></symbol>
+		<symbol id="icon-search" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></symbol>
+		<symbol id="icon-close" viewBox="0 0 24 24"><path fill-rule="evenodd" d="m19 6.4-1.4-1.4L12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></symbol>
+		<symbol id="icon-back" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
 	</svg>
 
 	<header class="demo-sidebar">
@@ -140,6 +182,7 @@
 			<ul>
 				<li><a href="#button">Button</a></li>
 				<li><a href="#icon-button">Icon button</a></li>
+				<li><a href="#fab">Floating action button</a></li>
 			</ul>
 			<h2>Input</h2>
 			<ul>
@@ -148,6 +191,19 @@
 				<li><a href="#checkbox">Checkbox</a></li>
 				<li><a href="#radio">Radio button</a></li>
 				<li><a href="#switch">Switch</a></li>
+				<li><a href="#chip">Chips</a></li>
+			</ul>
+			<h2>Navigation</h2>
+			<ul>
+				<li><a href="#app-bar">App bar</a></li>
+				<li><a href="#nav-bar">Navigation bar</a></li>
+				<li><a href="#tabs">Tabs</a></li>
+			</ul>
+			<h2>Content</h2>
+			<ul>
+				<li><a href="#card">Card</a></li>
+				<li><a href="#list">List</a></li>
+				<li><a href="#badge">Badge</a></li>
 			</ul>
 			<h2>Pickers</h2>
 			<ul>
@@ -289,6 +345,53 @@
 					<div class="demo-items">
 						<a class="md-icon-button" href="#icon-button" aria-label="Link"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></a>
 						<a class="md-icon-button md-icon-button--filled" role="link" aria-disabled="true" aria-label="Disabled link"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="fab" class="demo-section">
+			<h2>Floating action button</h2>
+			<p>The main action of a page, on a native button or link. <code>@dmuy/material-ui/fab.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Sizes</h3>
+					<div class="demo-items">
+						<button type="button" class="md-fab" aria-label="Write, normal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+						<button type="button" class="md-fab md-fab--medium" aria-label="Write, medium"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+						<button type="button" class="md-fab md-fab--large" aria-label="Write, large"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Extended</h3>
+					<div class="demo-items">
+						<button type="button" class="md-fab md-fab--extended"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg>Write</button>
+						<button type="button" class="md-fab md-fab--medium md-fab--extended"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg>Write</button>
+						<button type="button" class="md-fab md-fab--large md-fab--extended"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg>Write</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Without an icon</h3>
+					<div class="demo-items">
+						<button type="button" class="md-fab md-fab--extended">Write</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Colors</h3>
+					<div class="demo-items">
+						<button type="button" class="md-fab" aria-label="Write, primary-container"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+						<button type="button" class="md-fab md-fab--secondary-container" aria-label="Write, secondary-container"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+						<button type="button" class="md-fab md-fab--tertiary-container" aria-label="Write, tertiary-container"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+						<button type="button" class="md-fab md-fab--primary" aria-label="Write, primary"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+						<button type="button" class="md-fab md-fab--secondary" aria-label="Write, secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+						<button type="button" class="md-fab md-fab--tertiary" aria-label="Write, tertiary"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Link</h3>
+					<div class="demo-items">
+						<a class="md-fab" href="#fab" aria-label="Link"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></a>
+						<a class="md-fab md-fab--extended" href="#fab"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg>Link</a>
 					</div>
 				</div>
 			</div>
@@ -755,6 +858,655 @@ This is the fifth line.</textarea>
 					<div class="demo-items">
 						<label class="demo-control"><input type="checkbox" role="switch" class="md-switch" disabled>Off</label>
 						<label class="demo-control"><input type="checkbox" role="switch" class="md-switch" disabled checked>On</label>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="chip" class="demo-section">
+			<h2>Chips</h2>
+			<p>Actions, filters and entered values. <code>@dmuy/material-ui/chip.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Assist</h3>
+					<div class="demo-items demo-chips">
+						<button type="button" class="md-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Add to calendar</button>
+						<button type="button" class="md-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Save</button>
+						<a class="md-chip" href="#chip">Link</a>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Suggestion</h3>
+					<div class="demo-items demo-chips">
+						<button type="button" class="md-chip">I agree</button>
+						<button type="button" class="md-chip">Sounds good</button>
+						<button type="button" class="md-chip">Maybe later</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Assist, disabled</h3>
+					<div class="demo-items demo-chips">
+						<button type="button" class="md-chip" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Add to calendar</button>
+						<a class="md-chip" role="link" aria-disabled="true">Link</a>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Filter, several choices</h3>
+					<div class="demo-items demo-chips" role="group" aria-label="Food">
+						<label class="md-chip md-chip--filter"><input type="checkbox" name="food" checked>Vegetarian</label>
+						<label class="md-chip md-chip--filter"><input type="checkbox" name="food">Vegan</label>
+						<label class="md-chip md-chip--filter"><input type="checkbox" name="food" checked><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Favorites</label>
+						<label class="md-chip md-chip--filter"><input type="checkbox" name="food"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Popular</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Filter, one choice</h3>
+					<div class="demo-items demo-chips" role="radiogroup" aria-label="Period">
+						<label class="md-chip md-chip--filter"><input type="radio" name="period" checked>Day</label>
+						<label class="md-chip md-chip--filter"><input type="radio" name="period">Week</label>
+						<label class="md-chip md-chip--filter"><input type="radio" name="period">Month</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Filter, disabled</h3>
+					<div class="demo-items demo-chips">
+						<label class="md-chip md-chip--filter"><input type="checkbox" name="off" disabled>Off</label>
+						<label class="md-chip md-chip--filter"><input type="checkbox" name="off" checked disabled>On</label>
+						<label class="md-chip md-chip--filter"><input type="checkbox" name="off" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>With an icon</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Input</h3>
+					<div class="demo-items demo-chips" id="input-chips">
+						<span class="md-chip md-chip--input">Apples<button type="button" class="md-chip__remove" aria-label="Remove Apples"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg>Mail<button type="button" class="md-chip__remove" aria-label="Remove Mail"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><span class="md-chip__avatar" aria-hidden="true">A</span>Ada Lovelace<button type="button" class="md-chip__remove" aria-label="Remove Ada Lovelace"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><img class="md-chip__avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Cpath fill='%2390caf9' d='M0 0h160v90H0z'/%3E%3Ccircle cx='120' cy='24' r='12' fill='%23fff59d'/%3E%3Cpath fill='%23558b2f' d='M0 90 50 34l36 40 22-22 52 38z'/%3E%3C/svg%3E" alt="">Grace Hopper<button type="button" class="md-chip__remove" aria-label="Remove Grace Hopper"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Input, disabled</h3>
+					<div class="demo-items demo-chips">
+						<span class="md-chip md-chip--input">Pears<button type="button" class="md-chip__remove" aria-label="Remove Pears" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><span class="md-chip__avatar" aria-hidden="true">A</span>Alan Turing<button type="button" class="md-chip__remove" aria-label="Remove Alan Turing" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long text</h3>
+					<div class="demo-items demo-chips">
+						<button type="button" class="md-chip">A suggestion that is too long for one line of a small phone, and wraps to the next one</button>
+						<span class="md-chip md-chip--input">An entered value that is too long for one line of a small phone<button type="button" class="md-chip__remove" aria-label="Remove An entered value that is too long for one line of a small phone"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="app-bar" class="demo-section">
+			<h2>App bar</h2>
+			<p>The title and actions at the top of a page. <code>@dmuy/material-ui/app-bar</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Small</h3>
+					<div class="demo-items demo-frames">
+						<div class="demo-frame">
+							<div class="md-app-bar">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Small</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+						<div class="demo-frame">
+							<div class="md-app-bar">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">With a subtitle</h4>
+									<p class="md-app-bar__subtitle">3 unread messages</p>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+						<div class="demo-frame">
+							<div class="md-app-bar">
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Only a title</h4>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Medium</h3>
+					<div class="demo-items demo-frames">
+						<div class="demo-frame">
+							<div class="md-app-bar md-app-bar--medium">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Medium</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+						<div class="demo-frame">
+							<div class="md-app-bar md-app-bar--medium">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">With a subtitle</h4>
+									<p class="md-app-bar__subtitle">3 unread messages</p>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Large</h3>
+					<div class="demo-items demo-frames">
+						<div class="demo-frame">
+							<div class="md-app-bar md-app-bar--large">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Large</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+						<div class="demo-frame">
+							<div class="md-app-bar md-app-bar--large">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">With a subtitle</h4>
+									<p class="md-app-bar__subtitle">3 unread messages</p>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long title</h3>
+					<div class="demo-items demo-frames">
+						<div class="demo-frame">
+							<div class="md-app-bar">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">A title that is too long for a small app bar</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+						<div class="demo-frame">
+							<div class="md-app-bar md-app-bar--medium">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">A title that is too long for one line of a medium app bar</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Sticky</h3>
+					<div class="demo-items demo-frames">
+						<div class="demo-frame" tabindex="0" role="group" aria-label="Small and sticky">
+							<div class="md-app-bar md-app-bar--sticky">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Small</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+							<div class="demo-tall">Scroll down to see the color change.</div>
+						</div>
+						<div class="demo-frame" tabindex="0" role="group" aria-label="Large and sticky">
+							<div class="md-app-bar md-app-bar--large md-app-bar--sticky">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Large</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+							<div class="demo-tall">Scroll down to see the color change.</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="nav-bar" class="demo-section">
+			<h2>Navigation bar</h2>
+			<p>The 3 to 5 main pages of an app, at the bottom of the window. <code>@dmuy/material-ui/nav-bar.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Narrow</h3>
+					<div class="demo-items demo-frames">
+						<div class="demo-frame">
+							<nav class="md-nav-bar" aria-label="Three pages" data-current>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg>Home</a>
+								<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart-outline"/></svg>Favorites</a>
+								<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person-outline"/></svg>Profile</a>
+							</nav>
+						</div>
+						<div class="demo-frame">
+							<nav class="md-nav-bar" aria-label="Four pages, with badges" data-current>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg>Home</a>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-label="Mail, 3 new"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail-outline"/></svg><span class="md-badge" aria-hidden="true">3</span></span>Mail</a>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-label="Rated, new messages"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star-outline"/></svg><span class="md-badge" aria-hidden="true"></span></span>Rated</a>
+								<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person-outline"/></svg>Profile</a>
+							</nav>
+						</div>
+						<div class="demo-frame">
+							<nav class="md-nav-bar" aria-label="Five pages" data-current>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg>Home</a>
+								<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart-outline"/></svg>Favorites</a>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-label="Mail, 3 new"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail-outline"/></svg><span class="md-badge" aria-hidden="true">3</span></span>Mail</a>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-label="Rated, new messages"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star-outline"/></svg><span class="md-badge" aria-hidden="true"></span></span>Rated</a>
+								<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person-outline"/></svg>Profile</a>
+							</nav>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row" style="grid-template-columns: minmax(0, 1fr)">
+					<h3>Wide, from 600px</h3>
+					<div class="demo-wide">
+						<nav class="md-nav-bar" aria-label="Wide" data-current>
+							<a class="md-nav-bar__item" href="#nav-bar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg>Home</a>
+							<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart-outline"/></svg>Favorites</a>
+							<a class="md-nav-bar__item" href="#nav-bar" aria-label="Mail, 3 new"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail-outline"/></svg><span class="md-badge" aria-hidden="true">3</span></span>Mail</a>
+							<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person-outline"/></svg>Profile</a>
+						</nav>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>In a page, with an app bar, a list and a floating action button</h3>
+					<div class="demo-items">
+						<div class="demo-frame demo-phone">
+							<div class="demo-page" tabindex="0" role="group" aria-label="Mail">
+								<div class="md-app-bar md-app-bar--sticky">
+									<div class="md-app-bar__text">
+										<h4 class="md-app-bar__title">Mail</h4>
+									</div>
+									<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+									<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+								</div>
+								<ul class="md-list" role="list">
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">A</span><span class="md-list__text">Ada Lovelace<span class="md-list__supporting">Notes on the engine</span></span></a></li>
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">B</span><span class="md-list__text">Barbara Liskov<span class="md-list__supporting">A question about types</span></span></a></li>
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">D</span><span class="md-list__text">Dorothy Vaughan<span class="md-list__supporting">Your numbers are right</span></span></a></li>
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">G</span><span class="md-list__text">Grace Hopper<span class="md-list__supporting">Found a bug</span></span></a></li>
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">H</span><span class="md-list__text">Hedy Lamarr<span class="md-list__supporting">About the signal</span></span></a></li>
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">K</span><span class="md-list__text">Katherine Johnson<span class="md-list__supporting">The orbit is ready</span></span></a></li>
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">M</span><span class="md-list__text">Margaret Hamilton<span class="md-list__supporting">Launch on Friday</span></span></a></li>
+									<li><a class="md-list__item" href="#nav-bar"><span class="md-list__avatar" aria-hidden="true">R</span><span class="md-list__text">Radia Perlman<span class="md-list__supporting">Trees, again</span></span></a></li>
+								</ul>
+							</div>
+							<button type="button" class="md-fab md-fab--fixed" aria-label="Write"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"/></svg></button>
+							<nav class="md-nav-bar md-nav-bar--fixed" aria-label="Example page" data-current>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-current="page" aria-label="Mail, 3 new"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true">3</span></span>Mail</a>
+								<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart-outline"/></svg>Favorites</a>
+								<a class="md-nav-bar__item" href="#nav-bar" aria-label="Rated, new messages"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star-outline"/></svg><span class="md-badge" aria-hidden="true"></span></span>Rated</a>
+								<a class="md-nav-bar__item" href="#nav-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person-outline"/></svg>Profile</a>
+							</nav>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="tabs" class="demo-section">
+			<h2>Tabs</h2>
+			<p>Primary and secondary. The arrow keys, Home and End move between the tabs, and Enter or Space shows one. <code>@dmuy/material-ui/tabs</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Primary</h3>
+					<div class="demo-wide">
+						<div>
+							<div class="md-tabs" aria-label="Primary">
+								<button type="button" class="md-tabs__tab" aria-controls="primary-0">Flights</button>
+								<button type="button" class="md-tabs__tab" aria-controls="primary-1">Trips</button>
+								<button type="button" class="md-tabs__tab" aria-controls="primary-2">Explore</button>
+							</div>
+							<div id="primary-0" class="demo-tab-panel">Flights: the content of this tab.</div>
+							<div id="primary-1" class="demo-tab-panel">Trips: the content of this tab.</div>
+							<div id="primary-2" class="demo-tab-panel">Explore: the content of this tab.</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Primary, with icons</h3>
+					<div class="demo-wide">
+						<div>
+							<div class="md-tabs" aria-label="Primary with icons">
+								<button type="button" class="md-tabs__tab" aria-controls="primary-with-icons-0"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Flights</button>
+								<button type="button" class="md-tabs__tab" aria-controls="primary-with-icons-1" aria-label="Messages, 3 new"><span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true">3</span></span>Messages</button>
+								<button type="button" class="md-tabs__tab" aria-controls="primary-with-icons-2"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Saved</button>
+							</div>
+							<div id="primary-with-icons-0" class="demo-tab-panel">Flights: the content of this tab.</div>
+							<div id="primary-with-icons-1" class="demo-tab-panel">Messages: the content of this tab.</div>
+							<div id="primary-with-icons-2" class="demo-tab-panel">Saved: the content of this tab.</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Secondary</h3>
+					<div class="demo-wide">
+						<div>
+							<div class="md-tabs md-tabs--secondary" aria-label="Secondary">
+								<button type="button" class="md-tabs__tab" aria-controls="secondary-0">Overview</button>
+								<button type="button" class="md-tabs__tab" aria-controls="secondary-1" aria-label="Reviews, 12 new">Reviews<span class="md-badge" aria-hidden="true">12</span></button>
+								<button type="button" class="md-tabs__tab" aria-controls="secondary-2">Photos</button>
+							</div>
+							<div id="secondary-0" class="demo-tab-panel">Overview: the content of this tab.</div>
+							<div id="secondary-1" class="demo-tab-panel">Reviews: the content of this tab.</div>
+							<div id="secondary-2" class="demo-tab-panel">Photos: the content of this tab.</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Secondary, with icons</h3>
+					<div class="demo-wide">
+						<div>
+							<div class="md-tabs md-tabs--secondary" aria-label="Secondary with icons">
+								<button type="button" class="md-tabs__tab" aria-controls="secondary-with-icons-0"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Photos</button>
+								<button type="button" class="md-tabs__tab" aria-controls="secondary-with-icons-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Saved</button>
+								<button type="button" class="md-tabs__tab" aria-controls="secondary-with-icons-2"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person"/></svg>People</button>
+							</div>
+							<div id="secondary-with-icons-0" class="demo-tab-panel">Photos: the content of this tab.</div>
+							<div id="secondary-with-icons-1" class="demo-tab-panel">Saved: the content of this tab.</div>
+							<div id="secondary-with-icons-2" class="demo-tab-panel">People: the content of this tab.</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-wide">
+						<div>
+							<div class="md-tabs" aria-label="With a disabled tab">
+								<button type="button" class="md-tabs__tab" aria-controls="with-a-disabled-tab-0">Flights</button>
+								<button type="button" class="md-tabs__tab" aria-controls="with-a-disabled-tab-1" disabled>Trips</button>
+								<button type="button" class="md-tabs__tab" aria-controls="with-a-disabled-tab-2" aria-selected="true">Explore</button>
+							</div>
+							<div id="with-a-disabled-tab-0" class="demo-tab-panel">Flights: the content of this tab.</div>
+							<div id="with-a-disabled-tab-1" class="demo-tab-panel">Trips: the content of this tab.</div>
+							<div id="with-a-disabled-tab-2" class="demo-tab-panel">Explore: the content of this tab.</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Scrolling</h3>
+					<div class="demo-wide">
+						<div>
+							<div class="md-tabs" aria-label="Scrolling">
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-0">Overview</button>
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-1">Specifications</button>
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-2">Photos</button>
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-3">Reviews</button>
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-4">Questions and answers</button>
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-5">Accessories</button>
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-6">Delivery</button>
+								<button type="button" class="md-tabs__tab" aria-controls="scrolling-7">Returns</button>
+							</div>
+							<div id="scrolling-0" class="demo-tab-panel">Overview: the content of this tab.</div>
+							<div id="scrolling-1" class="demo-tab-panel">Specifications: the content of this tab.</div>
+							<div id="scrolling-2" class="demo-tab-panel">Photos: the content of this tab.</div>
+							<div id="scrolling-3" class="demo-tab-panel">Reviews: the content of this tab.</div>
+							<div id="scrolling-4" class="demo-tab-panel">Questions and answers: the content of this tab.</div>
+							<div id="scrolling-5" class="demo-tab-panel">Accessories: the content of this tab.</div>
+							<div id="scrolling-6" class="demo-tab-panel">Delivery: the content of this tab.</div>
+							<div id="scrolling-7" class="demo-tab-panel">Returns: the content of this tab.</div>
+						</div>
+						<div>
+							<div class="md-tabs md-tabs--secondary" aria-label="Scrolling, secondary">
+								<button type="button" class="md-tabs__tab">Overview</button>
+								<button type="button" class="md-tabs__tab">Specifications</button>
+								<button type="button" class="md-tabs__tab">Photos</button>
+								<button type="button" class="md-tabs__tab">Reviews</button>
+								<button type="button" class="md-tabs__tab">Questions and answers</button>
+								<button type="button" class="md-tabs__tab">Accessories</button>
+								<button type="button" class="md-tabs__tab">Delivery</button>
+								<button type="button" class="md-tabs__tab">Returns</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="card" class="demo-section">
+			<h2>Card</h2>
+			<p>Elevated, filled and outlined: a container, a link or a button. <code>@dmuy/material-ui/card.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Container</h3>
+					<div class="demo-cards">
+						<div class="md-card">
+							<h4>Filled</h4>
+							<p>A container for one subject.</p>
+						</div>
+						<div class="md-card md-card--elevated">
+							<h4>Elevated</h4>
+							<p>A container for one subject.</p>
+						</div>
+						<div class="md-card md-card--outlined">
+							<h4>Outlined</h4>
+							<p>A container for one subject.</p>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Link</h3>
+					<div class="demo-cards">
+						<a class="md-card" href="#card">
+							<strong>Filled</strong>
+							<span>The whole card can be clicked.</span>
+						</a>
+						<a class="md-card md-card--elevated" href="#card">
+							<strong>Elevated</strong>
+							<span>The whole card can be clicked.</span>
+						</a>
+						<a class="md-card md-card--outlined" href="#card">
+							<strong>Outlined</strong>
+							<span>The whole card can be clicked.</span>
+						</a>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Button</h3>
+					<div class="demo-cards">
+						<button class="md-card" type="button">
+							<strong>Filled</strong>
+							<span>The whole card can be clicked.</span>
+						</button>
+						<button class="md-card md-card--elevated" type="button">
+							<strong>Elevated</strong>
+							<span>The whole card can be clicked.</span>
+						</button>
+						<button class="md-card md-card--outlined" type="button">
+							<strong>Outlined</strong>
+							<span>The whole card can be clicked.</span>
+						</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-cards">
+						<button class="md-card" type="button" disabled>
+							<strong>Filled</strong>
+							<span>The whole card can be clicked.</span>
+						</button>
+						<button class="md-card md-card--elevated" type="button" disabled>
+							<strong>Elevated</strong>
+							<span>The whole card can be clicked.</span>
+						</button>
+						<button class="md-card md-card--outlined" type="button" disabled>
+							<strong>Outlined</strong>
+							<span>The whole card can be clicked.</span>
+						</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With an image</h3>
+					<div class="demo-cards">
+						<div class="md-card md-card--outlined demo-media">
+							<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Cpath fill='%2390caf9' d='M0 0h160v90H0z'/%3E%3Ccircle cx='120' cy='24' r='12' fill='%23fff59d'/%3E%3Cpath fill='%23558b2f' d='M0 90 50 34l36 40 22-22 52 38z'/%3E%3C/svg%3E" alt="">
+							<div>
+								<h4>Mountains</h4>
+								<p>The image goes to the edges.</p>
+								<button type="button" class="md-button md-button--tonal">Book</button>
+							</div>
+						</div>
+						<a class="md-card demo-media" href="#card">
+							<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Cpath fill='%2390caf9' d='M0 0h160v90H0z'/%3E%3Ccircle cx='120' cy='24' r='12' fill='%23fff59d'/%3E%3Cpath fill='%23558b2f' d='M0 90 50 34l36 40 22-22 52 38z'/%3E%3C/svg%3E" alt="">
+							<span><strong>Mountains</strong>As a link</span>
+						</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="list" class="demo-section">
+			<h2>List</h2>
+			<p>Items with one, two or three lines: plain, links, buttons or with a control. <code>@dmuy/material-ui/list.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>One line</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list">
+							<li class="md-list__item"><span class="md-list__text">Plain</span></li>
+							<li class="md-list__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg><span class="md-list__text">With an icon</span><span class="md-list__trailing">24</span></li>
+							<li class="md-list__item"><span class="md-list__avatar" aria-hidden="true">A</span><span class="md-list__text">With an avatar</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Two lines</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list">
+							<li class="md-list__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-list__text">Inbox<span class="md-list__supporting">Three new messages</span></span><span class="md-list__trailing">24</span></li>
+							<li class="md-list__item"><span class="md-list__avatar" aria-hidden="true">B</span><span class="md-list__text">Barbara Liskov<span class="md-list__supporting">A question about types</span></span><span class="md-list__trailing">10:45</span></li>
+							<li class="md-list__item"><img class="md-list__image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Cpath fill='%2390caf9' d='M0 0h160v90H0z'/%3E%3Ccircle cx='120' cy='24' r='12' fill='%23fff59d'/%3E%3Cpath fill='%23558b2f' d='M0 90 50 34l36 40 22-22 52 38z'/%3E%3C/svg%3E" alt=""><span class="md-list__text">Mountains<span class="md-list__supporting">With an image</span></span></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Three lines</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list">
+							<li class="md-list__item md-list__item--three-line"><span class="md-list__avatar" aria-hidden="true">G</span><span class="md-list__text">Grace Hopper<span class="md-list__supporting">I found the reason why the machine stopped this morning. It was a moth, and it is in the logbook now.</span></span><span class="md-list__trailing">Mon</span></li>
+							<li class="md-list__item md-list__item--three-line"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg><span class="md-list__text">With an icon<span class="md-list__supporting">The icon and the trailing text line up with the first line when there are three.</span></span><span class="md-list__trailing">24</span></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Links</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list" data-current>
+							<li><a class="md-list__item" href="#list" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg><span class="md-list__text">Current page</span></a></li>
+							<li><a class="md-list__item" href="#list"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg><span class="md-list__text">Another page</span></a></li>
+							<li><a class="md-list__item" role="link" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person"/></svg><span class="md-list__text">Disabled</span></a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Buttons</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list" data-toggles>
+							<li><button class="md-list__item" type="button" aria-pressed="true"><span class="md-list__avatar" aria-hidden="true">A</span><span class="md-list__text">Ada Lovelace<span class="md-list__supporting">Selected</span></span></button></li>
+							<li><button class="md-list__item" type="button" aria-pressed="false"><span class="md-list__avatar" aria-hidden="true">B</span><span class="md-list__text">Barbara Liskov<span class="md-list__supporting">Not selected</span></span></button></li>
+							<li><button class="md-list__item" type="button" aria-pressed="false" disabled><span class="md-list__avatar" aria-hidden="true">G</span><span class="md-list__text">Grace Hopper<span class="md-list__supporting">Disabled</span></span></button></li>
+							<li><button class="md-list__item" type="button" aria-pressed="true" disabled><span class="md-list__avatar" aria-hidden="true">K</span><span class="md-list__text">Katherine Johnson<span class="md-list__supporting">Selected and disabled</span></span></button></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Checkboxes</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list">
+							<li><label class="md-list__item"><input type="checkbox" class="md-checkbox" name="notify" checked><span class="md-list__text">Mail<span class="md-list__supporting">Every morning</span></span></label></li>
+							<li><label class="md-list__item"><input type="checkbox" class="md-checkbox" name="notify"><span class="md-list__text">Messages<span class="md-list__supporting">At once</span></span></label></li>
+							<li><label class="md-list__item"><input type="checkbox" class="md-checkbox" name="notify" disabled><span class="md-list__text">Calls<span class="md-list__supporting">Disabled</span></span></label></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Radio buttons</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="radiogroup" aria-label="Who can see this">
+							<li role="none"><label class="md-list__item"><input type="radio" class="md-radio" name="who" checked><span class="md-list__text">Everyone</span></label></li>
+							<li role="none"><label class="md-list__item"><input type="radio" class="md-radio" name="who"><span class="md-list__text">Friends</span></label></li>
+							<li role="none"><label class="md-list__item"><input type="radio" class="md-radio" name="who"><span class="md-list__text">Nobody</span></label></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Switches</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list">
+							<li><label class="md-list__item"><span class="md-list__text">Wi-Fi<span class="md-list__supporting">Connected</span></span><input type="checkbox" role="switch" class="md-switch" name="wifi" checked></label></li>
+							<li><label class="md-list__item"><span class="md-list__text">Bluetooth</span><input type="checkbox" role="switch" class="md-switch" name="bluetooth"></label></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With an icon button</h3>
+					<div class="demo-list">
+						<ul class="md-list" role="list">
+							<li class="md-list__item"><span class="md-list__text">Report.pdf<span class="md-list__supporting">2 MB</span></span><button type="button" class="md-icon-button" aria-label="More about Report.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button></li>
+							<li class="md-list__item"><span class="md-list__text">Photo.jpg<span class="md-list__supporting">5 MB</span></span><button type="button" class="md-icon-button" aria-label="More about Photo.jpg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button></li>
+						</ul>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Segmented</h3>
+					<div class="demo-list">
+						<ul class="md-list md-list--segmented" role="list" data-current>
+							<li><a class="md-list__item" href="#list"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person"/></svg><span class="md-list__text">Account</span></a></li>
+							<li><a class="md-list__item" href="#list" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-list__text">Notifications</span></a></li>
+							<li><a class="md-list__item" href="#list"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg><span class="md-list__text">Favorites</span></a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="badge" class="demo-section">
+			<h2>Badge</h2>
+			<p>A dot or a number on an icon, or next to a text. <code>@dmuy/material-ui/badge.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>On an icon</h3>
+					<div class="demo-items demo-badges">
+						<span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true"></span></span>
+						<span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true">3</span></span>
+						<span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true">24</span></span>
+						<span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true">999+</span></span>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>On an icon button</h3>
+					<div class="demo-items">
+						<button type="button" class="md-icon-button" aria-label="Messages, new"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true"></span></button>
+						<button type="button" class="md-icon-button" aria-label="Messages, 3 new"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true">3</span></button>
+						<button type="button" class="md-icon-button md-icon-button--tonal" aria-label="Messages, more than 999 new"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span class="md-badge" aria-hidden="true">999+</span></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Next to a text</h3>
+					<div class="demo-items">
+						<span>Inbox <span class="md-badge">12</span></span>
+						<span>Updates <span class="md-badge" role="img" aria-label="new"></span></span>
 					</div>
 				</div>
 			</div>
@@ -1238,6 +1990,8 @@ This is the fifth line.</textarea>
 	<script src="../dist/tooltip.global.js"></script>
 	<script src="../dist/side-sheet.global.js"></script>
 	<script src="../dist/bottom-sheet.global.js"></script>
+	<script src="../dist/app-bar.global.js"></script>
+	<script src="../dist/tabs.global.js"></script>
 	<script>
 		const root = document.documentElement, $ = id => document.getElementById(id)
 
@@ -1381,6 +2135,39 @@ This is the fifth line.</textarea>
 		mdTooltip()
 		mdSideSheet()
 		mdBottomSheet()
+		mdAppBar()
+		mdTabs()
+
+		// selects a link in the navigation bars and lists, with the filled icon in the navigation bars
+		document.querySelectorAll('[data-current]').forEach(nav => nav.addEventListener('click', e => {
+			const link = e.target.closest('a[href]')
+
+			if (!link) return
+
+			e.preventDefault()
+			nav.querySelectorAll('a').forEach(a => {
+				const use = a.querySelector('use'), current = a === link
+
+				a.toggleAttribute('aria-current', current)
+				if (current) a.setAttribute('aria-current', 'page')
+				if (a.matches('.md-nav-bar__item')) use.setAttribute('href', use.getAttribute('href').replace('-outline', '') + (current ? '' : '-outline'))
+			})
+		}))
+
+		// links in the example page go nowhere
+		document.querySelector('.demo-page').addEventListener('click', e => e.preventDefault())
+
+		$('input-chips').addEventListener('click', e => {
+			const chip = e.target.closest('.md-chip__remove')?.parentElement
+
+			if (!chip) return
+
+			const next = chip.nextElementSibling || chip.previousElementSibling
+
+			chip.remove()
+			// the focus would be lost with the button
+			next?.querySelector('button').focus()
+		})
 
 		document.querySelectorAll('.md-menu').forEach(el => el.addEventListener('click', e => {
 			const item = e.target.closest('button.md-menu__item')

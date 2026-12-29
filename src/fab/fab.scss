@@ -1,0 +1,102 @@
+@use '../shared/mixins' as *;
+
+.md-fab {
+    // override these to restyle the floating action buttons
+    --fab-container: var(--md-primary-container);
+    --fab-on-container: var(--md-on-primary-container);
+    // Material 3 elevation level 3, and 4 on hover
+    --fab-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+    --fab-hover-shadow: 0 2px 3px rgba(0,0,0,.3), 0 6px 10px 4px rgba(0,0,0,.15);
+    --fab-focus: var(--md-primary);
+    --fab-size: 56px;
+    --fab-icon: 24px;
+    --fab-radius: 16px;
+    // extended: space at the sides, and between the icon and the label
+    --fab-padding: 16px;
+    --fab-gap: 8px;
+
+    flex: none;
+    @include button-layout;
+    width: var(--fab-size);
+    height: var(--fab-size);
+
+    &--medium {
+        --fab-size: 80px;
+        --fab-icon: 28px;
+        --fab-radius: 20px;
+        --fab-padding: 26px;
+        --fab-gap: 12px;
+    }
+
+    &--large {
+        --fab-size: 96px;
+        --fab-icon: 36px;
+        --fab-radius: 28px;
+        --fab-padding: 28px;
+        --fab-gap: 16px;
+    }
+
+    &--extended {
+        width: auto;
+        min-width: var(--fab-size);
+        max-width: 100%;
+    }
+
+    @each $name in primary, secondary, tertiary, secondary-container, tertiary-container {
+        &--#{$name} {
+            --fab-container: var(--md-#{$name});
+            --fab-on-container: var(--md-on-#{$name});
+        }
+    }
+
+    // floats in the bottom corner of the window, below sheets, dialogs, pickers and toasts
+    &--fixed {
+        position: fixed;
+        inset-inline-end: calc(16px + env(safe-area-inset-right));
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 10;
+
+        &:dir(rtl) { inset-inline-end: calc(16px + env(safe-area-inset-left)); }
+    }
+}
+
+// repeated to win over a page's own styles, such as `button:hover:not(:disabled)`
+.md-fab.md-fab.md-fab {
+    padding: 0;
+    color: var(--fab-on-container);
+    background: var(--fab-container);
+    // its edge in high-contrast mode
+    border: 1px solid transparent;
+    border-radius: var(--fab-radius);
+    box-shadow: var(--fab-shadow);
+    transition: box-shadow .15s linear;
+    @include button-reset;
+
+    // Google's 10%: with the 12% of the other components, the label isn't readable enough on `primary-container`
+    &:is(:focus-visible, :active, [aria-expanded='true'])::after { opacity: .1; }
+
+    > svg {
+        width: var(--fab-icon);
+        height: var(--fab-icon);
+    }
+
+    &.md-fab--extended {
+        gap: var(--fab-gap);
+        padding: 0 calc(var(--fab-padding) - 1px);
+        // Material 3 title medium, title large and headline small
+        font: 500 16px/24px Roboto, sans-serif;
+        letter-spacing: .15px;
+
+        &.md-fab--medium { font: 400 22px/28px Roboto, sans-serif; letter-spacing: 0; }
+        &.md-fab--large { font: 400 24px/32px Roboto, sans-serif; letter-spacing: 0; }
+    }
+
+    // it keeps its shape on press: Google's has no other one
+    &:hover { box-shadow: var(--fab-hover-shadow); }
+    &:active { box-shadow: var(--fab-shadow); }
+
+    &:focus-visible {
+        outline: 2px solid var(--fab-focus);
+        outline-offset: 2px;
+    }
+}

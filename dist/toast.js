@@ -18,7 +18,7 @@ const DEFAULTS = Object.freeze({
 });
 const OPEN_CLASS = "mdtoast--open";
 const MODAL_CLASS = "mdtoast--modal";
-const ANIMATION_DURATION = 150;
+const ANIMATION_DURATION = 250;
 const HIDE_DURATION = 100;
 const DRAG_SLOP = 8;
 const DISMISS_FRACTION = 0.35;
@@ -167,9 +167,11 @@ class MDToast {
     this.resetDrag();
     if (!this.toast.isConnected) {
       body.appendChild(this.toast);
+      this.toast.style.opacity = "1";
       void this.toast.offsetWidth;
     }
     this.toast.classList.remove("mdt--load");
+    this.toast.style.opacity = "";
     body.classList.add(OPEN_CLASS);
     if (opts.modal) body.classList.add(MODAL_CLASS);
     this.later(() => {

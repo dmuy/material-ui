@@ -1,0 +1,236 @@
+@use '../shared/mixins' as *;
+
+.md-chip {
+    // override these to restyle the chips; without a modifier it is an assist or suggestion chip
+    --chip-container: transparent;
+    --chip-on-container: var(--md-on-surface-variant);
+    --chip-outline: var(--md-outline-variant);
+    --chip-selected: var(--md-secondary-container);
+    --chip-on-selected: var(--md-on-secondary-container);
+    --chip-avatar: var(--md-primary);
+    --chip-on-avatar: var(--md-on-primary);
+    --chip-focus: var(--md-primary);
+    --chip-disabled: var(--md-on-surface);
+    --chip-radius: 12px;
+
+    max-width: 100%;
+    @include button-layout;
+    height: auto;
+    min-height: 32px;
+}
+
+// repeated to win over a page's own `button`, `a`, `label` and `input` styles
+.md-chip.md-chip.md-chip {
+    gap: 4px;
+    // 12px with the border
+    padding: 5px 11px;
+    color: var(--chip-on-container);
+    background: var(--chip-container);
+    border: 1px solid var(--chip-outline);
+    border-radius: var(--chip-radius);
+    box-shadow: none;
+    @include button-reset;
+    // a label that is too long for its row wraps
+    white-space: normal;
+    overflow-wrap: anywhere;
+    @include press-shape(var(--chip-radius));
+
+    > svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    // 48px high touch target
+    &:is(a, button)::before {
+        content: '';
+        position: absolute;
+        inset: -9px -1px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--chip-focus);
+        outline-offset: 2px;
+    }
+
+    // a label around a checkbox or radio button
+    &.md-chip--filter {
+        // Google's chip gets 14px wider for the check mark, which moves the chips after it.
+        // Here the label moves over within the chip: 40px of space, first evenly, then 30px and 10px.
+        padding-inline: 19px;
+        transition: border-radius .2s $spring, padding .2s $spring, color .1s linear, background-color .1s linear, border-color .1s linear;
+
+        // the check mark takes the place of the icon
+        > svg {
+            width: 18px;
+            height: 18px;
+            transition: opacity .1s linear;
+        }
+
+        &:has(> svg) { padding-inline: 7px 15px; }
+
+        // invisible, but it takes the clicks and the focus: 48px high
+        > input {
+            position: absolute;
+            inset: -9px -1px;
+            width: auto;
+            height: auto;
+            min-width: 0;
+            margin: 0;
+            opacity: 0;
+            appearance: none;
+            cursor: inherit;
+        }
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 7px;
+            top: calc(50% - 9px);
+            width: 18px;
+            height: 18px;
+            background: currentColor;
+            mask: $check-mark center / 100% 100% no-repeat;
+            // drawn from left to right, as in the checkbox
+            clip-path: inset(0 100% 0 0);
+            pointer-events: none;
+        }
+
+        &:has(> input:checked) {
+            color: var(--chip-on-selected);
+            background: var(--chip-selected);
+            border-color: transparent;
+            // half the height
+            border-radius: 16px;
+
+            &:not(:has(> svg)) { padding-inline: 29px 9px; }
+            > svg { opacity: 0; }
+
+            &::before {
+                clip-path: inset(0);
+                transition: clip-path .25s $standard;
+            }
+        }
+
+        &:active:not(:has(> input:disabled)) { border-radius: min(8px, var(--chip-radius)); }
+
+        &:has(> input:focus-visible) {
+            outline: 2px solid var(--chip-focus);
+            outline-offset: 2px;
+
+            &::after { opacity: .12; }
+        }
+    }
+
+    // holds its own remove button; it isn't a button itself
+    &.md-chip--input {
+        padding-inline: 11px 4px;
+        cursor: default;
+        user-select: auto;
+
+        &::after { display: none; }
+        &:active { border-radius: var(--chip-radius); }
+
+        > svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:has(> svg:first-child) { padding-inline-start: 7px; }
+
+        // a person: fully round
+        &:has(> .md-chip__avatar) {
+            padding-inline-start: 3px;
+            border-radius: 16px;
+        }
+    }
+
+    .md-chip__avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        margin-block: -2px;
+        object-fit: cover;
+        font-size: 12px;
+        color: var(--chip-on-avatar);
+        background: var(--chip-avatar);
+        border-radius: 12px;
+    }
+
+    // icon 18px in a circle of 24px, with a touch target of 48px high
+    .md-chip__remove {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        min-width: 0;
+        margin-block: -2px;
+        margin-inline: -3px 0;
+        padding: 0;
+        color: inherit;
+        background: none;
+        border: 0;
+        border-radius: 12px;
+        box-shadow: none;
+        @include button-reset;
+
+        // to the edge of the chip and halfway to the next one
+        &::before {
+            content: '';
+            position: absolute;
+            inset: -12px;
+            inset-inline-end: -8px;
+        }
+
+        &::after { inset: 0; }
+
+        > svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--chip-focus);
+            outline-offset: 0;
+        }
+    }
+
+    &:disabled,
+    &[aria-disabled='true'],
+    &:has(> input:disabled),
+    &:has(> .md-chip__remove:disabled) {
+        color: color-mix(in srgb, var(--chip-disabled) 38%, transparent);
+        border-color: color-mix(in srgb, var(--chip-disabled) 12%, transparent);
+        cursor: default;
+
+        &::after { display: none; }
+        > .md-chip__avatar { opacity: .38; }
+
+        &:has(> input:checked) {
+            color: color-mix(in srgb, var(--chip-disabled) 38%, transparent);
+            background: color-mix(in srgb, var(--chip-disabled) 12%, transparent);
+            border-color: transparent;
+        }
+
+        @media (forced-colors: active) { &, &:has(> input:checked) { color: GrayText; } }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &::before,
+        > svg { transition: none !important; }
+    }
+
+    @media (forced-colors: active) {
+        // backgrounds are gone, but the check mark is one
+        &.md-chip--filter::before {
+            forced-color-adjust: none;
+            background: CanvasText;
+        }
+    }
+}

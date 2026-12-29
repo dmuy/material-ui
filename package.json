@@ -6,14 +6,21 @@
         "material-design",
         "material-3",
         "components",
+        "app-bar",
         "bottom-sheet",
+        "card",
+        "chip",
         "date-picker",
         "dialog",
+        "floating-action-button",
+        "list",
         "menu",
+        "navigation-bar",
         "navigation-drawer",
         "select",
         "side-sheet",
         "snackbar",
+        "tabs",
         "time-picker",
         "toast",
         "tooltip",
@@ -117,6 +124,24 @@
             "default": "./dist/bottom-sheet/vue.js"
         },
         "./bottom-sheet.css": "./dist/bottom-sheet.css",
+        "./app-bar": {
+            "types": "./dist/types/app-bar/index.d.ts",
+            "default": "./dist/app-bar.js"
+        },
+        "./app-bar/vue": {
+            "types": "./dist/types/app-bar/vue.d.ts",
+            "default": "./dist/app-bar/vue.js"
+        },
+        "./app-bar.css": "./dist/app-bar.css",
+        "./tabs": {
+            "types": "./dist/types/tabs/index.d.ts",
+            "default": "./dist/tabs.js"
+        },
+        "./tabs/vue": {
+            "types": "./dist/types/tabs/vue.d.ts",
+            "default": "./dist/tabs/vue.js"
+        },
+        "./tabs.css": "./dist/tabs.css",
         "./button.css": "./dist/button.css",
         "./icon-button.css": "./dist/icon-button.css",
         "./text-field.css": "./dist/text-field.css",
@@ -124,6 +149,12 @@
         "./radio.css": "./dist/radio.css",
         "./switch.css": "./dist/switch.css",
         "./progress.css": "./dist/progress.css",
+        "./badge.css": "./dist/badge.css",
+        "./card.css": "./dist/card.css",
+        "./list.css": "./dist/list.css",
+        "./chip.css": "./dist/chip.css",
+        "./fab.css": "./dist/fab.css",
+        "./nav-bar.css": "./dist/nav-bar.css",
         "./dist/*": "./dist/*",
         "./package.json": "./package.json"
     },
@@ -141,7 +172,7 @@
         "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
         "build:js": "rollup --config rollup.config.mjs",
         "build:types": "tsc -p tsconfig.build.json",
-        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css src/datepicker/datepicker.scss:dist/datepicker.css src/menu/menu.scss:dist/menu.css src/select/select.scss:dist/select.css src/tooltip/tooltip.scss:dist/tooltip.css src/side-sheet/side-sheet.scss:dist/side-sheet.css src/bottom-sheet/bottom-sheet.scss:dist/bottom-sheet.css src/button/button.scss:dist/button.css src/icon-button/icon-button.scss:dist/icon-button.css src/text-field/text-field.scss:dist/text-field.css src/checkbox/checkbox.scss:dist/checkbox.css src/radio/radio.scss:dist/radio.css src/switch/switch.scss:dist/switch.css src/progress/progress.scss:dist/progress.css && postcss --no-map -u autoprefixer -r dist/*.css",
+        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css src/datepicker/datepicker.scss:dist/datepicker.css src/menu/menu.scss:dist/menu.css src/select/select.scss:dist/select.css src/tooltip/tooltip.scss:dist/tooltip.css src/side-sheet/side-sheet.scss:dist/side-sheet.css src/bottom-sheet/bottom-sheet.scss:dist/bottom-sheet.css src/button/button.scss:dist/button.css src/icon-button/icon-button.scss:dist/icon-button.css src/text-field/text-field.scss:dist/text-field.css src/checkbox/checkbox.scss:dist/checkbox.css src/radio/radio.scss:dist/radio.css src/switch/switch.scss:dist/switch.css src/progress/progress.scss:dist/progress.css src/badge/badge.scss:dist/badge.css src/card/card.scss:dist/card.css src/list/list.scss:dist/list.css src/chip/chip.scss:dist/chip.css src/fab/fab.scss:dist/fab.css src/nav-bar/nav-bar.scss:dist/nav-bar.css src/app-bar/app-bar.scss:dist/app-bar.css src/tabs/tabs.scss:dist/tabs.css && postcss --no-map -u autoprefixer -r dist/*.css",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
         "prepublishOnly": "npm run typecheck && npm test && npm run build"

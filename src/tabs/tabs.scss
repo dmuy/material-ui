@@ -1,0 +1,186 @@
+@use '../shared/mixins' as *;
+
+.md-tabs {
+    // override these to restyle the tabs
+    --tabs-container: transparent;
+    --tabs-on-container: var(--md-on-surface-variant);
+    // hovered or focused
+    --tabs-active: var(--md-on-surface);
+    --tabs-selected: var(--md-primary);
+    --tabs-indicator: var(--md-primary);
+    --tabs-outline: var(--md-outline-variant);
+    --tabs-focus: var(--md-primary);
+    --tabs-disabled: var(--md-on-surface);
+
+    display: flex;
+    box-sizing: border-box;
+    margin: 0;
+
+    &--secondary { --tabs-selected: var(--md-on-surface); }
+
+    &[hidden] { display: none; }
+}
+
+// repeated to win over a page's own `div` and `button` styles
+.md-tabs.md-tabs.md-tabs {
+    position: relative;
+    padding: 0;
+    background: var(--tabs-container);
+    border: 0;
+    border-bottom: 1px solid var(--tabs-outline);
+    // scrolls when the tabs don't fit; a swipe at its end doesn't go back a page
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    // from the moment the script has started, so that the first tab shown doesn't have to scroll into view
+    &[role='tablist'] {
+        @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+    }
+
+    .md-tabs__tab {
+        position: relative;
+        display: grid;
+        // as wide as each other, or wider when the text needs it
+        flex: 1 0 0;
+        // the label and its badge; an icon has a row of its own
+        grid-template-columns: auto auto;
+        align-content: center;
+        justify-content: center;
+        align-items: center;
+        box-sizing: border-box;
+        width: auto;
+        min-width: max-content;
+        // 48px with the line below the tabs
+        min-height: 47px;
+        margin: 0;
+        padding: 0 16px;
+        font: 500 14px/20px Roboto, sans-serif;
+        letter-spacing: .1px;
+        text-align: center;
+        text-decoration: none;
+        text-shadow: none;
+        text-transform: none;
+        white-space: nowrap;
+        color: var(--tabs-on-container);
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        opacity: 1;
+        outline: none;
+        appearance: none;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: color .1s linear;
+        @include state-layer;
+
+        &:hover,
+        &:active,
+        &:focus-visible { color: var(--tabs-active); }
+
+        // Indicator: as wide as the label, 2px in at each side but at least 24px. Every tab has one, so that
+        // the script can measure where it goes. In a grid, the place of the label is a grid area.
+        &::before {
+            content: '';
+            position: absolute;
+            grid-column: 1 / -1;
+            inset: auto min(2px, 50% - 12px) 0;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            pointer-events: none;
+        }
+
+        &[aria-selected='true'] {
+            color: var(--tabs-selected);
+
+            &::before { background: var(--tabs-indicator); }
+
+            // slides from the previous tab: the edge in front goes first, and the other one follows
+            &[data-md-from]::before { animation: md-tab-left .35s $emphasized, md-tab-right .35s $emphasized; }
+            &[data-md-from='left']::before { animation-timing-function: $emphasized, $standard; }
+            &[data-md-from='right']::before { animation-timing-function: $standard, $emphasized; }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--tabs-focus);
+            outline-offset: -2px;
+            border-radius: 8px;
+        }
+
+        > svg,
+        > .md-badged > svg {
+            display: block;
+            flex: none;
+            width: 24px;
+            height: 24px;
+
+            // icons drawn with strokes have `fill="none"`
+            &:not([fill]) { fill: currentColor; }
+        }
+
+        > :is(svg, .md-badged) {
+            grid-column: 1 / -1;
+            justify-self: center;
+        }
+
+        // with an icon above the label: 64px
+        &:has(> :is(svg, .md-badged)) { min-height: 63px; }
+
+        > .md-badge { margin-inline-start: 4px; }
+
+        &:disabled,
+        &[aria-disabled='true'] {
+            color: color-mix(in srgb, var(--tabs-disabled) 38%, transparent);
+            cursor: default;
+
+            &::after { display: none; }
+
+            @media (forced-colors: active) { color: GrayText; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &::before { animation: none !important; }
+        }
+
+        // backgrounds are gone there
+        @media (forced-colors: active) {
+            &[aria-selected='true']::before {
+                forced-color-adjust: none;
+                background: Highlight;
+            }
+        }
+    }
+
+    // the icon next to the label, and an indicator as wide as the tab
+    &.md-tabs--secondary .md-tabs__tab {
+        grid-template-columns: auto auto auto;
+        @include badge-room;
+
+        &::before {
+            grid-column: auto;
+            inset-inline: 0;
+            height: 2px;
+            border-radius: 0;
+        }
+
+        > :is(svg, .md-badged) {
+            grid-column: auto;
+            margin-inline-end: 8px;
+        }
+
+        &:has(> :is(svg, .md-badged)) { min-height: 47px; }
+    }
+}
+
+// from the edges of the previous indicator, which the script measures
+@keyframes md-tab-left {
+    from { left: var(--md-tab-left); }
+}
+
+@keyframes md-tab-right {
+    from { right: var(--md-tab-right); }
+}

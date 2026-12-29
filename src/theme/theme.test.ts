@@ -66,7 +66,8 @@ const pairs = [
     ['on-error', 'error'],
     ['on-surface', 'surface-container-high'],
     ['inverse-on-surface', 'inverse-surface'],
-    ['inverse-primary', 'inverse-surface']
+    ['inverse-primary', 'inverse-surface'],
+    ['secondary', 'surface-container'] // label of the current page in the navigation bar
 ]
 
 // text and icons of items that get a tint on hover, focus and press, and the color of that tint
@@ -74,14 +75,28 @@ const tintedPairs = [
     ['on-surface-variant', 'surface-container-low', 'on-surface'], // icon and trailing text of a menu item
     ['on-secondary-container', 'secondary-container', 'on-secondary-container'], // selected option, current link
     ['on-surface', 'surface-container-low', 'on-surface'], // menu item, option, sheets
-    ['on-surface-variant', 'surface-container-low', 'on-surface-variant'] // link and title in the drawer
+    ['on-surface-variant', 'surface-container-low', 'on-surface-variant'], // link and title in the drawer
+    ['on-surface', 'surface-container-highest', 'on-surface'], // filled card
+    ['on-surface-variant', 'surface-container-highest', 'on-surface'],
+    ['on-surface', 'surface-container', 'on-surface'], // segmented list, app bar
+    ['on-surface-variant', 'surface-container', 'on-surface'],
+    ['on-surface-variant', 'surface-container', 'on-surface-variant'], // icon button in the app bar
+    // on the page, for which the theme has no color: list, chips and tabs
+    ['on-surface', 'surface-container-lowest', 'on-surface'],
+    ['on-surface-variant', 'surface-container-lowest', 'on-surface'],
+    ['on-surface-variant', 'surface-container-lowest', 'on-surface-variant'],
+    ['primary', 'surface-container-lowest', 'primary']
 ]
 
 // focus outline around those items
 const tintedShapes = [
     ['primary', 'surface-container-low', 'on-surface'],
     ['primary', 'secondary-container', 'on-secondary-container'],
-    ['primary', 'surface-container-low', 'on-surface-variant']
+    ['primary', 'surface-container-low', 'on-surface-variant'],
+    ['primary', 'surface-container', 'on-surface'],
+    ['primary', 'surface-container-lowest', 'on-surface'],
+    // icon and pill in the navigation bar
+    ['on-surface-variant', 'surface-container', 'on-secondary-container']
 ]
 
 // opacity of the state layer: none, hover, and focus or press
@@ -94,7 +109,10 @@ const shapes = [
     ['outline', 'surface-container-highest'],
     ['on-surface-variant', 'surface-container-low'],
     ['primary', 'surface-container-highest'],
-    ['primary', 'secondary-container']
+    ['primary', 'secondary-container'],
+    // badge
+    ['error', 'surface-container-lowest'],
+    ['error', 'secondary-container']
 ]
 
 // share of the first color in a `color-mix()` of the text field
@@ -129,6 +147,14 @@ describe.each(Object.keys(themes))('%s theme', name => {
         }
     )
 
+    it.each(['primary', 'secondary', 'tertiary', 'primary-container', 'secondary-container', 'tertiary-container'])('has a readable floating action button in %s with its 10%% tint, light and dark', token => {
+        [0, 1].forEach(i => {
+            const [front, back] = [`on-${token}`, token].map(color => themes[name][color][i])
+
+            expect(contrast(front, mix(front, back, .1))).toBeGreaterThanOrEqual(4.5)
+        })
+    })
+
     it('has a readable filled text field when hovered and invalid, light and dark', () => {
         [0, 1].forEach(i => {
             const color = (token: string) => themes[name][token][i],
@@ -150,7 +176,7 @@ describe.each(Object.keys(themes))('%s theme', name => {
 })
 
 // Vite's production build does this by default
-it.each(['theme', 'toast', 'dialog', 'timepicker', 'datepicker', 'menu', 'select', 'tooltip', 'side-sheet', 'bottom-sheet', 'button', 'icon-button', 'text-field', 'checkbox', 'radio', 'switch', 'progress'])('%s.css keeps light-dark() when built for older browsers', name => {
+it.each(['theme', 'toast', 'dialog', 'timepicker', 'datepicker', 'menu', 'select', 'tooltip', 'side-sheet', 'bottom-sheet', 'button', 'icon-button', 'text-field', 'checkbox', 'radio', 'switch', 'progress', 'badge', 'card', 'list', 'chip', 'fab', 'nav-bar', 'app-bar', 'tabs'])('%s.css keeps light-dark() when built for older browsers', name => {
     const { css } = compile(`src/${name}/${name}.scss`),
         { code } = transform({ filename: `${name}.css`, code: new TextEncoder().encode(css), minify: true, targets: { chrome: 111 << 16 } }),
         built = new TextDecoder().decode(code)

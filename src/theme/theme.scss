@@ -1,15 +1,23 @@
 @use 'sass:color';
 @use 'sass:math';
 
-/// Mixes two colors, rounded to whole channels for tidy output
-@function mix($a, $b, $weight) {
-    $c: color.mix($a, $b, $weight);
-
+/// Rounds a color to whole channels for tidy output
+@function rounded($c) {
     @return rgb(
         math.round(color.channel($c, 'red', $space: rgb)),
         math.round(color.channel($c, 'green', $space: rgb)),
         math.round(color.channel($c, 'blue', $space: rgb))
     );
+}
+
+/// Mixes two colors
+@function mix($a, $b, $weight) {
+    @return rounded(color.mix($a, $b, $weight));
+}
+
+/// Tertiary color of a theme: its hue 60 degrees further, as in Google's palettes, with the lightness and chroma of the purple one
+@function tertiary($c, $lightness, $chroma) {
+    @return rounded(color.to-gamut(oklch($lightness $chroma (color.channel($c, 'hue', $space: oklch) + 60deg)), $space: rgb, $method: local-minde));
 }
 
 // Other themes derive the accents and surfaces from one color, dark enough for white text on top of it;
@@ -36,6 +44,10 @@ $themes: (
         --md-on-secondary: light-dark(#fff, #332d41);
         --md-secondary-container: light-dark(#e8def8, #4a4458);
         --md-on-secondary-container: light-dark(#4a4458, #e8def8);
+        --md-tertiary: light-dark(#7d5260, #efb8c8);
+        --md-on-tertiary: light-dark(#fff, #492532);
+        --md-tertiary-container: light-dark(#ffd8e4, #633b48);
+        --md-on-tertiary-container: light-dark(#633b48, #ffd8e4);
         --md-surface-container-lowest: light-dark(#fff, #0f0d13);
         --md-surface-container-low: light-dark(#f7f2fa, #1d1b20);
         --md-surface-container: light-dark(#f3edf7, #211f26);
@@ -63,6 +75,10 @@ $themes: (
             --md-on-secondary: light-dark(#fff, #{mix($c, #2b2b2b, 35%)});
             --md-secondary-container: light-dark(#{mix($c, #fff, 20%)}, #{mix($c, #2b2b2b, 35%)});
             --md-on-secondary-container: light-dark(#{mix($c, #000, 60%)}, #{mix($c, #fff, 15%)});
+            --md-tertiary: light-dark(#{tertiary($c, 48%, .06)}, #{tertiary($c, 83%, .06)});
+            --md-on-tertiary: light-dark(#fff, #{tertiary($c, 31%, .06)});
+            --md-tertiary-container: light-dark(#{tertiary($c, 91%, .045)}, #{tertiary($c, 39%, .06)});
+            --md-on-tertiary-container: light-dark(#{tertiary($c, 39%, .06)}, #{tertiary($c, 91%, .045)});
             --md-surface-container-lowest: light-dark(#fff, #{mix($c, #0e0e0e, 4%)});
             --md-surface-container-low: light-dark(#{mix($c, #f7f7f7, 4%)}, #{mix($c, #1c1c1c, 5%)});
             --md-surface-container: light-dark(#{mix($c, #f5f5f5, 5%)}, #{mix($c, #202020, 5%)});

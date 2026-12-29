@@ -22,6 +22,14 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 | [Radio button](#radio-button) | `@dmuy/material-ui/radio.css` (CSS only) |
 | [Switch](#switch) | `@dmuy/material-ui/switch.css` (CSS only) |
 | [Progress indicator](#progress-indicator) | `@dmuy/material-ui/progress.css` (CSS only) |
+| [Floating action button](#floating-action-button) | `@dmuy/material-ui/fab.css` (CSS only) |
+| [Chips](#chips) | `@dmuy/material-ui/chip.css` (CSS only) |
+| [App bar](#app-bar) | `@dmuy/material-ui/app-bar` (script only for a sticky one) |
+| [Navigation bar](#navigation-bar) | `@dmuy/material-ui/nav-bar.css` (CSS only) |
+| [Tabs](#tabs) | `@dmuy/material-ui/tabs` |
+| [Card](#card) | `@dmuy/material-ui/card.css` (CSS only) |
+| [List](#list) | `@dmuy/material-ui/list.css` (CSS only) |
+| [Badge](#badge) | `@dmuy/material-ui/badge.css` (CSS only) |
 
 ## Installation
 ```
@@ -36,7 +44,7 @@ mdtoast('Hello!')
 ```
 If TypeScript reports the CSS imports (error TS2882), add `"types": ["vite/client"]` to your tsconfig with Vite, or `declare module '*.css'` in a `.d.ts` file.
 
-Without a bundler, `toast.global.js` adds a `mdtoast` global. The others work the same way: `dialog.global.js` adds `duDialog`, `timepicker.global.js` adds `mdtimepicker`, `datepicker.global.js` adds `duDatepicker`, `menu.global.js` adds `mdMenu`, `select.global.js` adds `mdSelect`, `tooltip.global.js` adds `mdTooltip`, `side-sheet.global.js` adds `mdSideSheet`, and `bottom-sheet.global.js` adds `mdBottomSheet`:
+Without a bundler, `toast.global.js` adds a `mdtoast` global. The others work the same way: `dialog.global.js` adds `duDialog`, `timepicker.global.js` adds `mdtimepicker`, `datepicker.global.js` adds `duDatepicker`, `menu.global.js` adds `mdMenu`, `select.global.js` adds `mdSelect`, `tooltip.global.js` adds `mdTooltip`, `side-sheet.global.js` adds `mdSideSheet`, `bottom-sheet.global.js` adds `mdBottomSheet`, `app-bar.global.js` adds `mdAppBar`, and `tabs.global.js` adds `mdTabs`:
 ```html
 <link rel="stylesheet" href="{path-to}/dist/theme.css">
 <link rel="stylesheet" href="{path-to}/dist/toast.css">
@@ -882,6 +890,399 @@ Without a `value` it is indeterminate: it keeps moving. With reduced motion it f
 }
 ```
 See [src/progress/progress.scss](src/progress/progress.scss) for the full list. The linear one is as wide as its container. Set another `width` with a class.
+
+## Floating action button
+CSS classes for the main action of a page, on a native `<button>` or `<a>`, like the [button](#button). Use one on a page. Name it with `aria-label` when it has only an icon.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/fab.css'
+```
+```html
+<button type="button" class="md-fab md-fab--fixed" aria-label="Write">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+</button>
+<button type="button" class="md-fab md-fab--extended">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+  Write
+</button>
+```
+| Class | Floating action button |
+| ----- | ---------------------- |
+| `md-fab` | 56px |
+| … with `md-fab--medium` | 80px |
+| … with `md-fab--large` | 96px |
+| … with `md-fab--extended` | With a label, in the same three sizes. The icon is optional. |
+| … with `md-fab--fixed` | Floats in the bottom corner of the window |
+
+The color is `primary-container`. Change it with `md-fab--primary`, `md-fab--secondary`, `md-fab--tertiary`, `md-fab--secondary-container` or `md-fab--tertiary-container`.
+
+There is no disabled look: hide the button when its action isn't possible.
+
+A fixed one covers the end of the page, so leave room there, such as `padding-bottom: 88px` on the content. With a [navigation bar](#navigation-bar), put it above that bar:
+```css
+.md-fab--fixed { bottom: calc(80px + env(safe-area-inset-bottom)); }
+```
+
+### Styling
+```css
+.md-fab {
+  --fab-container: #cde5ff;
+  --fab-on-container: #001d32;
+  --fab-radius: 28px;
+}
+```
+See [src/fab/fab.scss](src/fab/fab.scss) for the full list.
+
+## Chips
+CSS classes, without JavaScript.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/chip.css'
+```
+| Chip | For | Element |
+| ---- | --- | ------- |
+| Assist, suggestion | An action, or a proposed answer | `md-chip` on a `<button>` or `<a>` |
+| Filter | Choices from a set | `md-chip md-chip--filter` on a `<label>` with a checkbox or radio button |
+| Input | Something the user entered | `md-chip md-chip--input` on a `<span>` with a remove button |
+
+```html
+<!-- assist and suggestion; the icon is optional -->
+<button type="button" class="md-chip">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+  Add to calendar
+</button>
+
+<!-- filter, several choices -->
+<div role="group" aria-label="Food">
+  <label class="md-chip md-chip--filter"><input type="checkbox" name="food" value="vegan">Vegan</label>
+  <label class="md-chip md-chip--filter"><input type="checkbox" name="food" value="fish" checked>Fish</label>
+</div>
+
+<!-- input -->
+<span class="md-chip md-chip--input">
+  Ada Lovelace
+  <button type="button" class="md-chip__remove" aria-label="Remove Ada Lovelace">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 6.4-1.4-1.4L12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>
+  </button>
+</span>
+```
+**Filter chips are native checkboxes**, or radio buttons if only one can be chosen (then use `role="radiogroup"`). They work in forms and with `v-model`, screen readers announce their state, and the arrow keys work with radio buttons, all without a script. Buttons with `aria-pressed` would need one. A selected chip shows a check mark, in the place of its icon if it has one.
+
+**Input chips** can start with an icon, or with a person's picture or initial: `<img class="md-chip__avatar" src="…" alt="">` or `<span class="md-chip__avatar" aria-hidden="true">A</span>`. Remove the chip yourself when its button is clicked. Then move the focus to the next chip or to the input, or keyboard users lose their place.
+
+Put chips in a row with `display: flex; flex-wrap: wrap; gap: 16px 8px`. Their touch areas are 48px high, and with less space between the rows they overlap.
+
+Disable a button or input with `disabled`, and a link as described for the [button](#button). For an input chip, disable its remove button.
+
+### Styling
+```css
+.md-chip {
+  --chip-outline: #79747e;    /* a border that stands out more */
+  --chip-selected: #cde5ff;
+  --chip-on-selected: #001d32;
+  --chip-radius: 8px;
+}
+```
+See [src/chip/chip.scss](src/chip/chip.scss) for the full list.
+
+## App bar
+The title and actions at the top of a page. Google used to call it the top app bar. The buttons are [icon buttons](#icon-button), so load `icon-button.css` too.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/icon-button.css'
+import '@dmuy/material-ui/app-bar.css'
+```
+```html
+<header class="md-app-bar md-app-bar--sticky">
+  <button type="button" class="md-icon-button" aria-label="Back">…</button>
+  <div class="md-app-bar__text">
+    <h1 class="md-app-bar__title">Messages</h1>
+    <p class="md-app-bar__subtitle">3 unread</p>
+  </div>
+  <button type="button" class="md-icon-button" aria-label="Search">…</button>
+  <button type="button" class="md-icon-button" aria-label="More">…</button>
+</header>
+```
+| Class | App bar |
+| ----- | ------- |
+| `md-app-bar` | Small: the title between the buttons, on one line |
+| `md-app-bar md-app-bar--medium` | The title below the buttons, larger |
+| `md-app-bar md-app-bar--large` | The same, with the largest title |
+| … with `md-app-bar--sticky` | Stays at the top while the page scrolls |
+
+Only the title is needed. In a right-to-left page, turn the arrow of a back button around yourself.
+
+**A sticky app bar** gets a background once the page scrolls below it. That needs a small script, because CSS can't see this in every browser we support. Without the script the background is always there.
+```javascript
+import mdAppBar from '@dmuy/material-ui/app-bar'
+
+mdAppBar()                      // every .md-app-bar--sticky
+mdAppBar('#header')             // a selector, an element, or a list of elements
+mdAppBar('#header', 'destroy')  // before you remove it from the page
+```
+It follows the page, or the scrolling box around the app bar. Something with an anchor link can end up below a sticky app bar: set `scroll-padding-top` on the `<html>`.
+
+### Styling
+```css
+.md-app-bar {
+  --appbar-container: #fff;     /* background; transparent by default */
+  --appbar-scrolled: #eef1f6;   /* background of a sticky one after scrolling */
+  --appbar-on-container: #1a1c1e;
+}
+```
+See [src/app-bar/app-bar.scss](src/app-bar/app-bar.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import appBar from '@dmuy/material-ui/app-bar/vue'
+
+createApp(App).use(appBar)
+```
+```html
+<header v-md-app-bar class="md-app-bar md-app-bar--sticky">…</header>
+```
+The directive is only needed for a sticky app bar. It is exported as `vMdAppBar`.
+
+## Navigation bar
+The 3 to 5 main pages of an app, at the bottom of the window. CSS only.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/nav-bar.css'
+import '@dmuy/material-ui/badge.css' // if it has badges
+```
+```html
+<nav class="md-nav-bar md-nav-bar--fixed" aria-label="Main">
+  <a class="md-nav-bar__item" href="/" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+    Home
+  </a>
+  <a class="md-nav-bar__item" href="/mail" aria-label="Mail, 3 new">
+    <span class="md-badged"><svg viewBox="0 0 24 24" aria-hidden="true">…</svg><span class="md-badge" aria-hidden="true">3</span></span>
+    Mail
+  </a>
+  <a class="md-nav-bar__item" href="/profile">…</a>
+</nav>
+```
+Mark the current page with `aria-current="page"`. Vue Router's `RouterLink` does this for you. Google also uses a filled icon for the current page and an outlined one for the others; that is up to you.
+
+The label is below the icon, and next to it when the bar is at least 600px wide. Keep labels to one short word: a long one wraps.
+
+`md-nav-bar--fixed` keeps the bar at the bottom of the window. Leave room for it at the end of the page:
+```css
+body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+```
+The bar leaves room for the home indicator of a phone. That only works if the page has `viewport-fit=cover` in its viewport tag: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
+
+**Layers:** sheets, dialogs, pickers and [toasts](#toast) are above the navigation bar, app bar and floating action button. A toast at the bottom would cover the bar, so lift it:
+```css
+body .mdtoast[data-position^='bottom'] { margin-bottom: calc(64px + env(safe-area-inset-bottom)); }
+```
+If a floating action button is above the bar too, use `136px` instead of `64px`.
+
+### Styling
+```css
+.md-nav-bar {
+  --navbar-container: #eef1f6;
+  --navbar-current: #cde5ff;     /* pill of the current page */
+  --navbar-on-current: #001d32;  /* its icon */
+}
+```
+See [src/nav-bar/nav-bar.scss](src/nav-bar/nav-bar.scss) for the full list.
+
+## Tabs
+Show one of several panels. The tabs and panels are your own elements.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/tabs.css'
+import mdTabs from '@dmuy/material-ui/tabs'
+
+mdTabs('#trip')
+```
+```html
+<div class="md-tabs" id="trip" aria-label="Your trip">
+  <button type="button" class="md-tabs__tab" aria-controls="flights">Flights</button>
+  <button type="button" class="md-tabs__tab" aria-controls="hotels">Hotels</button>
+  <button type="button" class="md-tabs__tab" aria-controls="cars" disabled>Cars</button>
+</div>
+<div id="flights">…</div>
+<div id="hotels" hidden>…</div>
+<div id="cars" hidden>…</div>
+```
+| Class | Tabs |
+| ----- | ---- |
+| `md-tabs` | Primary: for the main parts of a page. An icon is above its label. |
+| `md-tabs md-tabs--secondary` | Secondary: within a part of a page. An icon is next to its label. |
+
+The first argument is a selector, an element, or a list of elements. Without it, `mdTabs(options)` uses every `.md-tabs`. The script sets the roles and shows and hides the panels: a panel is the element whose id is in the tab's `aria-controls`. `hidden` in the HTML only keeps the other panels from showing before the script runs.
+
+An `<svg>` in a tab is optional, and so is a [badge](#badge) after the label or on the icon. Tabs that don't fit scroll sideways.
+
+| Option | Default | Description |
+| ------ | ------- | ----------- |
+| selected | `null` | Position of the tab to start with, from 0. When not set, the tab with `aria-selected="true"`, or else the first one. |
+| theme | `null` | Theme of these tabs. When not set, they use the page's theme. |
+| dark | `null` | Dark mode: `true`, `false` or `'auto'` (follows the system). When not set, the tabs follow the page's `color-scheme`. |
+| events | | `changed(tabs)`: another tab is selected. `tabs.index` is its position and `tabs.selected` the element. |
+
+The only method is `destroy`, called as `mdTabs(target, 'destroy')`. Call it before removing the tabs from the page; it shows all the panels again. To select a tab from your code, call `click()` on it. `mdTabs.defaults()` sets options for all tabs created afterwards. You can add and remove tabs at any time.
+
+With the keyboard, Tab goes to the selected tab and then to its panel. The arrows, Home and End move between the tabs, and Enter or Space selects one.
+
+If your CSS gives a panel its own `display`, that wins over `hidden`. Add `[hidden] { display: none !important; }`.
+
+### Styling
+```css
+.md-tabs {
+  --tabs-selected: #00639b;   /* text of the selected tab */
+  --tabs-indicator: #00639b;  /* line below it */
+  --tabs-outline: transparent;
+}
+```
+See [src/tabs/tabs.scss](src/tabs/tabs.scss) for the full list. The tabs share the full width. For narrower tabs, set a `max-width` on `.md-tabs`.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import tabs from '@dmuy/material-ui/tabs/vue'
+
+createApp(App).use(tabs)
+```
+```html
+<MdTabs v-model="index" aria-label="Your trip">
+  <button type="button" class="md-tabs__tab" aria-controls="flights">Flights</button>
+  <button type="button" class="md-tabs__tab" aria-controls="hotels">Hotels</button>
+</MdTabs>
+<div id="flights">…</div>
+<div id="hotels">…</div>
+```
+`v-model` is the position of the selected tab, from 0, and is optional. Keep the panels themselves in the page: put a `v-if` inside a panel, not on it. The component also has an `options` prop and `@changed`. It is exported as `MdTabs`.
+
+## Card
+CSS classes for a container with one subject. Without JavaScript.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/card.css'
+```
+```html
+<article class="md-card md-card--outlined">
+  <h3>Lisbon</h3>
+  <p>Three days in the old town.</p>
+  <button type="button" class="md-button">Book</button>
+</article>
+
+<a class="md-card" href="/lisbon">The whole card is a link</a>
+```
+| Class | Card |
+| ----- | ---- |
+| `md-card` | Filled |
+| `md-card md-card--elevated` | Elevated, with a shadow |
+| `md-card md-card--outlined` | Outlined |
+
+On an `<a href>` or `<button>`, the whole card can be clicked, with a hover, focus and press state. Don't put other buttons or links in it. A `<button>` can only hold text-level elements, such as `<span>`, `<strong>` and `<img>`. Disable it like the [button](#button).
+
+The card sets the color and a default font of 14px. The layout and the headings are yours. For a picture up to the edges, remove the padding:
+```css
+.photo-card { --card-padding: 0px; overflow: hidden; }
+```
+Keep at most 8px between cards.
+
+### Styling
+```css
+.md-card {
+  --card-container: #eef1f6;
+  --card-radius: 16px;
+  --card-padding: 24px;
+}
+```
+See [src/card/card.scss](src/card/card.scss) for the full list.
+
+## List
+CSS classes for a `<ul>`. Without JavaScript.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/list.css'
+```
+```html
+<ul class="md-list" role="list">
+  <li class="md-list__item">
+    <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+    <span class="md-list__text">Storage<span class="md-list__supporting">12 GB free</span></span>
+    <span class="md-list__trailing">80%</span>
+  </li>
+  <li>
+    <a class="md-list__item" href="/ada" aria-current="page">
+      <span class="md-list__avatar" aria-hidden="true">A</span>
+      <span class="md-list__text">Ada Lovelace</span>
+    </a>
+  </li>
+  <li>
+    <label class="md-list__item">
+      <input type="checkbox" class="md-checkbox">
+      <span class="md-list__text">Mail</span>
+    </label>
+  </li>
+</ul>
+```
+Put `md-list__item` on the `<li>` for plain text, or on a link, button or label in the `<li>` when the item can be clicked. `role="list"` is for Safari, which doesn't announce a list without bullets.
+
+| In an item | What it is |
+| ---------- | ---------- |
+| `md-list__text` | The text; needed. A `md-list__supporting` in it is the second line. |
+| `<svg>` | An icon, before or after the text |
+| `md-list__avatar` | A round picture or an initial |
+| `md-list__image` | A square picture |
+| `md-list__trailing` | A short text at the end |
+| `md-checkbox`, `md-radio`, `md-switch` | The item is a `<label>`: the whole row works the control. Load the CSS of that control too. |
+| `md-icon-button` | Only in an item that isn't a link, button or label |
+
+Add `md-list__item--three-line` when the text has three lines or more: everything then lines up at the top. `md-list md-list--segmented` gives each item a background, with a gap between them.
+
+**Selected** is `aria-current="page"` on a link, `aria-pressed="true"` on a button, or the checked control in a label. Change `aria-pressed` yourself. The item gets another color and rounder corners, and stays in its place.
+
+Disable a button or the control with `disabled`, and a link as described for the [button](#button). The Tab key goes from item to item.
+
+### Styling
+```css
+.md-list {
+  --list-container: #eef1f6;    /* background of the items */
+  --list-selected: #cde5ff;
+  --list-on-selected: #001d32;
+  --list-radius: 28px;          /* outer corners */
+}
+```
+See [src/list/list.scss](src/list/list.scss) for the full list.
+
+## Badge
+A dot or a number that tells there is something new. CSS only.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/badge.css'
+```
+```html
+<button type="button" class="md-icon-button" aria-label="Messages, 3 new">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+  <span class="md-badge" aria-hidden="true">3</span>
+</button>
+
+<span class="md-badged">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+  <span class="md-badge" aria-hidden="true"></span>
+</span>
+```
+An empty `md-badge` is a dot. In an [icon button](#icon-button) it goes to the corner of the icon by itself. Elsewhere, such as in a [navigation bar](#navigation-bar) or [tab](#tabs), put the icon and the badge in a `md-badged`. Without an icon, the badge follows the text.
+
+Use at most four characters, such as `999+`. Hide the badge with `hidden` or remove it when there is nothing new.
+
+**Screen readers** can't tell what a dot or a bare "3" means. Hide the badge from them with `aria-hidden="true"`, and put the meaning in the name of the button, link or tab: `aria-label="Messages, 3 new"`. Start that name with the visible label, so that voice control finds it. Update it together with the badge.
+
+### Styling
+```css
+.md-badge {
+  --badge-container: #00639b;
+  --badge-on-container: #fff;
+}
+```
 
 ## Upgrading from 0.1
 The code stays the same, but the components follow the current Material 3 design and look different.

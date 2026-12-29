@@ -209,11 +209,14 @@ export class MDToast {
 
         if (!this.toast.isConnected) {
             body.appendChild(this.toast)
+            // it enters by growing, not by fading
+            this.toast.style.opacity = '1'
             // apply the hidden state before removing it, so the enter transition runs
             void this.toast.offsetWidth
         }
 
         this.toast.classList.remove('mdt--load')
+        this.toast.style.opacity = ''
         body.classList.add(OPEN_CLASS)
         if (opts.modal) body.classList.add(MODAL_CLASS)
 

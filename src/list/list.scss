@@ -1,0 +1,235 @@
+@use '../shared/mixins' as *;
+
+.md-list {
+    // override these to restyle the lists
+    --list-container: transparent;
+    --list-on-container: var(--md-on-surface);
+    --list-on-container-variant: var(--md-on-surface-variant);
+    --list-selected: var(--md-secondary-container);
+    --list-on-selected: var(--md-on-secondary-container);
+    --list-avatar: var(--md-primary-container);
+    --list-on-avatar: var(--md-on-primary-container);
+    --list-focus: var(--md-primary);
+    --list-disabled: var(--md-on-surface);
+    --list-radius: 16px;
+    --list-gap: 0px;
+
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+
+    // filled items with a gap between them
+    &--segmented {
+        --list-container: var(--md-surface-container);
+        --list-gap: 2px;
+    }
+
+    &[hidden] { display: none; }
+}
+
+// repeated to win over a page's own `ul`, `li`, `a` and `button` styles
+.md-list.md-list.md-list {
+    gap: var(--list-gap);
+    padding: 0;
+    list-style: none;
+
+    // corners of an item: the first and last ones follow the corners of the list
+    > * {
+        --_top: 4px;
+        --_bottom: 4px;
+
+        margin: 0;
+        padding: 0;
+    }
+
+    > :first-child { --_top: var(--list-radius); }
+    > :last-child { --_bottom: var(--list-radius); }
+
+    // the `li` itself, or a link, button or label in it
+    .md-list__item {
+        --_corner: 4px;
+
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 56px;
+        padding: 10px 16px;
+        font: 400 16px/24px Roboto, sans-serif;
+        letter-spacing: .5px;
+        text-align: start;
+        text-decoration: none;
+        text-shadow: none;
+        text-transform: none;
+        white-space: normal;
+        color: var(--list-on-container);
+        background: var(--list-container);
+        border: 0;
+        border-radius: max(var(--_corner), var(--_top)) max(var(--_corner), var(--_top)) max(var(--_corner), var(--_bottom)) max(var(--_corner), var(--_bottom));
+        box-shadow: none;
+        outline: none;
+        appearance: none;
+
+        &:has(> .md-list__text > .md-list__supporting) { min-height: 72px; }
+
+        // three lines of text: the parts line up at the top
+        &--three-line {
+            align-items: flex-start;
+            padding-block: 12px;
+
+            > svg { margin-top: 2px; }
+            > .md-list__trailing { margin-top: 4px; }
+        }
+
+        &[hidden] { display: none; }
+
+        &:is(a[href], button, label) {
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: border-radius .2s $spring, color .1s linear, background-color .1s linear;
+            @include state-layer;
+
+            &:hover { --_corner: 12px; }
+
+            &:active,
+            &:focus-visible,
+            &:has(> input:focus-visible) { --_corner: 16px; }
+
+            &:has(> input:focus-visible)::after { opacity: .12; }
+
+            @media (prefers-reduced-motion: reduce) { transition: none; }
+        }
+
+        // selected, by the item itself or by the control in it; the shape changes too, not only the color
+        &:is([aria-current]:not([aria-current='false']), [aria-pressed='true'], [aria-selected='true'], :has(> input:checked)) {
+            --_corner: 16px;
+            --list-on-container-variant: var(--list-on-selected);
+
+            color: var(--list-on-selected);
+            background: var(--list-selected);
+
+            // shown in high-contrast mode only
+            &::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border: 2px solid transparent;
+                border-radius: inherit;
+                pointer-events: none;
+            }
+
+            // backgrounds are gone there, so an edge shows what is selected
+            @media (forced-colors: active) {
+                &::before { border-color: Highlight; }
+            }
+        }
+
+        &:focus-visible,
+        &:is(label):has(> input:focus-visible) {
+            outline: 2px solid var(--list-focus);
+            outline-offset: -2px;
+        }
+
+        // the row shows the focus and the tint of its control
+        &:is(label) > input {
+            outline: none;
+
+            &::after { display: none; }
+        }
+
+        &:disabled,
+        &[aria-disabled='true'],
+        &:is(label):has(> input:disabled) {
+            --_corner: 4px;
+            --list-on-container-variant: currentColor;
+
+            color: color-mix(in srgb, var(--list-disabled) 38%, transparent);
+            cursor: default;
+
+            &::after { display: none; }
+            > :is(.md-list__avatar, .md-list__image) { opacity: .38; }
+
+            &:is([aria-current]:not([aria-current='false']), [aria-pressed='true'], [aria-selected='true'], :has(> input:checked)) {
+                --_corner: 16px;
+                --list-on-container-variant: currentColor;
+
+                color: color-mix(in srgb, var(--list-disabled) 38%, transparent);
+                background: color-mix(in srgb, var(--list-disabled) 12%, transparent);
+
+                @media (forced-colors: active) { color: GrayText; }
+            }
+
+            @media (forced-colors: active) { color: GrayText; }
+        }
+
+        > svg {
+            display: block;
+            flex: none;
+            width: 20px;
+            height: 20px;
+            color: var(--list-on-container-variant);
+
+            // icons drawn with strokes have `fill="none"`
+            &:not([fill]) { fill: currentColor; }
+        }
+
+        // no taller than the text: the touch areas may reach over the space around it
+        > :is(.md-checkbox, .md-radio, .md-switch) { margin: 0; }
+        > :is(.md-checkbox, .md-radio) { margin-inline: 1px; }
+
+        > .md-icon-button {
+            margin-block: -2px;
+
+            // its icon ends where a trailing icon would
+            &:last-child { margin-inline-end: -8px; }
+        }
+    }
+
+    .md-list__text {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .md-list__supporting {
+        display: block;
+        margin: 0;
+        font: 400 14px/20px Roboto, sans-serif;
+        letter-spacing: .25px;
+        color: var(--list-on-container-variant);
+    }
+
+    .md-list__trailing {
+        flex: none;
+        font: 500 11px/16px Roboto, sans-serif;
+        letter-spacing: .5px;
+        color: var(--list-on-container-variant);
+    }
+
+    .md-list__avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        font: 500 16px/24px Roboto, sans-serif;
+        letter-spacing: .15px;
+        color: var(--list-on-avatar);
+        background: var(--list-avatar);
+        border-radius: 20px;
+    }
+
+    .md-list__image {
+        flex: none;
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+}

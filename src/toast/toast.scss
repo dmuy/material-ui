@@ -2,8 +2,10 @@
 @use '../shared/mixins' as *;
 
 // match ANIMATION_DURATION and HIDE_DURATION in vars.ts
-$duration: .15s;
+$duration: .25s;
 $hide-duration: .1s;
+// the text fades in while the toast grows
+$text-in: opacity .15s linear .03s;
 // Material 3 elevation level 3
 $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
 
@@ -58,7 +60,8 @@ $types: (
     transform: none;
     // room for the shadow
     clip-path: inset(-16px);
-    transition: transform $duration $standard, clip-path $duration $standard, opacity $duration linear;
+    // the last two are for a swipe that snaps back
+    transition: clip-path $duration $emphasized, transform .15s $standard, opacity .15s linear;
     will-change: transform;
     z-index: 100002;
 
@@ -76,6 +79,7 @@ $types: (
         flex: 1 1 auto;
         padding: 10px 0;
         overflow-wrap: anywhere;
+        transition: $text-in;
     }
 
     // Material 3 text button
@@ -100,6 +104,7 @@ $types: (
         // Material 3 opacity on focus and press: 10%
         @include state-layer($active: .1);
         @include press-shape;
+        transition: border-radius .2s $spring, $text-in;
 
         // 48px touch target
         &::before {
@@ -125,8 +130,14 @@ $types: (
 
     &.mdt--load {
         opacity: 0;
-        // it grows from its edge of the screen, and only fades when it leaves
+        // it grows from its edge of the screen while its text fades in, and only fades when it leaves
         transition: opacity $hide-duration linear, clip-path 0s $hide-duration;
+
+        .mdt-message,
+        .mdt-action {
+            opacity: 0;
+            transition: opacity 0s $hide-duration;
+        }
 
         &[data-position^='bottom'] { clip-path: inset(100% -16px -16px); }
         &[data-position^='top'] { clip-path: inset(-16px -16px 100%); }
@@ -151,10 +162,19 @@ $types: (
     .mdtoast,
     .mdtoast.mdt--load[data-position] {
         clip-path: none;
-        transition: opacity $duration linear;
+        transition: opacity .15s linear;
     }
 
-    .mdtoast.mdt--load[data-position] { transition-duration: $hide-duration; }
+    // the whole toast fades, also when it enters
+    .mdtoast.mdt--load[data-position] {
+        opacity: 0 !important;
+        transition-duration: $hide-duration;
+    }
+
+    .mdtoast[data-position] :is(.mdt-message, .mdt-action) {
+        opacity: 1;
+        transition: none;
+    }
 }
 
 body.mdtoast--modal {
