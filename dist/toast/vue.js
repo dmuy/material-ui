@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { inject } from 'vue';
 import mdtoast from '../toast.js';
 import '../chunks/helpers.js';

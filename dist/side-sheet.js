@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { c as componentFunction } from './chunks/component.js';
 import { S as Sheet } from './chunks/sheet.js';
 import './chunks/helpers.js';

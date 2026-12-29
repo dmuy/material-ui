@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { c as createButton, a as createElem, d as trapTab, s as setAttributes, t as toggleClass, b as applyPickerTheme, e as isElementList, i as isElement, m as mergeOptions } from './chunks/helpers.js';
 
 const MDTP_DATA = "_mdtimepicker";

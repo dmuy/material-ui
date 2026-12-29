@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { a as applyTheme, e as ensureId, c as componentFunction } from './chunks/component.js';
 import { s as setAttributes } from './chunks/helpers.js';
 import { T as Typeahead, i as isCharacter, o as onDismiss, p as placePopup, r as revealItem } from './chunks/popup.js';

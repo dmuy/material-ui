@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { c as createButton, a as createElem, t as toggleClass, s as setAttributes, b as applyPickerTheme, d as trapTab, i as isElement, e as isElementList, m as mergeOptions } from './chunks/helpers.js';
 
 var __defProp$2 = Object.defineProperty;

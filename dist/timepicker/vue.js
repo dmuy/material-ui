@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
 import { defineComponent, h } from 'vue';
 import mdtimepicker from '../timepicker.js';
 import { w as withoutUndefined } from '../chunks/helpers.js';
