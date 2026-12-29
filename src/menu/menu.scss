@@ -1,0 +1,64 @@
+@use '../shared/mixins' as *;
+
+.md-menu {
+    // override these to restyle the menus
+    --menu-container: var(--md-surface-container-high);
+    --menu-on-container: var(--md-on-surface);
+    --menu-on-container-variant: var(--md-on-surface-variant);
+    --menu-outline: var(--md-outline-variant);
+    --menu-focus: var(--md-primary);
+    --menu-disabled: var(--md-on-surface);
+    --menu-radius: 4px;
+
+    @include popup-layout;
+}
+
+// repeated to win over a page's own `button`, `a` and `div` styles
+.md-menu.md-menu.md-menu {
+    @include popup-list('menu');
+
+    hr { @include popup-divider('menu'); }
+
+    .md-menu__item {
+        @include popup-item('menu');
+
+        &:focus-visible {
+            outline: 2px solid var(--menu-focus);
+            outline-offset: -2px;
+        }
+
+        > svg {
+            display: block;
+            flex: none;
+            width: 24px;
+            height: 24px;
+            color: var(--menu-on-container-variant);
+
+            &:not([fill]) { fill: currentColor; }
+
+            @media (forced-colors: active) { color: inherit; }
+        }
+
+        &:disabled,
+        &[aria-disabled='true'] {
+            color: color-mix(in srgb, var(--menu-disabled) 38%, transparent);
+            cursor: default;
+
+            > svg,
+            > .md-menu__trailing { color: inherit; }
+            &::after { display: none; }
+
+            @media (forced-colors: active) { color: GrayText; }
+        }
+    }
+
+    .md-menu__trailing {
+        flex: none;
+        margin-inline-start: auto;
+        padding-inline-start: 12px;
+        font: inherit;
+        color: var(--menu-on-container-variant);
+    }
+}
+
+@include popup-keyframes;

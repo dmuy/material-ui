@@ -1,0 +1,96 @@
+@use '../shared/mixins' as *;
+
+.md-bottom-sheet {
+    // override these to restyle the bottom sheets
+    --bsheet-container: var(--md-surface-container-low);
+    --bsheet-on-container: var(--md-on-surface);
+    --bsheet-handle: var(--md-on-surface-variant);
+    --bsheet-focus: var(--md-primary);
+    --bsheet-scrim: rgba(0, 0, 0, .32);
+    --bsheet-width: 640px;
+    --bsheet-radius: 28px;
+}
+
+// repeated to win over a page's own `div` and `button` styles
+.md-bottom-sheet.md-bottom-sheet.md-bottom-sheet {
+    @include sheet-modal('bsheet', '.md-bottom-sheet__panel', '.md-bottom-sheet--open');
+
+    .md-bottom-sheet__panel {
+        @include sheet-panel('bsheet');
+        inset: auto 0 0;
+        display: flex;
+        flex-direction: column;
+        width: auto;
+        max-width: var(--bsheet-width);
+        height: auto;
+        max-height: calc(100% - 56px);
+        margin: 0 auto;
+        padding: 0;
+        border-radius: var(--bsheet-radius) var(--bsheet-radius) 0 0;
+        overflow: hidden;
+        transform: translateY(100%);
+        transition-property: transform;
+        // dragging moves the sheet, except on the content, which scrolls
+        touch-action: none;
+    }
+
+    &.md-bottom-sheet--open .md-bottom-sheet__panel { transform: none; }
+
+    .md-bottom-sheet__handle {
+        position: relative;
+        display: block;
+        flex: none;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        height: 48px;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        color: var(--bsheet-handle);
+        background: none;
+        border: 0;
+        box-shadow: none;
+        opacity: 1;
+        outline: none;
+        appearance: none;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+
+        &:active { cursor: grabbing; }
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 22px 0;
+            width: 32px;
+            height: 4px;
+            margin: auto;
+            background: currentColor;
+            border-radius: 2px;
+
+            @media (forced-colors: active) {
+                forced-color-adjust: none;
+                background: CanvasText;
+            }
+        }
+
+        &:focus-visible::before {
+            outline: 2px solid var(--bsheet-focus);
+            outline-offset: 4px;
+        }
+    }
+
+    .md-bottom-sheet__content {
+        flex: 0 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0 24px 24px;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y pinch-zoom;
+    }
+}

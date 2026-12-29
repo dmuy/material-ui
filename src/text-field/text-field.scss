@@ -30,6 +30,9 @@ $edge: max(12px, var(--tf-radius));
 
     > textarea { resize: vertical; }
 
+    // the label ends before the arrow
+    &:has(> select) { grid-template-columns: $edge minmax(0, auto) minmax(48px, 1fr); }
+
     &--outlined {
         --tf-outline: var(--md-outline);
         --tf-focus-label: var(--tf-focus);
@@ -62,7 +65,7 @@ $edge: max(12px, var(--tf-radius));
         transition: background-color .15s linear;
     }
 
-    > :is(input, textarea) {
+    > :is(input, textarea, select) {
         grid-area: 1 / 1 / auto / -1;
         box-sizing: border-box;
         width: 100%;
@@ -115,6 +118,31 @@ $edge: max(12px, var(--tf-radius));
         border-top-width: 24px;
     }
 
+    > select {
+        --_arrow: conic-gradient(from -45deg at 50% 100%, transparent, var(--_label) 4deg 86deg, transparent 90deg);
+
+        padding-inline-end: 44px;
+        text-overflow: ellipsis;
+        background: var(--_arrow) right 14px center / 10px 5px no-repeat;
+        cursor: pointer;
+
+        [dir='rtl'] &:not([dir='rtl'] [dir='ltr'] *) { background-position-x: 14px; }
+
+        &:disabled { cursor: default; }
+
+        // the arrow stays when the background is clipped to the text
+        &:autofill { background-clip: border-box, text; }
+
+        // the browser's own list, without the script
+        :is(option, optgroup) {
+            color: var(--tf-on-container);
+            background: var(--tf-container);
+            -webkit-text-fill-color: currentColor;
+        }
+
+        :is(option, optgroup):disabled { color: color-mix(in srgb, var(--tf-disabled) 38%, transparent); }
+    }
+
     > label {
         grid-area: 1 / 2;
         align-self: start;
@@ -163,6 +191,21 @@ $edge: max(12px, var(--tf-radius));
         letter-spacing: .5px;
     }
 
+    // a select is empty when it shows no option, or the one without a value; the label takes the place of its text
+    &:has(> select):not(:has(> select option:checked:not([value=''], :empty:not([value])))) {
+        > select {
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        > label {
+            padding-top: 16px;
+            font-size: 16px;
+            line-height: 24px;
+            letter-spacing: .5px;
+        }
+    }
+
     // The border has a gap without covering it with a background color: `::before` draws the start, `::after` the end,
     // and the label the part in between, with a top border only while it rests.
     &.md-text-field--outlined {
@@ -190,7 +233,7 @@ $edge: max(12px, var(--tf-radius));
             border-end-end-radius: var(--tf-radius);
         }
 
-        > :is(input, textarea) {
+        > :is(input, textarea, select) {
             padding-block: 14px;
         }
 
@@ -211,10 +254,17 @@ $edge: max(12px, var(--tf-radius));
             padding-top: 15px;
             border-top-width: 1px;
         }
+
+        // unlike an input, it can have the focus with the label at rest
+        &:has(> select):not(:has(> select option:checked:not([value=''], :empty:not([value])))) > label {
+            margin-top: 0;
+            padding-top: calc(16px - var(--_width));
+            border-top-width: var(--_width);
+        }
     }
 
     // `:where()` keeps hover as specific as the states after it, which win
-    &:has(> :where(input, textarea):hover) {
+    &:has(> :where(input, textarea, select, [role='combobox']):hover) {
         --_container: color-mix(in srgb, var(--tf-on-container) 8%, var(--tf-container));
         --_line: var(--tf-on-container);
     }
@@ -232,7 +282,7 @@ $edge: max(12px, var(--tf-radius));
         --_line: var(--tf-error);
 
         // stronger on the tint, where the error color itself has less than 4.5:1 contrast
-        &:has(> :where(input, textarea):hover:not(:focus)) {
+        &:has(> :where(input, textarea, select, [role='combobox']):hover:not(:focus)) {
             --_label: color-mix(in srgb, var(--tf-error) 80%, var(--tf-on-container));
             --_line: var(--_label);
         }

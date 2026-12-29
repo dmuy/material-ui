@@ -10,6 +10,11 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 | [Dialog](#dialog) | `@dmuy/material-ui/dialog` |
 | [Time picker](#time-picker) | `@dmuy/material-ui/timepicker` |
 | [Date picker](#date-picker) | `@dmuy/material-ui/datepicker` |
+| [Menu](#menu) | `@dmuy/material-ui/menu` |
+| [Select](#select) | `@dmuy/material-ui/select` |
+| [Tooltip](#tooltip) | `@dmuy/material-ui/tooltip` |
+| [Side sheet and navigation drawer](#side-sheet-and-navigation-drawer) | `@dmuy/material-ui/side-sheet` |
+| [Bottom sheet](#bottom-sheet) | `@dmuy/material-ui/bottom-sheet` |
 | [Button](#button) | `@dmuy/material-ui/button.css` (CSS only) |
 | [Icon button](#icon-button) | `@dmuy/material-ui/icon-button.css` (CSS only) |
 | [Text field](#text-field) | `@dmuy/material-ui/text-field.css` (CSS only) |
@@ -31,7 +36,7 @@ mdtoast('Hello!')
 ```
 If TypeScript reports the CSS imports (error TS2882), add `"types": ["vite/client"]` to your tsconfig with Vite, or `declare module '*.css'` in a `.d.ts` file.
 
-Without a bundler, `toast.global.js` adds a `mdtoast` global. The others work the same way: `dialog.global.js` adds `duDialog`, `timepicker.global.js` adds `mdtimepicker`, and `datepicker.global.js` adds `duDatepicker`:
+Without a bundler, `toast.global.js` adds a `mdtoast` global. The others work the same way: `dialog.global.js` adds `duDialog`, `timepicker.global.js` adds `mdtimepicker`, `datepicker.global.js` adds `duDatepicker`, `menu.global.js` adds `mdMenu`, `select.global.js` adds `mdSelect`, `tooltip.global.js` adds `mdTooltip`, `side-sheet.global.js` adds `mdSideSheet`, and `bottom-sheet.global.js` adds `mdBottomSheet`:
 ```html
 <link rel="stylesheet" href="{path-to}/dist/theme.css">
 <link rel="stylesheet" href="{path-to}/dist/toast.css">
@@ -43,7 +48,7 @@ The components use the Roboto font if the page has it. The CSS doesn't load it, 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
 ```
 
-The colors use CSS [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), so browsers need to be from May 2024 or later (Chrome 123, Firefox 120, Safari 17.5).
+The colors use CSS [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), and the menu, select and tooltip use the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), so browsers need to be from May 2024 or later (Chrome 123, Firefox 125, Safari 17.5).
 
 ## Theme
 Pick a theme on the `<html>` element: `purple` (default, the Material 3 baseline), `blue`, `red`, `green`, `teal` or `indigo`.
@@ -374,6 +379,280 @@ createApp(App).use(datepicker, { format: 'dd/mm/yyyy' }) // options become the d
 ```
 The component and directive are also exported as `DuDatepicker` and `vDuDatepicker`.
 
+## Menu
+Opens from a button. The items are your own buttons and links, so your click handlers and router links keep working.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/menu.css'
+import mdMenu from '@dmuy/material-ui/menu'
+
+mdMenu('#file-menu')
+```
+```html
+<button type="button" class="md-button" aria-controls="file-menu">File</button>
+<div class="md-menu" id="file-menu">
+  <button type="button" class="md-menu__item">
+    <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+    Copy
+    <span class="md-menu__trailing">Ctrl+C</span>
+  </button>
+  <button type="button" class="md-menu__item" disabled>Paste</button>
+  <hr>
+  <a class="md-menu__item" href="/settings">Settings</a>
+</div>
+```
+The first argument is a selector, an element, or a list of elements. Without it, `mdMenu(options)` uses every `.md-menu`. The button is the element whose `aria-controls` is the menu's id. The icon and the trailing text are optional. An item with `aria-disabled="true"` can't be chosen either.
+
+| Option | Default | Description |
+| ------ | ------- | ----------- |
+| opener | `null` | The button, or its selector, instead of `aria-controls` |
+| theme | `null` | Theme of this menu. When not set, it uses the page's theme. |
+| dark | `null` | Dark mode: `true`, `false` or `'auto'` (follows the system). When not set, the menu follows the page's `color-scheme`. |
+| events | | `shown(menu)` and `hidden(menu)` |
+
+Methods, called as `mdMenu(target, 'name')`: `show`, `hide` and `destroy`. Call `destroy` before removing the menu from the page. `mdMenu.defaults()` sets options for every menu created afterwards.
+
+With the keyboard, Enter, Space and Down open the menu on the first item, and Up on the last. The arrows, Home, End and a letter move between the items. Enter and Space choose one, and Escape and Tab close the menu. It also closes on a click outside, a scroll outside it and a window resize.
+
+An open menu, select list or tooltip is above everything else on the page, also above a toast.
+
+### Styling
+```css
+.md-menu {
+  --menu-container: #eef1f6;  /* background */
+  --menu-on-container: #1a1c1e;
+  --menu-radius: 8px;
+  max-width: 320px;
+}
+```
+See [src/menu/menu.scss](src/menu/menu.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import menu from '@dmuy/material-ui/menu/vue'
+
+createApp(App).use(menu)
+```
+```html
+<MdMenu v-model="open">
+  <template #opener><button type="button" class="md-button">File</button></template>
+  <button v-for="action in actions" :key="action.id" type="button" class="md-menu__item" @click="run(action)">{{ action.name }}</button>
+</MdMenu>
+```
+The button opens and closes the menu by itself, so it needs no `@click`. `v-model` is optional. The component also has an `options` prop, `@shown` and `@hidden`. It is exported as `MdMenu`.
+
+## Select
+A native `<select>` in a [text field](#text-field), with a Material list. The `<select>` stays the source of the value, so forms, `required`, `change` events and `v-model` work as usual. Without the script it is a native select with the same look.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/text-field.css'
+import '@dmuy/material-ui/select.css'
+import mdSelect from '@dmuy/material-ui/select'
+
+mdSelect('#country')
+```
+```html
+<div class="md-text-field">
+  <label for="country">Country</label>
+  <select id="country" name="country" required aria-describedby="country-help">
+    <option value=""></option>
+    <optgroup label="Asia">
+      <option value="jp">Japan</option>
+      <option value="ph">Philippines</option>
+    </optgroup>
+  </select>
+  <p id="country-help">Where you live now</p>
+</div>
+```
+Without a target, `mdSelect(options)` uses every `.md-text-field > select`. Use `md-text-field--outlined`, `aria-invalid`, `disabled` and the helper text as on the text field.
+
+The label rests in the field while the option with an empty value is selected. For any other option it floats.
+
+The options are `theme`, `dark` and `events`, as on the [menu](#menu). The methods are `show`, `hide` and `destroy`, called as `mdSelect(target, 'name')`. `mdSelect.defaults()` sets options for every select created afterwards.
+
+The list follows changes to the options, `value`, `selectedIndex` and `disabled`. After a script sets `selected` on an `<option>` directly, the field shows it, but screen readers hear the new value only when the field gets the focus.
+
+With the keyboard, Enter, Space, the arrows or typing open the list. The arrows, Home, End, Page Up, Page Down and typing move in it. Enter, Space and Tab select the option, and Escape closes the list without a change.
+
+`multiple` isn't supported. For several choices or a search field, use a [dialog](#dialog).
+
+### Styling
+```css
+.md-select {                 /* the list; for the field, see the text field */
+  --select-container: #eef1f6;
+  --select-selected: #cde5ff;
+  --select-on-selected: #001d32;
+}
+```
+See [src/select/select.scss](src/select/select.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import select from '@dmuy/material-ui/select/vue'
+
+createApp(App).use(select)
+```
+```html
+<div class="md-text-field">
+  <label for="country">Country</label>
+  <select id="country" v-model="country" v-md-select>
+    <option v-for="c in countries" :key="c.id" :value="c.id">{{ c.name }}</option>
+  </select>
+</div>
+```
+To open the list with `v-model:open`, use `<MdSelect id="country" v-model="country" v-model:open="open">` in place of the `<select>`, with the same options inside. It also has an `options` prop, `@shown` and `@hidden`. The component and directive are exported as `MdSelect` and `vMdSelect`.
+
+## Tooltip
+A short plain text for an element. It shows after half a second of hover, right away on keyboard focus, and on a long press on touch screens.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/tooltip.css'
+import mdTooltip from '@dmuy/material-ui/tooltip'
+
+mdTooltip()
+```
+```html
+<button type="button" class="md-icon-button" data-md-tooltip="Close">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+</button>
+```
+Without a target, `mdTooltip(options)` uses every `[data-md-tooltip]`. For another element, pass the text: `mdTooltip('#save', { text: 'Saves a copy' })`. The attribute overrides the option.
+
+Screen readers read the tooltip as a description. An element without text or a label, such as this icon button, gets it as its name.
+
+The other options are `theme`, `dark` and `events`, as on the [menu](#menu). The methods are `show`, `hide` and `destroy`, called as `mdTooltip(target, 'name')`. `mdTooltip.defaults()` sets options for every tooltip created afterwards.
+
+It stays while the pointer is on it, and Escape hides it. Browsers don't report hover on a `disabled` button. Use `aria-disabled="true"` there if it needs a tooltip.
+
+### Styling
+```css
+.md-tooltip {
+  --tip-container: #2e3133;
+  --tip-on-container: #f0f0f3;
+  max-width: 280px;
+}
+```
+See [src/tooltip/tooltip.scss](src/tooltip/tooltip.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import tooltip from '@dmuy/material-ui/tooltip/vue'
+
+createApp(App).use(tooltip)
+```
+```html
+<button type="button" class="md-icon-button" v-md-tooltip="'Close'">…</button>
+```
+The value is the text, or an object with the options. The directive is exported as `vMdTooltip`.
+
+## Side sheet and navigation drawer
+A side sheet opens from the end side of the screen, and a navigation drawer from the start side.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/side-sheet.css'
+import mdSideSheet from '@dmuy/material-ui/side-sheet'
+
+mdSideSheet('#drawer', 'show')
+```
+```html
+<div class="md-side-sheet md-side-sheet--drawer" id="drawer" aria-label="Navigation">
+  <nav class="md-side-sheet__panel">
+    <h2 class="md-side-sheet__title">Mail</h2>
+    <a class="md-side-sheet__link" href="/inbox" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+      Inbox
+      <span class="md-side-sheet__badge">24</span>
+    </a>
+    <a class="md-side-sheet__link" href="/sent">Sent</a>
+  </nav>
+</div>
+```
+| Class | Sheet |
+| ----- | ----- |
+| `md-side-sheet` | Modal, from the end side |
+| `md-side-sheet md-side-sheet--drawer` | Modal, from the start side |
+| … with `md-side-sheet--standard` | Part of the page's layout, without a scrim |
+| … with `md-side-sheet--open` | Shown from the start |
+
+**Modal**: the rest of the page can't be used while it is open. It closes on Escape and a click on the scrim, not on a click on a link. Name it with `aria-label`. Put it directly in the `<body>`, because a parent with a `transform` or `z-index` would hold it.
+
+**Standard**: put it in a flex or grid layout next to the content. Hide a sheet before you change it from standard to modal, or back.
+
+The options are `theme`, `dark` and `events`, as on the [menu](#menu). The methods are `show`, `hide`, `toggle` and `destroy`, called as `mdSideSheet(target, 'name')`. Without a target, `mdSideSheet(options)` uses every `.md-side-sheet`, and `mdSideSheet.defaults()` sets options for every side sheet created afterwards.
+
+### Styling
+```css
+.md-side-sheet {
+  --sheet-container: #eef1f6;
+  --sheet-current: #cde5ff;  /* current link */
+  --sheet-width: 320px;
+}
+```
+See [src/side-sheet/side-sheet.scss](src/side-sheet/side-sheet.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import sideSheet from '@dmuy/material-ui/side-sheet/vue'
+
+createApp(App).use(sideSheet)
+```
+```html
+<MdSideSheet v-model="open" drawer aria-label="Navigation">
+  <RouterLink class="md-side-sheet__link" to="/inbox" @click="open = false">Inbox</RouterLink>
+</MdSideSheet>
+```
+The props are `drawer`, `standard` and `options`, and the events `@shown` and `@hidden`. The component adds the panel. It moves a modal sheet to the `<body>`, and changes between standard and modal while open. It is exported as `MdSideSheet`.
+
+## Bottom sheet
+A modal sheet at the bottom of the screen, at most 640px wide. It is as tall as its content, and scrolls inside when that is too tall.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/bottom-sheet.css'
+import mdBottomSheet from '@dmuy/material-ui/bottom-sheet'
+
+mdBottomSheet('#share', 'show')
+```
+```html
+<div class="md-bottom-sheet" id="share" aria-label="Share">
+  <div class="md-bottom-sheet__panel">
+    <button type="button" class="md-bottom-sheet__handle" aria-label="Close"></button>
+    <div class="md-bottom-sheet__content">…</div>
+  </div>
+</div>
+```
+Drag the handle down to close it, or anything else you put above `md-bottom-sheet__content`. After a short drag it snaps back. A click, Enter or Space on the handle, Escape and a click on the scrim also close it. Put it directly in the `<body>`, like the modal side sheet.
+
+The options are `theme`, `dark` and `events`, as on the [menu](#menu). The methods are `show`, `hide` and `destroy`, called as `mdBottomSheet(target, 'name')`. Without a target, `mdBottomSheet(options)` uses every `.md-bottom-sheet`, and `mdBottomSheet.defaults()` sets options for every bottom sheet created afterwards.
+
+### Styling
+```css
+.md-bottom-sheet {
+  --bsheet-container: #eef1f6;
+  --bsheet-width: 480px;
+  --bsheet-radius: 16px;
+}
+```
+See [src/bottom-sheet/bottom-sheet.scss](src/bottom-sheet/bottom-sheet.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import bottomSheet from '@dmuy/material-ui/bottom-sheet/vue'
+
+createApp(App).use(bottomSheet)
+```
+```html
+<MdBottomSheet v-model="open" aria-label="Share" handle-label="Close">
+  <template #header><h2>Share</h2></template>
+  …
+</MdBottomSheet>
+```
+The component adds the panel and the handle, and moves the sheet to the `<body>`. The `header` slot is optional and doesn't scroll. There is also an `options` prop, `@shown` and `@hidden`. It is exported as `MdBottomSheet`.
+
 ## Button
 CSS classes for a native `<button>` or `<a>`. There is no JavaScript and no Vue plugin: the classes work in Vue templates as they are.
 ```javascript
@@ -449,7 +728,7 @@ Add `aria-pressed` to make it a toggle. `"true"` shows the selected state. Chang
 See [src/icon-button/icon-button.scss](src/icon-button/icon-button.scss) for the full list.
 
 ## Text field
-CSS classes for a native `<input>` or `<textarea>`, without JavaScript. `v-model` works as usual.
+CSS classes for a native `<input>`, `<textarea>` or `<select>`, without JavaScript. `v-model` works as usual. For a `<select>` with a Material list, see [Select](#select).
 ```javascript
 import '@dmuy/material-ui/theme.css'
 import '@dmuy/material-ui/text-field.css'

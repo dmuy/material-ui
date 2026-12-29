@@ -1,0 +1,143 @@
+@use '../shared/mixins' as *;
+
+.md-side-sheet {
+    // override these to restyle the side sheets
+    --sheet-container: var(--md-surface-container-low);
+    --sheet-on-container: var(--md-on-surface);
+    --sheet-on-container-variant: var(--md-on-surface-variant);
+    --sheet-current: var(--md-secondary-container);
+    --sheet-on-current: var(--md-on-secondary-container);
+    --sheet-focus: var(--md-primary);
+    --sheet-scrim: rgba(0, 0, 0, .32);
+    --sheet-width: 360px;
+    --sheet-radius: 16px;
+    --sheet-padding: 24px;
+
+    &--drawer { --sheet-padding: 12px; }
+
+    // part of the page: a box in its layout, as wide as the panel
+    &--standard {
+        flex: none;
+        box-sizing: border-box;
+        width: var(--sheet-width);
+        max-width: 100%;
+    }
+}
+
+// repeated to win over a page's own `div` styles
+.md-side-sheet.md-side-sheet.md-side-sheet {
+    .md-side-sheet__panel {
+        @include sheet-panel('sheet');
+        width: 100%;
+        height: 100%;
+        padding: var(--sheet-padding);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+    }
+
+    &:not(.md-side-sheet--standard) {
+        @include sheet-modal('sheet', '.md-side-sheet__panel', '.md-side-sheet--open');
+
+        // moved with its position instead of a transform, which would hold the inline date picker in the sheet
+        .md-side-sheet__panel {
+            inset-block: 0;
+            inset-inline-end: calc(-1 * var(--sheet-width));
+            width: var(--sheet-width);
+            max-width: calc(100% - 56px);
+            height: auto;
+            border-start-start-radius: var(--sheet-radius);
+            border-end-start-radius: var(--sheet-radius);
+            transition-property: inset-inline;
+        }
+
+        &.md-side-sheet--drawer .md-side-sheet__panel {
+            inset-inline: calc(-1 * var(--sheet-width)) auto;
+            border-radius: 0;
+            border-start-end-radius: var(--sheet-radius);
+            border-end-end-radius: var(--sheet-radius);
+        }
+
+        &.md-side-sheet--open .md-side-sheet__panel { inset-inline-end: 0; }
+        &.md-side-sheet--drawer.md-side-sheet--open .md-side-sheet__panel { inset-inline: 0 auto; }
+    }
+
+    &.md-side-sheet--standard:not(.md-side-sheet--open) { display: none; }
+
+    // navigation drawer
+    .md-side-sheet__title {
+        margin: 0;
+        padding: 16px;
+        font: 500 14px/20px Roboto, sans-serif;
+        letter-spacing: .1px;
+        text-transform: none;
+        color: var(--sheet-on-container-variant);
+    }
+
+    .md-side-sheet__link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-sizing: border-box;
+        width: auto;
+        min-height: 56px;
+        margin: 0;
+        padding-block: 8px;
+        padding-inline: 16px 24px;
+        font: 500 14px/20px Roboto, sans-serif;
+        letter-spacing: .1px;
+        text-decoration: none;
+        text-shadow: none;
+        text-transform: none;
+        overflow-wrap: anywhere;
+        color: var(--sheet-on-container-variant);
+        background: none;
+        border: 0;
+        border-radius: 28px;
+        box-shadow: none;
+        opacity: 1;
+        outline: none;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        @include state-layer;
+
+        > svg {
+            display: block;
+            flex: none;
+            width: 24px;
+            height: 24px;
+
+            &:not([fill]) { fill: currentColor; }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--sheet-focus);
+            outline-offset: -2px;
+        }
+
+        &[aria-current='page'] {
+            font-weight: 700;
+            color: var(--sheet-on-current);
+            background: var(--sheet-current);
+
+            @media (forced-colors: active) {
+                forced-color-adjust: none;
+                color: HighlightText;
+                background: Highlight;
+
+                &:focus-visible {
+                    outline-color: CanvasText;
+                    outline-offset: 1px;
+                }
+            }
+        }
+    }
+
+    .md-side-sheet__badge {
+        flex: none;
+        margin-inline-start: auto;
+        font: inherit;
+        color: inherit;
+    }
+}

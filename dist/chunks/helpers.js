@@ -44,6 +44,17 @@ function withoutUndefined(obj) {
   });
   return result;
 }
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+function tabStops(root, skip) {
+  const radiosSeen = {};
+  return Array.prototype.slice.call(root.querySelectorAll(FOCUSABLE)).filter((el) => !(skip && el.closest(skip))).filter((el) => !(Number(el.getAttribute("tabindex")) < 0) && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true }))).filter((el) => {
+    if (!(el instanceof HTMLInputElement) || el.type !== "radio" || !el.name) return true;
+    const checked = root.querySelector(`input[type="radio"][name="${CSS.escape(el.name)}"]:checked`);
+    if (checked) return el === checked;
+    if (radiosSeen[el.name]) return false;
+    return radiosSeen[el.name] = true;
+  });
+}
 function trapTab(e, popup, focusable) {
   const first = focusable[0], last = focusable[focusable.length - 1], active = document.activeElement;
   if (!focusable.length) {
@@ -72,4 +83,4 @@ function applyPickerTheme(popup, input, options) {
   applyDark(popup, dark === void 0 ? options.dark : dark === "auto" ? "auto" : dark !== "false");
 }
 
-export { createElem as a, applyPickerTheme as b, createButton as c, trapTab as d, isElementList as e, applyDark as f, isPlainObject as g, isElement as i, mergeOptions as m, setAttributes as s, toggleClass as t, withoutUndefined as w };
+export { createElem as a, applyPickerTheme as b, createButton as c, trapTab as d, isElementList as e, applyDark as f, isPlainObject as g, tabStops as h, isElement as i, mergeOptions as m, setAttributes as s, toggleClass as t, withoutUndefined as w };

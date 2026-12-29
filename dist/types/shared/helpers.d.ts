@@ -40,6 +40,12 @@ export declare function toggleClass(el: Element, className: string, force: boole
  */
 export declare function withoutUndefined<T extends object>(obj: T): Partial<T>;
 /**
+ * Returns the elements that Tab stops at, in order. Hidden ones, such as the items of a closed menu, are left out
+ * @param root Element to look in
+ * @param skip Selector of parts to leave out
+ */
+export declare function tabStops(root: HTMLElement, skip?: string): HTMLElement[];
+/**
  * Keeps Tab and Shift+Tab within a popup
  * @param e Tab key event
  * @param popup Popup element, focusable itself

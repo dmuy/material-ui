@@ -3,5 +3,5 @@
     "compilerOptions": {
         "emitDeclarationOnly": true
     },
-    "exclude": ["src/**/*.test.ts", "src/**/global.ts"]
+    "exclude": ["src/**/*.test.ts", "src/shared/test-setup.ts", "src/**/global.ts"]
 }

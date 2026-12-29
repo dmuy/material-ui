@@ -6,11 +6,17 @@
         "material-design",
         "material-3",
         "components",
+        "bottom-sheet",
         "date-picker",
         "dialog",
+        "menu",
+        "navigation-drawer",
+        "select",
+        "side-sheet",
         "snackbar",
         "time-picker",
         "toast",
+        "tooltip",
         "typescript",
         "vue"
     ],
@@ -66,6 +72,51 @@
             "default": "./dist/datepicker/vue.js"
         },
         "./datepicker.css": "./dist/datepicker.css",
+        "./menu": {
+            "types": "./dist/types/menu/index.d.ts",
+            "default": "./dist/menu.js"
+        },
+        "./menu/vue": {
+            "types": "./dist/types/menu/vue.d.ts",
+            "default": "./dist/menu/vue.js"
+        },
+        "./menu.css": "./dist/menu.css",
+        "./select": {
+            "types": "./dist/types/select/index.d.ts",
+            "default": "./dist/select.js"
+        },
+        "./select/vue": {
+            "types": "./dist/types/select/vue.d.ts",
+            "default": "./dist/select/vue.js"
+        },
+        "./select.css": "./dist/select.css",
+        "./tooltip": {
+            "types": "./dist/types/tooltip/index.d.ts",
+            "default": "./dist/tooltip.js"
+        },
+        "./tooltip/vue": {
+            "types": "./dist/types/tooltip/vue.d.ts",
+            "default": "./dist/tooltip/vue.js"
+        },
+        "./tooltip.css": "./dist/tooltip.css",
+        "./side-sheet": {
+            "types": "./dist/types/side-sheet/index.d.ts",
+            "default": "./dist/side-sheet.js"
+        },
+        "./side-sheet/vue": {
+            "types": "./dist/types/side-sheet/vue.d.ts",
+            "default": "./dist/side-sheet/vue.js"
+        },
+        "./side-sheet.css": "./dist/side-sheet.css",
+        "./bottom-sheet": {
+            "types": "./dist/types/bottom-sheet/index.d.ts",
+            "default": "./dist/bottom-sheet.js"
+        },
+        "./bottom-sheet/vue": {
+            "types": "./dist/types/bottom-sheet/vue.d.ts",
+            "default": "./dist/bottom-sheet/vue.js"
+        },
+        "./bottom-sheet.css": "./dist/bottom-sheet.css",
         "./button.css": "./dist/button.css",
         "./icon-button.css": "./dist/icon-button.css",
         "./text-field.css": "./dist/text-field.css",
@@ -90,7 +141,7 @@
         "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
         "build:js": "rollup --config rollup.config.mjs",
         "build:types": "tsc -p tsconfig.build.json",
-        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css src/datepicker/datepicker.scss:dist/datepicker.css src/button/button.scss:dist/button.css src/icon-button/icon-button.scss:dist/icon-button.css src/text-field/text-field.scss:dist/text-field.css src/checkbox/checkbox.scss:dist/checkbox.css src/radio/radio.scss:dist/radio.css src/switch/switch.scss:dist/switch.css src/progress/progress.scss:dist/progress.css && postcss --no-map -u autoprefixer -r dist/*.css",
+        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css src/datepicker/datepicker.scss:dist/datepicker.css src/menu/menu.scss:dist/menu.css src/select/select.scss:dist/select.css src/tooltip/tooltip.scss:dist/tooltip.css src/side-sheet/side-sheet.scss:dist/side-sheet.css src/bottom-sheet/bottom-sheet.scss:dist/bottom-sheet.css src/button/button.scss:dist/button.css src/icon-button/icon-button.scss:dist/icon-button.css src/text-field/text-field.scss:dist/text-field.css src/checkbox/checkbox.scss:dist/checkbox.css src/radio/radio.scss:dist/radio.css src/switch/switch.scss:dist/switch.css src/progress/progress.scss:dist/progress.css && postcss --no-map -u autoprefixer -r dist/*.css",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
         "prepublishOnly": "npm run typecheck && npm test && npm run build"

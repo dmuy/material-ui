@@ -10,6 +10,11 @@
 	<link rel="stylesheet" href="../dist/dialog.css">
 	<link rel="stylesheet" href="../dist/timepicker.css">
 	<link rel="stylesheet" href="../dist/datepicker.css">
+	<link rel="stylesheet" href="../dist/menu.css">
+	<link rel="stylesheet" href="../dist/select.css">
+	<link rel="stylesheet" href="../dist/tooltip.css">
+	<link rel="stylesheet" href="../dist/side-sheet.css">
+	<link rel="stylesheet" href="../dist/bottom-sheet.css">
 	<link rel="stylesheet" href="../dist/button.css">
 	<link rel="stylesheet" href="../dist/icon-button.css">
 	<link rel="stylesheet" href="../dist/text-field.css">
@@ -78,6 +83,15 @@
 		.demo-control > .md-checkbox, .demo-control > .md-radio { margin-left: 0; }
 		.demo-control > .md-switch { margin-right: 16px; }
 
+		.demo-layout { display: flex; min-height: 240px; border: 1px solid var(--md-outline-variant); border-radius: 12px; overflow: hidden; }
+		.demo-layout > p { margin: 0; padding: 16px; }
+		.demo-layout > .md-side-sheet { --sheet-width: 256px; }
+		.demo-scroll { width: 280px; height: 120px; padding: 16px; box-sizing: border-box; border: 1px solid var(--md-outline-variant); border-radius: 12px; overflow: auto; }
+		.demo-scroll > div { height: 320px; }
+		.demo-sheet { display: grid; gap: 16px; justify-items: start; }
+		.demo-sheet > h3 { margin: 0; font-size: 22px; font-weight: 400; line-height: 28px; }
+		.demo-sheet > p { margin: 0; }
+
 		@media (max-width: 839px) {
 			html { scroll-padding-top: 72px; }
 			body { display: block; }
@@ -91,12 +105,14 @@
 			.demo-sidebar a:focus-visible { outline-offset: -2px; }
 			main { padding: 24px 16px 64px; }
 			.demo-row { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+			.demo-layout > .md-side-sheet { --sheet-width: 200px; }
 		}
 	</style>
 </head>
 <body>
 	<svg style="display: none">
 		<symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></symbol>
+		<symbol id="icon-more" viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
 		<symbol id="icon-heart" viewBox="0 0 24 24"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></symbol>
 	</svg>
 
@@ -130,6 +146,7 @@
 			<h2>Input</h2>
 			<ul>
 				<li><a href="#text-field">Text field</a></li>
+				<li><a href="#select">Select</a></li>
 				<li><a href="#checkbox">Checkbox</a></li>
 				<li><a href="#radio">Radio button</a></li>
 				<li><a href="#switch">Switch</a></li>
@@ -138,6 +155,13 @@
 			<ul>
 				<li><a href="#time-picker">Time picker</a></li>
 				<li><a href="#date-picker">Date picker</a></li>
+			</ul>
+			<h2>Popups</h2>
+			<ul>
+				<li><a href="#menu">Menu</a></li>
+				<li><a href="#tooltip">Tooltip</a></li>
+				<li><a href="#side-sheet">Side sheet</a></li>
+				<li><a href="#bottom-sheet">Bottom sheet</a></li>
 			</ul>
 			<h2>Feedback</h2>
 			<ul>
@@ -451,6 +475,219 @@ This is the fifth line.</textarea>
 			</div>
 		</section>
 
+		<section id="select" class="demo-section">
+			<h2>Select</h2>
+			<p>A native select in a text field, with a Material list. Also needs <code>text-field.css</code>. <code>@dmuy/material-ui/select</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Empty</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-select-empty">Size</label>
+							<select id="filled-select-empty">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-select-empty">Size</label>
+							<select id="outlined-select-empty">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With a value</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-select-value">Size</label>
+							<select id="filled-select-value">
+								<option value=""></option>
+								<option>Small</option>
+								<option selected>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-select-value">Size</label>
+							<select id="outlined-select-value">
+								<option value=""></option>
+								<option>Small</option>
+								<option selected>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With groups</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-select-group">Country</label>
+							<select id="filled-select-group">
+								<option value=""></option>
+								<optgroup label="Asia">
+									<option>Japan</option>
+									<option>Philippines</option>
+									<option>Thailand</option>
+								</optgroup>
+								<optgroup label="Europe">
+									<option>France</option>
+									<option>Netherlands</option>
+									<option>Portugal</option>
+								</optgroup>
+							</select>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-select-group">Country</label>
+							<select id="outlined-select-group">
+								<option value=""></option>
+								<optgroup label="Asia">
+									<option>Japan</option>
+									<option>Philippines</option>
+									<option>Thailand</option>
+								</optgroup>
+								<optgroup label="Europe">
+									<option>France</option>
+									<option>Netherlands</option>
+									<option>Portugal</option>
+								</optgroup>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With helper text</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-select-help">Size</label>
+							<select id="filled-select-help" aria-describedby="filled-select-help-help">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+							<p id="filled-select-help-help">Measured without shoes</p>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-select-help">Size</label>
+							<select id="outlined-select-help" aria-describedby="outlined-select-help-help">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+							<p id="outlined-select-help-help">Measured without shoes</p>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Error</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-select-error">Size</label>
+							<select id="filled-select-error" aria-invalid="true" aria-describedby="filled-select-error-help">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+							<p id="filled-select-error-help">Select a size</p>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-select-error">Size</label>
+							<select id="outlined-select-error" aria-invalid="true" aria-describedby="outlined-select-error-help">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+							<p id="outlined-select-error-help">Select a size</p>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-select-disabled">Size</label>
+							<select id="filled-select-disabled" disabled>
+								<option value=""></option>
+								<option>Small</option>
+								<option selected>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-select-disabled">Size</label>
+							<select id="outlined-select-disabled" disabled>
+								<option value=""></option>
+								<option>Small</option>
+								<option selected>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long label</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-select-long">Size of the jacket that you want to order for the event</label>
+							<select id="filled-select-long">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-select-long">Size of the jacket that you want to order for the event</label>
+							<select id="outlined-select-long">
+								<option value=""></option>
+								<option>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Without the script</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="native-select">Size</label>
+							<select id="native-select" data-native>
+								<option value=""></option>
+								<option selected>Small</option>
+								<option>Medium</option>
+								<option>Large</option>
+								<option disabled>Extra large</option>
+							</select>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
 		<section id="checkbox" class="demo-section">
 			<h2>Checkbox</h2>
 			<p>A class for a native checkbox. <code>@dmuy/material-ui/checkbox.css</code></p>
@@ -611,6 +848,186 @@ This is the fifth line.</textarea>
 			</div>
 		</section>
 
+		<section id="menu" class="demo-section">
+			<h2>Menu</h2>
+			<p>Opens from a button, with your own buttons and links as items. <code>@dmuy/material-ui/menu</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Default</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-basic">Edit</button>
+						<div class="md-menu" id="menu-basic">
+							<button type="button" class="md-menu__item">Cut</button>
+							<button type="button" class="md-menu__item">Copy</button>
+							<button type="button" class="md-menu__item">Paste</button>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Icons and shortcuts</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-icons">Options</button>
+						<div class="md-menu" id="menu-icons">
+							<button type="button" class="md-menu__item" data-say="Added to favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Add to favorites<span class="md-menu__trailing">Ctrl+D</span></button>
+							<button type="button" class="md-menu__item" data-say="Liked"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Like<span class="md-menu__trailing">Ctrl+L</span></button>
+							<hr>
+							<a class="md-menu__item" href="#button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Go to buttons</a>
+							<button type="button" class="md-menu__item" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Delete<span class="md-menu__trailing">Del</span></button>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Icon button</h3>
+					<div class="demo-items">
+						<button type="button" class="md-icon-button" aria-controls="menu-more" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+						<div class="md-menu" id="menu-more">
+							<button type="button" class="md-menu__item">Rename</button>
+							<button type="button" class="md-menu__item">Move</button>
+							<button type="button" class="md-menu__item">Share</button>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-long">Year</button>
+						<div class="md-menu" id="menu-long">
+							<button type="button" class="md-menu__item">2026</button>
+							<button type="button" class="md-menu__item">2025</button>
+							<button type="button" class="md-menu__item">2024</button>
+							<button type="button" class="md-menu__item">2023</button>
+							<button type="button" class="md-menu__item">2022</button>
+							<button type="button" class="md-menu__item">2021</button>
+							<button type="button" class="md-menu__item">2020</button>
+							<button type="button" class="md-menu__item">2019</button>
+							<button type="button" class="md-menu__item">2018</button>
+							<button type="button" class="md-menu__item">2017</button>
+							<button type="button" class="md-menu__item">2016</button>
+							<button type="button" class="md-menu__item">2015</button>
+							<button type="button" class="md-menu__item">2014</button>
+							<button type="button" class="md-menu__item">2013</button>
+							<button type="button" class="md-menu__item">2012</button>
+							<button type="button" class="md-menu__item">2011</button>
+							<button type="button" class="md-menu__item">2010</button>
+							<button type="button" class="md-menu__item">2009</button>
+							<button type="button" class="md-menu__item">2008</button>
+							<button type="button" class="md-menu__item">2007</button>
+							<button type="button" class="md-menu__item">2006</button>
+							<button type="button" class="md-menu__item">2005</button>
+							<button type="button" class="md-menu__item">2004</button>
+							<button type="button" class="md-menu__item">2003</button>
+							<button type="button" class="md-menu__item">2002</button>
+							<button type="button" class="md-menu__item">2001</button>
+							<button type="button" class="md-menu__item">2000</button>
+							<button type="button" class="md-menu__item">1999</button>
+							<button type="button" class="md-menu__item">1998</button>
+							<button type="button" class="md-menu__item">1997</button>
+							<button type="button" class="md-menu__item">1996</button>
+							<button type="button" class="md-menu__item">1995</button>
+							<button type="button" class="md-menu__item">1994</button>
+							<button type="button" class="md-menu__item">1993</button>
+							<button type="button" class="md-menu__item">1992</button>
+							<button type="button" class="md-menu__item">1991</button>
+							<button type="button" class="md-menu__item">1990</button>
+							<button type="button" class="md-menu__item">1989</button>
+							<button type="button" class="md-menu__item">1988</button>
+							<button type="button" class="md-menu__item">1987</button>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>In a scrolling box</h3>
+					<div class="demo-items">
+						<div class="demo-scroll" tabindex="0" role="group" aria-label="Scrolling box"><div>
+						<button type="button" class="md-button md-button--tonal" aria-controls="menu-scroll">Edit</button>
+						<div class="md-menu" id="menu-scroll">
+							<button type="button" class="md-menu__item">Cut</button>
+							<button type="button" class="md-menu__item">Copy</button>
+							<button type="button" class="md-menu__item">Paste</button>
+						</div>
+						</div></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="tooltip" class="demo-section">
+			<h2>Tooltip</h2>
+			<p>Plain text on hover, keyboard focus and long press. <code>@dmuy/material-ui/tooltip</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Describes</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" data-md-tooltip="Saves a copy on this device">Download</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Names an icon button</h3>
+					<div class="demo-items">
+						<button type="button" class="md-icon-button" data-md-tooltip="Add to favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+						<button type="button" class="md-icon-button" data-md-tooltip="Like"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long text</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" data-md-tooltip="Sends the report to everyone in the project, also to people who joined after it was made">Send report</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="side-sheet" class="demo-section">
+			<h2>Side sheet</h2>
+			<p>Opens from the end side, or from the start side as a navigation drawer. <code>@dmuy/material-ui/side-sheet</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Modal</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" onclick="mdSideSheet('#demo-side', 'show')">Side sheet</button>
+						<button type="button" class="md-button md-button--tonal" onclick="mdSideSheet('#demo-drawer', 'show')">Navigation drawer</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Standard</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" onclick="mdSideSheet('#demo-standard', 'toggle')">Show or hide the drawer</button>
+					</div>
+				</div>
+				<div class="demo-row" style="grid-template-columns: minmax(0, 1fr)">
+					<div class="demo-layout">
+						<div class="md-side-sheet md-side-sheet--drawer md-side-sheet--standard md-side-sheet--open" id="demo-standard">
+							<nav class="md-side-sheet__panel" aria-label="Standard drawer">
+								<a class="md-side-sheet__link" href="#side-sheet" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Inbox<span class="md-side-sheet__badge">24</span></a>
+								<a class="md-side-sheet__link" href="#side-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Favorites</a>
+								<a class="md-side-sheet__link" href="#side-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Sent</a>
+							</nav>
+						</div>
+						<p>The page next to the drawer</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="bottom-sheet" class="demo-section">
+			<h2>Bottom sheet</h2>
+			<p>Drag it down to close it. <code>@dmuy/material-ui/bottom-sheet</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Short</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" onclick="mdBottomSheet('#demo-bottom', 'show')">Bottom sheet</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" onclick="mdBottomSheet('#demo-bottom-long', 'show')">Long bottom sheet</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
 		<section id="toast" class="demo-section">
 			<h2>Toast</h2>
 			<p>A short message at the edge of the screen. <code>@dmuy/material-ui/toast</code></p>
@@ -707,10 +1124,93 @@ This is the fifth line.</textarea>
 		</section>
 	</main>
 
+	<!-- modal sheets are directly in the body, so that no parent can clip or cover them -->
+	<div class="md-side-sheet" id="demo-side" aria-label="Filters">
+		<div class="md-side-sheet__panel demo-sheet" style="align-content: start">
+			<h3>Filters</h3>
+			<p>Everything also works from inside a sheet.</p>
+			<div class="md-text-field">
+				<label for="side-size">Size</label>
+				<select id="side-size">
+					<option value=""></option>
+					<option>Small</option>
+					<option>Medium</option>
+					<option>Large</option>
+				</select>
+			</div>
+			<div class="md-text-field">
+				<label for="side-date">Date</label>
+				<input type="text" id="side-date" placeholder=" ">
+			</div>
+			<div class="demo-items">
+				<button type="button" class="md-button md-button--tonal" aria-controls="side-menu">Menu</button>
+				<div class="md-menu" id="side-menu">
+					<button type="button" class="md-menu__item">Cut</button>
+					<button type="button" class="md-menu__item">Copy</button>
+				</div>
+				<button type="button" class="md-button md-button--tonal" data-md-tooltip="Asks a question" onclick="dialogs.confirm()">Dialog</button>
+				<button type="button" class="md-button md-button--tonal" onclick="mdtoast('Filters saved')">Toast</button>
+			</div>
+		</div>
+	</div>
+	<div class="md-side-sheet md-side-sheet--drawer" id="demo-drawer" aria-label="Navigation">
+		<nav class="md-side-sheet__panel" aria-label="Mail">
+			<h3 class="md-side-sheet__title">Mail</h3>
+			<a class="md-side-sheet__link" href="#side-sheet" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Inbox<span class="md-side-sheet__badge">24</span></a>
+			<a class="md-side-sheet__link" href="#side-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Favorites</a>
+			<a class="md-side-sheet__link" href="#side-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Sent</a>
+			<h3 class="md-side-sheet__title">Labels</h3>
+			<a class="md-side-sheet__link" href="#side-sheet">Family</a>
+			<a class="md-side-sheet__link" href="#side-sheet">Work</a>
+		</nav>
+	</div>
+	<div class="md-bottom-sheet" id="demo-bottom" aria-label="Filters">
+		<div class="md-bottom-sheet__panel">
+			<button type="button" class="md-bottom-sheet__handle" aria-label="Close"></button>
+			<div class="md-bottom-sheet__content demo-sheet">
+			<h3>Filters</h3>
+			<p>Everything also works from inside a sheet.</p>
+			<div class="md-text-field">
+				<label for="bottom-size">Size</label>
+				<select id="bottom-size">
+					<option value=""></option>
+					<option>Small</option>
+					<option>Medium</option>
+					<option>Large</option>
+				</select>
+			</div>
+			<div class="md-text-field">
+				<label for="bottom-date">Date</label>
+				<input type="text" id="bottom-date" placeholder=" ">
+			</div>
+			<div class="demo-items">
+				<button type="button" class="md-button md-button--tonal" aria-controls="bottom-menu">Menu</button>
+				<div class="md-menu" id="bottom-menu">
+					<button type="button" class="md-menu__item">Cut</button>
+					<button type="button" class="md-menu__item">Copy</button>
+				</div>
+				<button type="button" class="md-button md-button--tonal" data-md-tooltip="Asks a question" onclick="dialogs.confirm()">Dialog</button>
+				<button type="button" class="md-button md-button--tonal" onclick="mdtoast('Filters saved')">Toast</button>
+			</div>
+			</div>
+		</div>
+	</div>
+	<div class="md-bottom-sheet" id="demo-bottom-long" aria-label="Years">
+		<div class="md-bottom-sheet__panel">
+			<button type="button" class="md-bottom-sheet__handle" aria-label="Close"></button>
+			<div class="md-bottom-sheet__content" id="years" tabindex="0"></div>
+		</div>
+	</div>
+
 	<script src="../dist/toast.global.js"></script>
 	<script src="../dist/dialog.global.js"></script>
 	<script src="../dist/timepicker.global.js"></script>
 	<script src="../dist/datepicker.global.js"></script>
+	<script src="../dist/menu.global.js"></script>
+	<script src="../dist/select.global.js"></script>
+	<script src="../dist/tooltip.global.js"></script>
+	<script src="../dist/side-sheet.global.js"></script>
+	<script src="../dist/bottom-sheet.global.js"></script>
 	<script>
 		const root = document.documentElement, $ = id => document.getElementById(id)
 
@@ -724,7 +1224,7 @@ This is the fifth line.</textarea>
 		applyTheme()
 
 		// marks the section in view in the menu
-		const menu = [...document.querySelectorAll('nav a')], sections = menu.map(a => document.querySelector(a.hash))
+		const menu = [...document.querySelectorAll('.demo-sidebar nav a')], sections = menu.map(a => document.querySelector(a.hash))
 
 		function markCurrent() {
 			const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2,
@@ -844,6 +1344,22 @@ This is the fifth line.</textarea>
 		duDatepicker('#date-multiple', { multiple: true })
 		duDatepicker('#date-month', { type: 'month' })
 		duDatepicker('#date-inline', { inline: true, auto: true, cancelBtn: false })
+		duDatepicker('#side-date', { inline: true })
+		duDatepicker('#bottom-date')
+
+		$('years').innerHTML = Array.from({ length: 60 }, (_, i) => `<p>${2026 - i}</p>`).join('')
+
+		mdMenu()
+		mdSelect('select:not(.demo-select):not([data-native])')
+		mdTooltip()
+		mdSideSheet()
+		mdBottomSheet()
+
+		document.querySelectorAll('.md-menu').forEach(el => el.addEventListener('click', e => {
+			const item = e.target.closest('button.md-menu__item')
+
+			if (item) mdtoast(item.dataset.say || item.textContent)
+		}))
 	</script>
 </body>
 </html>

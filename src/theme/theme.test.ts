@@ -60,6 +60,25 @@ const pairs = [
     ['inverse-primary', 'inverse-surface']
 ]
 
+// text and icons of items that get a tint on hover, focus and press, and the color of that tint
+const tintedPairs = [
+    ['on-surface', 'surface-container-high', 'on-surface'], // menu item, option
+    ['on-surface-variant', 'surface-container-high', 'on-surface'], // icon and trailing text of a menu item
+    ['on-secondary-container', 'secondary-container', 'on-secondary-container'], // selected option, current link
+    ['on-surface', 'surface-container-low', 'on-surface'], // sheets
+    ['on-surface-variant', 'surface-container-low', 'on-surface-variant'] // link and title in the drawer
+]
+
+// focus outline around those items
+const tintedShapes = [
+    ['primary', 'surface-container-high', 'on-surface'],
+    ['primary', 'secondary-container', 'on-secondary-container'],
+    ['primary', 'surface-container-low', 'on-surface-variant']
+]
+
+// opacity of the state layer: none, hover, and focus or press
+const tints = [0, .08, .12]
+
 // borders, and shapes that show a state
 const shapes = [
     ['outline', 'surface-container-low'],
@@ -91,6 +110,17 @@ describe.each(Object.keys(themes))('%s theme', name => {
         })
     })
 
+    it.each([...tintedPairs.map(pair => [...pair, 4.5]), ...tintedShapes.map(pair => [...pair, 3])] as [string, string, string, number][])(
+        '%s stands out from %s with its %s tint, light and dark',
+        (color, surface, tint, minimum) => {
+            [0, 1].forEach(i => tints.forEach(opacity => {
+                const [front, back, layer] = [color, surface, tint].map(token => themes[name][token][i])
+
+                expect(contrast(front, mix(layer, back, opacity))).toBeGreaterThanOrEqual(minimum)
+            }))
+        }
+    )
+
     it('has a readable filled text field when focused, hovered and invalid, light and dark', () => {
         [0, 1].forEach(i => {
             const color = (token: string) => themes[name][token][i],
@@ -115,7 +145,7 @@ describe.each(Object.keys(themes))('%s theme', name => {
 })
 
 // Vite's production build does this by default
-it.each(['theme', 'toast', 'dialog', 'timepicker', 'datepicker', 'button', 'icon-button', 'text-field', 'checkbox', 'radio', 'switch', 'progress'])('%s.css keeps light-dark() when built for older browsers', name => {
+it.each(['theme', 'toast', 'dialog', 'timepicker', 'datepicker', 'menu', 'select', 'tooltip', 'side-sheet', 'bottom-sheet', 'button', 'icon-button', 'text-field', 'checkbox', 'radio', 'switch', 'progress'])('%s.css keeps light-dark() when built for older browsers', name => {
     const { css } = compile(`src/${name}/${name}.scss`),
         { code } = transform({ filename: `${name}.css`, code: new TextEncoder().encode(css), minify: true, targets: { chrome: 111 << 16 } }),
         built = new TextDecoder().decode(code)

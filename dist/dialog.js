@@ -1,5 +1,5 @@
 /*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
-import { a as createElem, m as mergeOptions, f as applyDark, g as isPlainObject, d as trapTab } from './chunks/helpers.js';
+import { a as createElem, m as mergeOptions, f as applyDark, g as isPlainObject, d as trapTab, h as tabStops } from './chunks/helpers.js';
 
 const BUTTONS = Object.freeze({
   /** No buttons */
@@ -82,7 +82,6 @@ var __objRest = (source, exclude) => {
   return target;
 };
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.5 3a6.5 6.5 0 0 1 5.18 10.43l5.45 5.45-1.25 1.25-5.45-5.45A6.5 6.5 0 1 1 9.5 3Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>';
-const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 let uid = 0;
 let globalOptions = {};
 function setDefaults(options) {
@@ -460,14 +459,7 @@ class Dialog {
   trapFocus(e) {
     const wrapper = this.wrapper;
     if (!wrapper) return;
-    const radiosSeen = {}, focusable = Array.prototype.slice.call(wrapper.querySelectorAll(FOCUSABLE)).filter((el) => !el.closest(".item--nomatch")).filter((el) => {
-      if (!(el instanceof HTMLInputElement) || el.type !== "radio") return true;
-      const checked = wrapper.querySelector(`input[type="radio"][name="${el.name}"]:checked`);
-      if (checked) return el === checked;
-      if (radiosSeen[el.name]) return false;
-      return radiosSeen[el.name] = true;
-    });
-    trapTab(e, wrapper, focusable);
+    trapTab(e, wrapper, tabStops(wrapper, ".item--nomatch"));
   }
   /** Briefly scales the dialog: feedback that it can't be dismissed that way */
   pulse() {

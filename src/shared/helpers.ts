@@ -99,6 +99,33 @@ export function withoutUndefined<T extends object>(obj: T): Partial<T> {
     return result
 }
 
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [contenteditable]:not([contenteditable="false"]), [tabindex]'
+
+/**
+ * Returns the elements that Tab stops at, in order. Hidden ones, such as the items of a closed menu, are left out
+ * @param root Element to look in
+ * @param skip Selector of parts to leave out
+ */
+export function tabStops(root: HTMLElement, skip?: string): HTMLElement[] {
+    const radiosSeen: Record<string, boolean> = {}
+
+    return (Array.prototype.slice.call(root.querySelectorAll(FOCUSABLE)) as HTMLElement[])
+        .filter(el => !(skip && el.closest(skip)))
+        // jsdom has no `checkVisibility()`
+        .filter(el => !(Number(el.getAttribute('tabindex')) < 0) && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true })))
+        // a radio group is a single tab stop: its checked radio, or the first one
+        .filter(el => {
+            if (!(el instanceof HTMLInputElement) || el.type !== 'radio' || !el.name) return true
+
+            const checked = root.querySelector<HTMLInputElement>(`input[type="radio"][name="${CSS.escape(el.name)}"]:checked`)
+
+            if (checked) return el === checked
+            if (radiosSeen[el.name]) return false
+
+            return (radiosSeen[el.name] = true)
+        })
+}
+
 /**
  * Keeps Tab and Shift+Tab within a popup
  * @param e Tab key event

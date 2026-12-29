@@ -1,0 +1,37 @@
+.md-tooltip {
+    // override these to restyle the tooltips
+    --tip-container: var(--md-inverse-surface);
+    --tip-on-container: var(--md-inverse-on-surface);
+    --tip-radius: 4px;
+
+    max-width: min(200px, 100vw - 16px);
+}
+
+// repeated to win over a page's own `div` styles
+.md-tooltip.md-tooltip.md-tooltip {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    min-height: 24px;
+    margin: 0;
+    padding: 3px 7px;
+    font: 400 12px/16px Roboto, sans-serif;
+    letter-spacing: .4px;
+    text-align: start;
+    overflow-wrap: anywhere;
+    color: var(--tip-on-container);
+    background: var(--tip-container);
+    // shown in high-contrast mode only
+    border: 1px solid transparent;
+    border-radius: var(--tip-radius);
+    overflow: hidden auto;
+    animation: md-tooltip-in .1s linear;
+
+    &:not(:popover-open) { display: none; }
+
+    @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+@keyframes md-tooltip-in {
+    from { opacity: 0; }
+}

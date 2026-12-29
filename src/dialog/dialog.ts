@@ -1,5 +1,5 @@
 import { BUTTONS, DEFAULTS, HIDE_DURATION } from './vars.js'
-import { applyDark, createElem, isPlainObject, mergeOptions, trapTab } from '../shared/helpers.js'
+import { applyDark, createElem, isPlainObject, mergeOptions, tabStops, trapTab } from '../shared/helpers.js'
 import { createButton, includesValue, sameValue } from './helpers.js'
 import type {
     ButtonType,
@@ -16,8 +16,6 @@ type ActionCallback = 'okClick' | 'cancelClick' | 'yesClick' | 'noClick'
 
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">'
     + '<path fill="currentColor" d="M9.5 3a6.5 6.5 0 0 1 5.18 10.43l5.45 5.45-1.25 1.25-5.45-5.45A6.5 6.5 0 1 1 9.5 3Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>'
-
-const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
 
 /** Counter for the ids of dialogs, so ids and radio group names never collide between dialogs */
 let uid = 0
@@ -592,22 +590,7 @@ export class Dialog {
 
         if (!wrapper) return
 
-        const radiosSeen: Record<string, boolean> = {},
-            focusable = (Array.prototype.slice.call(wrapper.querySelectorAll(FOCUSABLE)) as HTMLElement[])
-                .filter(el => !el.closest('.item--nomatch'))
-                // a radio group is a single tab stop: its checked radio, or the first one
-                .filter(el => {
-                    if (!(el instanceof HTMLInputElement) || el.type !== 'radio') return true
-
-                    const checked = wrapper.querySelector<HTMLInputElement>(`input[type="radio"][name="${el.name}"]:checked`)
-
-                    if (checked) return el === checked
-                    if (radiosSeen[el.name]) return false
-
-                    return (radiosSeen[el.name] = true)
-                })
-
-        trapTab(e, wrapper, focusable)
+        trapTab(e, wrapper, tabStops(wrapper, '.item--nomatch'))
     }
 
     /** Briefly scales the dialog: feedback that it can't be dismissed that way */

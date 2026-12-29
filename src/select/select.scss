@@ -1,0 +1,111 @@
+@use '../shared/mixins' as *;
+
+// The field itself is a text field: `text-field.css` draws it
+.md-select {
+    // override these to restyle the lists
+    --select-container: var(--md-surface-container-high);
+    --select-on-container: var(--md-on-surface);
+    --select-on-container-variant: var(--md-on-surface-variant);
+    --select-selected: var(--md-secondary-container);
+    --select-on-selected: var(--md-on-secondary-container);
+    --select-outline: var(--md-outline-variant);
+    --select-focus: var(--md-primary);
+    --select-disabled: var(--md-on-surface);
+    --select-radius: 4px;
+
+    box-sizing: border-box;
+}
+
+// repeated to win over a page's own `div` styles
+.md-select.md-select.md-select {
+    @include popup-list('select');
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: .5px;
+    pointer-events: auto;
+    // the text field around it turns this off
+    forced-color-adjust: auto;
+
+    hr { @include popup-divider('select'); }
+
+    .md-select__group {
+        padding: 12px 16px 4px;
+        font: 500 14px/20px Roboto, sans-serif;
+        letter-spacing: .1px;
+        color: var(--select-on-container-variant);
+    }
+
+    .md-select__option {
+        @include popup-item('select');
+        padding-inline: 16px;
+
+        &[aria-selected='true'] {
+            color: var(--select-on-selected);
+            background: var(--select-selected);
+
+            // check mark, so that the color is not the only sign
+            &::before {
+                content: '';
+                order: 1;
+                flex: none;
+                width: 18px;
+                height: 18px;
+                margin-inline-start: auto;
+                background: currentColor;
+                mask: $check-mark center / 18px 18px no-repeat;
+            }
+
+            @media (forced-colors: active) {
+                forced-color-adjust: none;
+                color: HighlightText;
+                background: Highlight;
+            }
+        }
+
+        // the focus stays on the field
+        &--active {
+            outline: 2px solid var(--select-focus);
+            outline-offset: -2px;
+
+            &::after { opacity: .12; }
+
+            @media (forced-colors: active) { outline-color: CanvasText; }
+        }
+
+        &[aria-disabled='true'] {
+            color: color-mix(in srgb, var(--select-disabled) 38%, transparent);
+            cursor: default;
+
+            &::after { display: none; }
+
+            @media (forced-colors: active) { color: GrayText; }
+        }
+    }
+}
+
+// Invisible button over the native select. The select draws the value, so the text here is for screen readers.
+.md-select__button.md-select__button.md-select__button.md-select__button {
+    grid-area: 1 / 1 / 2 / -1;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 56px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    outline: none;
+    text-transform: none;
+    opacity: 0;
+    overflow: hidden;
+    appearance: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:disabled { cursor: default; }
+}
+
+@include popup-keyframes;
