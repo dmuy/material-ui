@@ -154,7 +154,10 @@ class Menu {
     return Array.from(this.element.querySelectorAll('.md-menu__item:not(:disabled):not([aria-disabled="true"]):not([hidden])'));
   }
   prepareItems() {
-    this.element.querySelectorAll(".md-menu__item").forEach((item) => setAttributes(item, { role: "menuitem", tabindex: -1 }));
+    this.element.querySelectorAll(".md-menu__item").forEach((item) => {
+      item.setAttribute("tabindex", "-1");
+      if (!item.matches('[role^="menuitem"]')) item.setAttribute("role", "menuitem");
+    });
   }
   /** The page changed the items while the menu is open */
   onItemsChanged() {

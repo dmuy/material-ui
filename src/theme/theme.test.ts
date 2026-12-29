@@ -73,9 +73,9 @@ const pairs = [
 // text and icons of items that get a tint on hover, focus and press, and the color of that tint
 const tintedPairs = [
     ['on-surface-variant', 'surface-container-low', 'on-surface'], // icon and trailing text of a menu item
-    ['on-secondary-container', 'secondary-container', 'on-secondary-container'], // selected option, current link
+    ['on-secondary-container', 'secondary-container', 'on-secondary-container'], // selected option, chosen menu item, selected chip, current link
     ['on-surface', 'surface-container-low', 'on-surface'], // menu item, option, sheets
-    ['on-surface-variant', 'surface-container-low', 'on-surface-variant'], // link and title in the drawer
+    ['on-surface-variant', 'surface-container-low', 'on-surface-variant'], // link and title in the drawer, elevated chip
     ['on-surface', 'surface-container-highest', 'on-surface'], // filled card
     ['on-surface-variant', 'surface-container-highest', 'on-surface'],
     ['on-surface', 'surface-container', 'on-surface'], // segmented list, app bar
@@ -163,6 +163,14 @@ describe.each(Object.keys(themes))('%s theme', name => {
 
             expect(contrast(color('on-surface-variant'), hovered)).toBeGreaterThanOrEqual(4.5)
             expect(contrast(errorLabel, hoveredError)).toBeGreaterThanOrEqual(4.5)
+        })
+    })
+
+    it('has a visible remove button in a selected chip that is disabled, light and dark', () => {
+        [0, 1].forEach(i => {
+            const [icon, disabled, page] = ['on-surface-variant', 'on-surface', 'surface-container-lowest'].map(token => themes[name][token][i])
+
+            tints.forEach(opacity => expect(contrast(icon, mix(icon, mix(disabled, page, .12), opacity))).toBeGreaterThanOrEqual(3))
         })
     })
 

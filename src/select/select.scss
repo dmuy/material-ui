@@ -53,11 +53,8 @@
         @include popup-item('select');
 
         &[aria-selected='true'] {
-            color: var(--select-on-selected);
-            background: var(--select-selected);
-            border-radius: 12px;
+            @include popup-selected('select');
 
-            // check mark, so that the color is not the only sign
             &::before {
                 content: '';
                 flex: none;
@@ -65,12 +62,6 @@
                 height: 18px;
                 background: currentColor;
                 mask: $check-mark center / 18px 18px no-repeat;
-            }
-
-            @media (forced-colors: active) {
-                forced-color-adjust: none;
-                color: HighlightText;
-                background: Highlight;
             }
         }
 

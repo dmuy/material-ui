@@ -11,6 +11,9 @@ $spring: cubic-bezier(.4, .6, .2, 1);
 // check mark of the checkboxes (18 × 18, centered)
 $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9 7 12.5l7.5-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
 
+// arrow of a chip with a menu (18 × 18)
+$arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z'/%3E%3C/svg%3E");
+
 /// Material 3 state layer: a tint of the text color shown on hover, focus and press
 /// @param {Length} $inset Inset of the layer within the element
 /// @param {Number} $active Opacity on focus and press
@@ -260,6 +263,20 @@ $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     @include state-layer;
 
     &[hidden] { display: none; }
+}
+
+/// Look of the chosen item in a popup list. Add a check mark, so that the color is not the only sign.
+/// @param {String} $name Prefix of the component's variables
+@mixin popup-selected($name) {
+    color: var(--#{$name}-on-selected);
+    background: var(--#{$name}-selected);
+    border-radius: 12px;
+
+    @media (forced-colors: active) {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+    }
 }
 
 /// Rounder corners for the first and last item, parallel to those of the list

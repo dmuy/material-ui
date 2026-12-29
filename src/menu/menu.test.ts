@@ -185,6 +185,39 @@ describe('mdMenu()', () => {
         expect(focused()).toBe('button')
     })
 
+    it('opens from a chip, and tells screen readers which item is chosen', () => {
+        document.body.innerHTML = `
+            <button id="button" class="md-chip md-chip--filter md-chip--menu" aria-controls="menu"><span>Activity</span><span class="md-chip__arrow"></span></button>
+            <div id="menu" class="md-menu">
+                <button id="any" class="md-menu__item" role="menuitemradio" aria-checked="true">Any</button>
+                <button id="walk" class="md-menu__item" role="menuitemradio" aria-checked="false">Walking</button>
+                <button id="reset" class="md-menu__item" role="button">Reset</button>
+            </div>`
+        mdMenu()
+        $('walk').addEventListener('click', () => {
+            $('any').setAttribute('aria-checked', 'false')
+            $('walk').setAttribute('aria-checked', 'true')
+            $('button').classList.add('md-chip--selected')
+            $('button').firstElementChild!.textContent = 'Walking'
+        })
+
+        // also from the arrow in the chip
+        ;($('button').lastElementChild as HTMLElement).click()
+        expect($('button').getAttribute('aria-expanded')).toBe('true')
+        expect($('button').getAttribute('aria-haspopup')).toBe('menu')
+        expect(['any', 'walk', 'reset'].map(id => $(id).getAttribute('role'))).toEqual(['menuitemradio', 'menuitemradio', 'menuitem'])
+
+        key('w')
+        expect(focused()).toBe('walk')
+        $('walk').click()
+        expect($('button').getAttribute('aria-expanded')).toBe('false')
+        expect(focused()).toBe('button')
+
+        $('button').click()
+        expect($('walk').getAttribute('role')).toBe('menuitemradio')
+        expect($('walk').getAttribute('aria-checked')).toBe('true')
+    })
+
     it('reports an unknown method', () => {
         expect(() => mdMenu('#menu', 'open' as never)).toThrow('mdMenu: unknown method "open".')
     })

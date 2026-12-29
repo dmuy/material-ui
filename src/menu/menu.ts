@@ -127,7 +127,11 @@ export class Menu {
     }
 
     private prepareItems(): void {
-        this.element.querySelectorAll('.md-menu__item').forEach(item => setAttributes(item, { role: 'menuitem', tabindex: -1 }))
+        this.element.querySelectorAll('.md-menu__item').forEach(item => {
+            item.setAttribute('tabindex', '-1')
+            // `menuitemradio` and `menuitemcheckbox` stay: only with those can a screen reader say which item is chosen
+            if (!item.matches('[role^="menuitem"]')) item.setAttribute('role', 'menuitem')
+        })
     }
 
     /** The page changed the items while the menu is open */

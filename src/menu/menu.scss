@@ -5,6 +5,8 @@
     --menu-container: var(--md-surface-container-low);
     --menu-on-container: var(--md-on-surface);
     --menu-on-container-variant: var(--md-on-surface-variant);
+    --menu-selected: var(--md-secondary-container);
+    --menu-on-selected: var(--md-on-secondary-container);
     --menu-outline: var(--md-outline-variant);
     --menu-focus: var(--md-primary);
     --menu-disabled: var(--md-on-surface);
@@ -40,6 +42,28 @@
             &:not([fill]) { fill: currentColor; }
 
             @media (forced-colors: active) { color: inherit; }
+        }
+
+        // One of several choices. The check mark always has its space, so that nothing moves when the choice changes.
+        &[aria-checked]::before {
+            content: '';
+            flex: none;
+            order: 1;
+            width: 18px;
+            height: 18px;
+            margin-inline-start: auto;
+            mask: $check-mark center / 18px 18px no-repeat;
+        }
+
+        &[aria-checked]:has(> .md-menu__trailing)::before { margin-inline-start: 0; }
+
+        &[aria-checked='true'] {
+            @include popup-selected('menu');
+
+            &::before { background: currentColor; }
+
+            > svg,
+            > .md-menu__trailing { color: inherit; }
         }
 
         &:disabled,

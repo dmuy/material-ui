@@ -23,6 +23,8 @@ When they disagree, the site wins. Three habits that prevent mistakes:
 * **Get pictures at full size.** The site first loads blurry ones. Replace the end of the image address (`=w…` or `=s…`) with `=s0`.
 * **Step through the videos frame by frame** to see what moves, from where and for how long.
 
+Checked again on 30 December 2026: chips, menus and app bars.
+
 Redesigned so far: progress indicators (August 2024), buttons, icon buttons, floating action buttons, navigation bar and app bar (May 2025), list (December 2025), menu, text field (June 2026), chips (August 2026) and time picker (October 2026).
 
 In the tables below, sizes are in px, and color names are the `--md-*` variables without the prefix.
@@ -44,7 +46,7 @@ In the tables below, sizes are in px, and color names are the `--md-*` variables
 * The look sits in the repeated class (`.md-thing.md-thing.md-thing`), which wins over a page's own `button` or `input` styles.
 * Private variables start with `--_`.
 * Take colors from the theme. Keep every `light-dark()` inside `@supports (color: light-dark(#000, #fff))`, or build tools replace it.
-* Look in [src/shared/_mixins.scss](src/shared/_mixins.scss) first: easing, `state-layer`, `press-shape`, `button-reset`, `control-reset`, `popup-list`, `sheet-modal`, `badge-room`. For popups use [src/shared/popup.ts](src/shared/popup.ts), for sheets [src/shared/sheet.ts](src/shared/sheet.ts).
+* Look in [src/shared/_mixins.scss](src/shared/_mixins.scss) first: easing, `state-layer`, `press-shape`, `button-reset`, `control-reset`, `popup-list`, `popup-selected`, `sheet-modal`, `badge-room`. For popups use [src/shared/popup.ts](src/shared/popup.ts), for sheets [src/shared/sheet.ts](src/shared/sheet.ts).
 
 ### Check by eye
 - [ ] Chrome, Firefox and Safari (or WebKit)
@@ -81,7 +83,7 @@ Surfaces show layers by color, not by shadow. In light mode a higher one is dark
 | ------- | --------------------------- | ------- |
 | `surface-container-lowest` | 100 / 4 | Fields and dial inside the time picker |
 | surface (the page; not in our theme) | 98 / 6 | App bar, tabs, list, chips, outlined card. Ours are transparent. |
-| `surface-container-low` | 96 / 10 | Menu, sheets, elevated button and card |
+| `surface-container-low` | 96 / 10 | Menu, sheets, elevated button, card and chip |
 | `surface-container` | 94 / 12 | Text field, time picker, navigation bar, toolbar |
 | `surface-container-high` | 92 / 17 | Dialog, date picker, search bar |
 | `surface-container-highest` | 90 / 22 | Filled card, switch track |
@@ -96,7 +98,7 @@ Use the lowest level that works. A surface color is often enough.
 | Level | Height | Shadow | Used by |
 | ----- | ------ | ------ | ------- |
 | 0 | 0 | none | Most components |
-| 1 | 1 | `0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15)` | Elevated button and card, modal sheet |
+| 1 | 1 | `0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15)` | Elevated button, card and chip, modal sheet |
 | 2 | 3 | `0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15)` | Menu, rich tooltip |
 | 3 | 6 | `0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15)` | Dialog, pickers, toast, floating action button |
 | 4 | 8 | `0 2px 3px rgba(0,0,0,.3), 0 6px 10px 4px rgba(0,0,0,.15)` | Hover or drag only |
@@ -136,7 +138,7 @@ Write texts in sentence case ("Discard draft?"), and name the action on a button
 
 ### Space and size
 * Work in steps of 4. Common: 4, 8, 12, 16, 24, 32, 48.
-* Touch targets are at least 48 × 48, also when the control looks smaller. We add them with a pseudo-element or a margin; two targets must not overlap.
+* Touch targets are at least 48 × 48, also when the control looks smaller. We add them with a pseudo-element or a margin; two targets must not overlap. A chip with two controls is at least 88 wide: 48 for each, with 4 of the space at both sides.
 * Icons are 24, or 20 in buttons, menus and lists, or 18 in filter and input chips.
 * Density: each step takes 4px off the height, to −3 at most. Never the default.
 
@@ -210,7 +212,7 @@ Main values as built, and where we differ from Google on purpose or don't cover 
 | Icon button | 40, icon 24, full radius, pressed 8, selected 12. Selected: filled `primary`, tonal `secondary`, outlined `inverse-surface`. | Only the small size and default width. |
 | Text field | 56 high, radius 16, 16 at the sides, 8 above and below. Label 12/16 inside the field, for both variants. Filled: `surface-container`, no line. Outlined: 1px `outline-variant`, same on focus. Error: `error-container`, or an `error` outline. Helper text 2 below, 16 inset. | No icons, prefix, counter, or connected fields (2 apart, inner corners 4). |
 | Select | A text field with the menu's list, which looks, moves and scrolls the same: both use `popup-list` and `placeList()` | Selected option `secondary-container`, Google `tertiary-container` |
-| Menu | 112–280 wide, radius 16, 4 inside, level 2. Items 44 high with 4 between, 12 at the sides, icon 20, radius 4; at the ends 12. Text label large (weight 500), as in Google's pictures; the Compose token says body large. Opens over 250ms from its button. | No submenus, groups with gaps, or vibrant colors |
+| Menu | 112–280 wide, radius 16, 4 inside, level 2. Items 44 high with 4 between, 12 at the sides, icon 20, radius 4; at the ends 12. Text label large (weight 500), as in Google's pictures; the Compose token says body large. Opens over 250ms from its button. Chosen item: `secondary-container`, radius 12, check mark of 18 at the end. | Chosen item in Google's pictures: `tertiary-container`. The check mark is at the start there, or at the end if the item has an icon. Ours is always at the end, where its space is kept. The focus starts on the first item, not on the chosen one. No submenus, groups with gaps, menus that stay open for several choices, or vibrant colors. |
 | Checkbox | 18, border 2, radius 2, tint 40 | The check is drawn from left to right |
 | Radio button | 20, dot about 10, tint 40 | |
 | Switch | 52 × 32, border 2, handle 16 off, 24 on, 28 pressed, tint 40 | No icon in the handle |
@@ -224,8 +226,8 @@ Main values as built, and where we differ from Google on purpose or don't cover 
 | Navigation drawer | Up to 360 wide, item radius full | Google no longer recommends it. Use an expanded navigation rail. |
 | Bottom sheet | Up to 640 wide, radius 28, handle 32 × 4. At least 72 free above; from 640px wide 56 above and at the sides. | |
 | Floating action button | 56, 80 and 96; radius 16, 20 and 28; icon 24, 28 and 36. Extended: sides 16, 26 and 28; space to the icon 8, 12 and 16; label title medium, title large and headline small. `primary-container` and five other colors. Level 3, hover 4. | Keeps its shape on press, as Google's does. No menu. It doesn't move or shrink on scroll. |
-| Chips | 32 high, border 1 `outline-variant`, radius 12, pressed 8, selected full. Text label large, `on-surface-variant`. Selected: `secondary-container` without border. 8 apart. Assist: 12 at the sides, icon 20, gap 4. Filter: 20 at the sides, icon 18. Input: 12 before, 8 after, avatar 24. | Google no longer recommends assist and suggestion chips, and uses its smallest outlined button with square corners instead. Ours have that look. A filter chip keeps its width when selected, Google's gets wider. No elevated chip, and no chip with a menu. |
-| App bar (was: top app bar) | Small 64, title large. Medium 112 (136 with subtitle), headline medium. Large 120 (152), display small. 4 at the sides, buttons 48 apart, title 16 from the edge. `surface-container` once the page scrolls. | Medium and large don't shrink to small on scroll. No centered title, image or search. |
+| Chips | 32 high, border 1 `outline-variant`, radius 12, pressed 8, selected full. Text label large, `on-surface-variant`. Selected: `secondary-container` without border. 8 apart. Assist: 12 at the sides, icon 20, gap 4. Filter: 20 at the sides, icon 18. Input: 12 before, 8 after, avatar 24. With a menu: arrow 18, 4 after the label and 8 from the end. Filter with a menu: 20 before the label and 14 after it, selected 30 and 4. Input that can be selected: at least 88 wide, 20 before the label and 16 after it. Selected: 32 and 4, with a check mark in a circle of 24. Elevated: `surface-container-low` without border, level 1, hover 2, press 1, disabled 0. | Google no longer recommends assist and suggestion chips, and uses its smallest outlined button with square corners instead. Ours have that look. A filter chip and an input chip keep their width when selected, Google's get wider. Google's selected input chip without an icon has no check mark; ours has one, so that color isn't the only sign. An unselected filter chip that is disabled has only a border, Google's also a fill of 12%. A disabled elevated chip is opaque, so that no picture shines through. The arrow turns, Google's changes at once. Elevated is for filter chips, and for the older assist and suggestion chips; Google shows no elevated input chip. No filter chip with a separate button for its menu, no removing with the Delete key, no dragging. |
+| App bar (was: top app bar) | Small 64, title large. Medium 112 (136 with subtitle), headline medium. Large 120 (152), display small. 4 at the sides, buttons 48 apart, title 16 from the edge. `surface-container` once the page scrolls. With `--shrink`, medium and large become small: the large title fades out under the buttons while the page scrolls, then the small one fades in over 200ms (out: 100ms), with the background. | Shrinking is an option. The large title fades line by line, Google's as a whole. If the scrolling stops halfway, the app bar stays there; Google's apps move on to the nearest end. A small title that is too long gets an ellipsis. No centered title, image or search. |
 | Navigation bar | 64 high, `surface-container`. Pill 56 × 32 `secondary-container`, 6 from the top, label medium 4 below. Current label `secondary`. From 600 wide: pill 40 high, label 4 next to the icon. The pill grows sideways from the icon in 250ms. | The page chooses the filled icon. No tall variant of 80. |
 | Tabs | 48 high with a line of 1 `outline-variant`, title small, 16 at the sides. Primary: 64 with an icon above, line 3 high with a radius of 3, 2 shorter than the label at each side but at least 24. Secondary: icon next to the label, line 2 high, as wide as the tab. The line slides in 350ms, the front edge first. | Tabs that scroll start at the edge, Google's 52 in. No swiping between panels. |
 | Card | Radius 12, 16 inside, at most 8 apart. Elevated: `surface-container-low`, level 1, hover 2. Filled: `surface-container-highest`, hover 1. Outlined: 1 `outline-variant`, hover 1. | No dragging |
@@ -298,4 +300,12 @@ Bugs we have had, and what to do instead.
 | The pill of the current page covered its label | A positioned pseudo-element is above plain text. Give it `z-index: -1`, and the item `z-index: 0` to hold it. |
 | Disabled items that were also selected looked active | `:is()` and `:has()` count as much as their strongest argument. Set the color again in the combined state, and test that combination. |
 | An indicator had to slide from one element to another | Every tab has its own. The script measures the old one and passes its edges as variables, and a keyframe with only `from` starts there. The end is plain CSS, so it is still right after a resize. |
+| A bar that gets lower while the page scrolls moves the page, which can make it higher again: it flickers | Keep its height. Use `position: sticky` with a negative `top`, and make the parts that stay sticky too. Change back a few px later than the change itself. |
+| A sticky part moved a few px before it stuck | Its `top` has to be its real distance from the edge. An item that is centered in its row has another one than a taller item. |
+| The icon of a selected chip got the space for a chip without one | `:has(> input:checked)` counts more than `:has(> svg)`. Exclude the other case with `:not()`. |
+| The touch area of a pseudo-element disappeared | `clip-path` also clips the clicks. In Firefox, so does the clip box of a `mask`: write `content-box border-box`, and draw the mark with the size of a gradient. |
+| A faded icon still took the clicks | An element with `opacity` below 1 is above the positioned elements before it. Give it `pointer-events: none`. |
+| A drawn icon disappeared in high contrast mode | A rule with system colors at the end of the file can be weaker than the one it replaces. Put it inside that rule. |
+| A menu item was announced without its state | `aria-checked` only works with `role="menuitemradio"` or `menuitemcheckbox`. The menu keeps those two roles. |
+| A copy of a title was still found by some tools | They ignore `inert`. Add `aria-hidden="true"` too, and remove the ids of the copy. |
 | Playwright's high contrast mode stopped after some screenshots | Open a new page with `forcedColors: 'active'` for each picture. |

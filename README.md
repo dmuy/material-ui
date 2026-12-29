@@ -410,6 +410,8 @@ mdMenu('#file-menu')
 ```
 The first argument is a selector, an element, or a list of elements. Without it, `mdMenu(options)` uses every `.md-menu`. The button is the element whose `aria-controls` is the menu's id. The icon and the trailing text are optional. An item with `aria-disabled="true"` can't be chosen either.
 
+**If one item is the current choice,** give every item `role="menuitemradio"`, and `aria-checked` with `"true"` or `"false"`. The chosen item then gets a color and a check mark, and screen readers announce it as checked. Change `aria-checked` yourself when an item is clicked. [Chips with a menu](#chips-with-a-menu) have an example.
+
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | opener | `null` | The button, or its selector, instead of `aria-controls` |
@@ -428,6 +430,8 @@ An open menu, select list or tooltip is above everything else on the page, also 
 .md-menu {
   --menu-container: #eef1f6;  /* background */
   --menu-on-container: #1a1c1e;
+  --menu-selected: #cde5ff;   /* the chosen item */
+  --menu-on-selected: #001d32;
   --menu-radius: 8px;
   --menu-density: -2;         /* closer items: from 0 to -3 */
   max-width: 320px;
@@ -934,7 +938,7 @@ A fixed one covers the end of the page, so leave room there, such as `padding-bo
 See [src/fab/fab.scss](src/fab/fab.scss) for the full list.
 
 ## Chips
-CSS classes, without JavaScript.
+CSS classes, without JavaScript. Only a chip that opens a menu needs the script of the [menu](#menu).
 ```javascript
 import '@dmuy/material-ui/theme.css'
 import '@dmuy/material-ui/chip.css'
@@ -944,6 +948,9 @@ import '@dmuy/material-ui/chip.css'
 | Assist, suggestion | An action, or a proposed answer | `md-chip` on a `<button>` or `<a>` |
 | Filter | Choices from a set | `md-chip md-chip--filter` on a `<label>` with a checkbox or radio button |
 | Input | Something the user entered | `md-chip md-chip--input` on a `<span>` with a remove button |
+| With a menu | A list of actions | `md-chip md-chip--menu` on a `<button>` |
+| Filter with a menu | One choice from a list | `md-chip md-chip--filter md-chip--menu` on a `<button>` |
+| … with `md-chip--elevated` | On a picture or another busy background | Every chip except the input chip |
 
 ```html
 <!-- assist and suggestion; the icon is optional -->
@@ -970,6 +977,86 @@ import '@dmuy/material-ui/chip.css'
 
 **Input chips** can start with an icon, or with a person's picture or initial: `<img class="md-chip__avatar" src="…" alt="">` or `<span class="md-chip__avatar" aria-hidden="true">A</span>`. Remove the chip yourself when its button is clicked. Then move the focus to the next chip or to the input, or keyboard users lose their place.
 
+### Input chips that can be selected
+Put the text in a label with a checkbox, next to the remove button:
+```html
+<div role="group" aria-label="Recipients">
+  <span class="md-chip md-chip--input">
+    <label class="md-chip__select">
+      <input type="checkbox" name="recipient" value="ada">
+      <span class="md-chip__avatar" aria-hidden="true">A</span>
+      Ada Lovelace
+    </label>
+    <button type="button" class="md-chip__remove" aria-label="Remove Ada Lovelace">…</button>
+  </span>
+</div>
+```
+It is a native checkbox for the same reasons as in the filter chips. The checkbox and the button are two controls, each with its own name, focus outline and touch area. The icon or picture goes inside the label, and a check mark takes its place when the chip is selected. The chip keeps its width.
+
+`disabled` works on each of the two. Set it on the checkbox to make the chip look disabled, and on the button too if the chip can't be removed.
+
+### Chips with a menu
+A button with an arrow, which turns while the menu is open. Load `menu.css` and the script of the [menu](#menu) too.
+```html
+<!-- a list of actions -->
+<button type="button" class="md-chip md-chip--menu" aria-controls="share-menu">
+  Share
+  <span class="md-chip__arrow"></span>
+</button>
+<div class="md-menu" id="share-menu">
+  <button type="button" class="md-menu__item">Copy the link</button>
+  <button type="button" class="md-menu__item">Send by email</button>
+</div>
+
+<!-- a filter -->
+<button type="button" class="md-chip md-chip--filter md-chip--menu" aria-controls="activity-menu" aria-label="Activity: Any">
+  <span id="activity">Activity</span>
+  <span class="md-chip__arrow"></span>
+</button>
+<div class="md-menu" id="activity-menu">
+  <button type="button" class="md-menu__item" role="menuitemradio" aria-checked="true" value="">Any</button>
+  <button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" value="walking">Walking</button>
+  <button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" value="hiking">Hiking</button>
+</div>
+```
+In a filter, the chosen item becomes the label of the chip, and `md-chip--selected` gives the chip its color and check mark. Your page changes them:
+```javascript
+import mdMenu from '@dmuy/material-ui/menu'
+
+mdMenu()
+
+const menu = document.querySelector('#activity-menu'), chip = document.querySelector('[aria-controls="activity-menu"]')
+
+menu.addEventListener('click', e => {
+  const item = e.target.closest('.md-menu__item')
+
+  if (!item) return
+
+  menu.querySelectorAll('.md-menu__item').forEach(other => other.setAttribute('aria-checked', other === item))
+  document.querySelector('#activity').textContent = item.value ? item.textContent : 'Activity'
+  chip.classList.toggle('md-chip--selected', item.value !== '')
+  chip.setAttribute('aria-label', `Activity: ${item.textContent}`)
+})
+```
+The `aria-label` matters: "Walking" alone doesn't say what is filtered. In Vue, use the chip in the `opener` slot of [`<MdMenu>`](#menu):
+```html
+<MdMenu>
+  <template #opener>
+    <button type="button" class="md-chip md-chip--filter md-chip--menu" :class="{ 'md-chip--selected': activity }" :aria-label="`Activity: ${activity || 'Any'}`">
+      {{ activity || 'Activity' }}
+      <span class="md-chip__arrow"></span>
+    </button>
+  </template>
+  <button v-for="name in ['', 'Walking', 'Hiking']" :key="name" type="button" class="md-menu__item" role="menuitemradio" :aria-checked="activity === name" @click="activity = name">{{ name || 'Any' }}</button>
+</MdMenu>
+```
+
+### Elevated chips
+`md-chip--elevated` gives a chip a background and a shadow instead of a border. Use it only on a picture or another busy background, not on the page itself.
+
+Google still has elevated filter chips. It no longer recommends assist and suggestion chips, elevated or not. It has no elevated input chip, so don't use the class on that one.
+
+### Rows and disabled chips
 Put chips in a row with `display: flex; flex-wrap: wrap; gap: 16px 8px`. Their touch areas are 48px high, and with less space between the rows they overlap.
 
 Disable a button or input with `disabled`, and a link as described for the [button](#button). For an input chip, disable its remove button.
@@ -981,6 +1068,9 @@ Disable a button or input with `disabled`, and a link as described for the [butt
   --chip-selected: #cde5ff;
   --chip-on-selected: #001d32;
   --chip-radius: 8px;
+}
+.md-chip--elevated {
+  --chip-container: #eef1f6;
 }
 ```
 See [src/chip/chip.scss](src/chip/chip.scss) for the full list.
@@ -1009,6 +1099,7 @@ import '@dmuy/material-ui/app-bar.css'
 | `md-app-bar md-app-bar--medium` | The title below the buttons, larger |
 | `md-app-bar md-app-bar--large` | The same, with the largest title |
 | … with `md-app-bar--sticky` | Stays at the top while the page scrolls |
+| Medium or large, with `md-app-bar--sticky md-app-bar--shrink` | Also becomes a small one while the page scrolls |
 
 Only the title is needed. In a right-to-left page, turn the arrow of a back button around yourself.
 
@@ -1021,6 +1112,16 @@ mdAppBar('#header')             // a selector, an element, or a list of elements
 mdAppBar('#header', 'destroy')  // before you remove it from the page
 ```
 It follows the page, or the scrolling box around the app bar. Something with an anchor link can end up below a sticky app bar: set `scroll-padding-top` on the `<html>`.
+
+**An app bar that shrinks** is a medium or large sticky one with `md-app-bar--shrink`. It uses the same script:
+```html
+<header class="md-app-bar md-app-bar--large md-app-bar--sticky md-app-bar--shrink">…</header>
+```
+* The large title scrolls away and fades out. Then the small title fades in, on one line, and the background appears. At the top of the page the app bar is large again.
+* The app bar keeps its height in the page, so nothing below it moves. For the same reason its row for buttons is always there, also without buttons.
+* The script draws the title a second time, and updates it when you change the title. Screen readers get only the first one.
+* It stays large if the page is too short to scroll the title away.
+* Everything next to the title has to be 40px high, as the icon buttons are. Without the script, it is a normal sticky app bar.
 
 ### Styling
 ```css
@@ -1042,7 +1143,7 @@ createApp(App).use(appBar)
 ```html
 <header v-md-app-bar class="md-app-bar md-app-bar--sticky">…</header>
 ```
-The directive is only needed for a sticky app bar. It is exported as `vMdAppBar`.
+The directive is only needed for a sticky app bar, also for one with `md-app-bar--shrink`. It is exported as `vMdAppBar`.
 
 ## Navigation bar
 The 3 to 5 main pages of an app, at the bottom of the window. CSS only.

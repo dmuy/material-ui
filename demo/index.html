@@ -53,8 +53,8 @@
 			overflow-y: auto;
 		}
 		.demo-sidebar h1 { margin: 0 12px 20px; font-size: 18px; font-weight: 500; line-height: 24px; }
-		.demo-settings { display: grid; gap: 12px; margin: 0 12px 16px; }
-		.demo-settings label { display: grid; gap: 4px; color: var(--md-on-surface-variant); font-size: 12px; line-height: 16px; }
+		.demo-settings { display: flex; flex-wrap: wrap; gap: 16px 24px; margin: 0 12px 24px; }
+		.demo-settings h2 { margin: 0 0 8px; color: var(--md-on-surface-variant); font-size: 12px; font-weight: 400; line-height: 16px; }
 		.demo-select {
 			height: 40px;
 			padding: 0 8px;
@@ -99,12 +99,14 @@
 		.demo-sheet > p { margin: 0; }
 
 		.demo-chips { gap: 16px 8px; }
+		.demo-picture { padding: 24px 16px; background: linear-gradient(120deg, #90caf9, #fff59d 30%, #558b2f 55%, #263238 80%, #e57373); border-radius: 12px; }
 		.demo-badges { gap: 12px 32px; }
 		.demo-frames { gap: 16px; align-items: start; }
 		.demo-frame { width: 360px; max-width: 100%; border: 1px solid var(--md-outline-variant); overflow: auto; }
 		.demo-frame[tabindex] { height: 200px; }
 		.demo-frame:focus-visible, .demo-page:focus-visible { outline: 2px solid var(--md-primary); }
 		.demo-tall { height: 400px; padding: 16px; }
+		.demo-short { height: 60px; padding: 16px; }
 		/* the transform keeps the fixed parts of the example inside it */
 		.demo-phone { height: 480px; transform: translate(0); overflow: hidden; }
 		.demo-phone .md-fab--fixed { bottom: 80px; }
@@ -125,7 +127,7 @@
 			body { display: block; }
 			.demo-sidebar { display: contents; }
 			.demo-sidebar h1 { margin: 20px 16px 16px; }
-			.demo-settings { grid-template-columns: 1fr 1fr; margin: 0 16px 16px; }
+			.demo-settings { margin: 0 16px 16px; }
 			.demo-sidebar nav { position: sticky; top: 0; z-index: 2; display: flex; padding: 8px; background-color: var(--md-surface-container-low); overflow-x: auto; }
 			.demo-sidebar nav h2 { display: none; }
 			.demo-sidebar ul { display: flex; }
@@ -159,23 +161,26 @@
 	<header class="demo-sidebar">
 		<h1>@dmuy/material-ui</h1>
 		<div class="demo-settings">
-			<label>Theme
-				<select id="theme" class="demo-select">
-					<option value="purple">Purple</option>
-					<option value="blue">Blue</option>
-					<option value="red">Red</option>
-					<option value="green">Green</option>
-					<option value="teal">Teal</option>
-					<option value="indigo">Indigo</option>
-				</select>
-			</label>
-			<label>Color scheme
-				<select id="scheme" class="demo-select">
-					<option value="light dark">System</option>
-					<option value="light">Light</option>
-					<option value="dark">Dark</option>
-				</select>
-			</label>
+			<div>
+				<h2>Theme</h2>
+				<button type="button" class="md-chip md-chip--menu md-chip--filter md-chip--selected" aria-controls="theme" aria-label="Theme: Purple"><span>Purple</span><span class="md-chip__arrow"></span></button>
+				<div class="md-menu" id="theme" data-filter="Theme">
+					<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="true" value="purple">Purple</button>
+					<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" value="blue">Blue</button>
+					<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" value="red">Red</button>
+					<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" value="green">Green</button>
+					<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" value="teal">Teal</button>
+					<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" value="indigo">Indigo</button>
+				</div>
+			</div>
+			<div>
+				<h2 id="scheme-label">Color scheme</h2>
+				<div class="demo-items demo-chips" id="scheme" role="radiogroup" aria-labelledby="scheme-label">
+					<label class="md-chip md-chip--filter"><input type="radio" name="scheme" value="light dark" checked>System</label>
+					<label class="md-chip md-chip--filter"><input type="radio" name="scheme" value="light">Light</label>
+					<label class="md-chip md-chip--filter"><input type="radio" name="scheme" value="dark">Dark</label>
+				</div>
+			</div>
 		</div>
 		<nav aria-label="Components">
 			<h2>Buttons</h2>
@@ -938,6 +943,110 @@ This is the fifth line.</textarea>
 						<span class="md-chip md-chip--input">An entered value that is too long for one line of a small phone<button type="button" class="md-chip__remove" aria-label="Remove An entered value that is too long for one line of a small phone"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
 					</div>
 				</div>
+				<div class="demo-row">
+					<h3>Elevated, on a picture</h3>
+					<div class="demo-items demo-chips demo-picture">
+						<button type="button" class="md-chip md-chip--elevated"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Add to calendar</button>
+						<button type="button" class="md-chip md-chip--elevated">Maybe later</button>
+						<label class="md-chip md-chip--filter md-chip--elevated"><input type="checkbox">Beach</label>
+						<label class="md-chip md-chip--filter md-chip--elevated"><input type="checkbox" checked>Activities</label>
+						<label class="md-chip md-chip--filter md-chip--elevated"><input type="checkbox" checked><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Favorites</label>
+						<button type="button" class="md-chip md-chip--menu md-chip--elevated" aria-controls="chip-share-elevated"><span>Share</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-share-elevated">
+							<button type="button" class="md-menu__item">Copy the link</button>
+							<button type="button" class="md-menu__item">Send by email</button>
+						</div>
+						<button type="button" class="md-chip md-chip--elevated" disabled>Disabled</button>
+						<label class="md-chip md-chip--filter md-chip--elevated"><input type="checkbox" disabled>Off</label>
+						<label class="md-chip md-chip--filter md-chip--elevated"><input type="checkbox" checked disabled>On</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With a menu of actions</h3>
+					<div class="demo-items demo-chips">
+						<button type="button" class="md-chip md-chip--menu" aria-controls="chip-share"><span>Share</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-share">
+							<button type="button" class="md-menu__item">Copy the link</button>
+							<button type="button" class="md-menu__item">Send by email</button>
+							<button type="button" class="md-menu__item">Print</button>
+						</div>
+						<button type="button" class="md-chip md-chip--menu" aria-controls="chip-mail"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg><span>Mail</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-mail">
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg>Reply</button>
+							<button type="button" class="md-menu__item"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg>Forward</button>
+						</div>
+						<button type="button" class="md-chip md-chip--menu" aria-controls="chip-share-off" disabled><span>Disabled</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-share-off">
+							<button type="button" class="md-menu__item">Copy the link</button>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Filter with a menu</h3>
+					<div class="demo-items demo-chips">
+						<button type="button" class="md-chip md-chip--menu md-chip--filter" aria-controls="chip-activity" aria-label="Activity: Any activity"><span>Activity</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-activity" data-filter="Activity">
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="true" data-any>Any activity</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false">Running</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false">Walking</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false">Hiking</button>
+						</div>
+						<button type="button" class="md-chip md-chip--menu md-chip--filter md-chip--selected" aria-controls="chip-rating" aria-label="Rating: 4 stars"><span>4 stars</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-rating" data-filter="Rating">
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" data-any>Any rating</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false">3 stars</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="true">4 stars</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false">5 stars</button>
+						</div>
+						<button type="button" class="md-chip md-chip--menu md-chip--filter" aria-controls="chip-people" aria-label="People: Everyone"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person"/></svg><span>People</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-people" data-filter="People">
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="true" data-any><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-person"/></svg>Everyone</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg>Friends</button>
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Only me</button>
+						</div>
+						<button type="button" class="md-chip md-chip--menu md-chip--filter" aria-controls="chip-off" disabled><span>Off</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-off" data-filter="Off">
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="true" data-any>Any</button>
+						</div>
+						<button type="button" class="md-chip md-chip--menu md-chip--filter md-chip--selected" aria-controls="chip-on" disabled><span>On</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-on" data-filter="On">
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="true" data-any>Any</button>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Input, can be selected</h3>
+					<div class="demo-items demo-chips" role="group" aria-label="Recipients" data-removes>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox">Apples</label><button type="button" class="md-chip__remove" aria-label="Remove Apples"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked>Ed</label><button type="button" class="md-chip__remove" aria-label="Remove Ed"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg>Mail</label><button type="button" class="md-chip__remove" aria-label="Remove Mail"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>News</label><button type="button" class="md-chip__remove" aria-label="Remove News"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox"><span class="md-chip__avatar" aria-hidden="true">A</span>Ada Lovelace</label><button type="button" class="md-chip__remove" aria-label="Remove Ada Lovelace"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked><span class="md-chip__avatar" aria-hidden="true">A</span>Alan Turing</label><button type="button" class="md-chip__remove" aria-label="Remove Alan Turing"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox"><img class="md-chip__avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Cpath fill='%2390caf9' d='M0 0h160v90H0z'/%3E%3Ccircle cx='120' cy='24' r='12' fill='%23fff59d'/%3E%3Cpath fill='%23558b2f' d='M0 90 50 34l36 40 22-22 52 38z'/%3E%3C/svg%3E" alt="">Grace Hopper</label><button type="button" class="md-chip__remove" aria-label="Remove Grace Hopper"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Input, can be selected, disabled</h3>
+					<div class="demo-items demo-chips" role="group" aria-label="Recipients, disabled">
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" disabled>Off</label><button type="button" class="md-chip__remove" aria-label="Remove Off" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked disabled>On</label><button type="button" class="md-chip__remove" aria-label="Remove On" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" disabled><span class="md-chip__avatar" aria-hidden="true">A</span>Alan Turing</label><button type="button" class="md-chip__remove" aria-label="Remove Alan Turing" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked disabled><span class="md-chip__avatar" aria-hidden="true">A</span>Ada Lovelace</label><button type="button" class="md-chip__remove" aria-label="Remove Ada Lovelace" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked disabled>Only removable</label><button type="button" class="md-chip__remove" aria-label="Remove Only removable"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked>Only selectable</label><button type="button" class="md-chip__remove" aria-label="Remove Only selectable" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long, new kinds</h3>
+					<div class="demo-items demo-chips">
+						<span class="md-chip md-chip--input"><label class="md-chip__select"><input type="checkbox" checked>A value to select that is too long for one line of a small phone, and wraps to the next one</label><button type="button" class="md-chip__remove" aria-label="Remove A value to select that is too long for one line of a small phone, and wraps to the next one"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg></button></span>
+						<button type="button" class="md-chip md-chip--menu md-chip--filter md-chip--selected" aria-controls="chip-long"><span>A chosen item that is too long for one line of a small phone, and wraps to the next one</span><span class="md-chip__arrow"></span></button>
+						<div class="md-menu" id="chip-long" data-filter="Long">
+							<button type="button" class="md-menu__item" role="menuitemradio" aria-checked="false" data-any>Any</button>
+						</div>
+					</div>
+				</div>
 			</div>
 		</section>
 
@@ -1079,6 +1188,64 @@ This is the fifth line.</textarea>
 								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
 							</div>
 							<div class="demo-tall">Scroll down to see the color change.</div>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Shrinks on scroll</h3>
+					<div class="demo-items demo-frames">
+						<div class="demo-frame" tabindex="0" role="group" aria-label="Medium, shrinks">
+							<div class="md-app-bar md-app-bar--medium md-app-bar--sticky md-app-bar--shrink">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Medium</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+							<div class="demo-tall">Scroll down to make the app bar small.</div>
+						</div>
+						<div class="demo-frame" tabindex="0" role="group" aria-label="Large, shrinks">
+							<div class="md-app-bar md-app-bar--large md-app-bar--sticky md-app-bar--shrink">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Large</h4>
+									<p class="md-app-bar__subtitle">3 unread messages</p>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+							<div class="demo-tall">Scroll down to make the app bar small.</div>
+						</div>
+						<div class="demo-frame" tabindex="0" role="group" aria-label="Long title, shrinks">
+							<div class="md-app-bar md-app-bar--medium md-app-bar--sticky md-app-bar--shrink">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">A title that is too long for one line of a medium app bar</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+							<div class="demo-tall">Scroll down to make the app bar small.</div>
+						</div>
+						<div class="demo-frame" tabindex="0" role="group" aria-label="Without buttons, shrinks">
+							<div class="md-app-bar md-app-bar--large md-app-bar--sticky md-app-bar--shrink">
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Without buttons</h4>
+								</div>
+							</div>
+							<div class="demo-tall">Scroll down to make the app bar small.</div>
+						</div>
+						<div class="demo-frame" tabindex="0" role="group" aria-label="Too little to scroll">
+							<div class="md-app-bar md-app-bar--large md-app-bar--sticky md-app-bar--shrink">
+								<button type="button" class="md-icon-button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-back"/></svg></button>
+								<div class="md-app-bar__text">
+									<h4 class="md-app-bar__title">Stays large</h4>
+								</div>
+								<button type="button" class="md-icon-button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg></button>
+								<button type="button" class="md-icon-button" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-more"/></svg></button>
+							</div>
+							<div class="demo-short">Too little to scroll: it stays large.</div>
 						</div>
 					</div>
 				</div>
@@ -1995,14 +2162,15 @@ This is the fifth line.</textarea>
 	<script>
 		const root = document.documentElement, $ = id => document.getElementById(id)
 
-		function applyTheme() {
-			root.dataset.mdTheme = $('theme').value
-			root.style.colorScheme = $('scheme').value
-		}
+		function applyScheme() { root.style.colorScheme = $('scheme').querySelector(':checked').value }
 
-		$('theme').addEventListener('change', applyTheme)
-		$('scheme').addEventListener('change', applyTheme)
-		applyTheme()
+		$('theme').addEventListener('click', e => {
+			const item = e.target.closest('.md-menu__item')
+
+			if (item) root.dataset.mdTheme = item.value
+		})
+		$('scheme').addEventListener('change', applyScheme)
+		applyScheme()
 
 		// marks the section in view in the menu
 		const menu = [...document.querySelectorAll('.demo-sidebar nav a')], sections = menu.map(a => document.querySelector(a.hash))
@@ -2157,7 +2325,7 @@ This is the fifth line.</textarea>
 		// links in the example page go nowhere
 		document.querySelector('.demo-page').addEventListener('click', e => e.preventDefault())
 
-		$('input-chips').addEventListener('click', e => {
+		document.querySelectorAll('#input-chips, [data-removes]').forEach(row => row.addEventListener('click', e => {
 			const chip = e.target.closest('.md-chip__remove')?.parentElement
 
 			if (!chip) return
@@ -2167,9 +2335,23 @@ This is the fifth line.</textarea>
 			chip.remove()
 			// the focus would be lost with the button
 			next?.querySelector('button').focus()
-		})
+		}))
 
-		document.querySelectorAll('.md-menu').forEach(el => el.addEventListener('click', e => {
+		// the chosen item becomes the label of its chip
+		document.querySelectorAll('[data-filter]').forEach(menu => menu.addEventListener('click', e => {
+			const item = e.target.closest('.md-menu__item')
+
+			if (!item) return
+
+			const chip = document.querySelector(`[aria-controls="${menu.id}"]`), { filter } = menu.dataset, chosen = !('any' in item.dataset)
+
+			menu.querySelectorAll('.md-menu__item').forEach(i => i.setAttribute('aria-checked', i === item))
+			chip.classList.toggle('md-chip--selected', chosen)
+			chip.setAttribute('aria-label', `${filter}: ${item.textContent}`)
+			chip.querySelector('span').textContent = chosen ? item.textContent : filter
+		}))
+
+		document.querySelectorAll('.md-menu:not([data-filter])').forEach(el => el.addEventListener('click', e => {
 			const item = e.target.closest('button.md-menu__item')
 
 			if (item) mdtoast(item.dataset.say || item.textContent)
