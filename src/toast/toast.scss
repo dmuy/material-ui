@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use '../shared/mixins' as *;
 
 // Material 3 motion: emphasized easing; durations match ANIMATION_DURATION in vars.ts
 $ease-decelerate: cubic-bezier(.05, .7, .1, 1);
@@ -95,17 +96,8 @@ $types: (
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
 
-        // state layer
-        &::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background-color: currentColor;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .15s linear;
-        }
+        // Material 3 opacity on focus and press: 10%
+        @include state-layer($active: .1);
 
         // 48px touch target
         &::before {
@@ -114,10 +106,6 @@ $types: (
             inset: -4px 0;
         }
 
-        // Material 3 state layer opacities: hover 8%, focus and pressed 10%
-        &:hover::after { opacity: .08; }
-        &:focus-visible::after,
-        &:active::after { opacity: .1; }
         // Material 3 focus indicator: 3px outline, 2px away
         &:focus-visible {
             outline: 3px solid currentColor;

@@ -10,6 +10,8 @@
 	<link rel="stylesheet" href="../dist/dialog.css">
 	<link rel="stylesheet" href="../dist/timepicker.css">
 	<link rel="stylesheet" href="../dist/datepicker.css">
+	<link rel="stylesheet" href="../dist/button.css">
+	<link rel="stylesheet" href="../dist/icon-button.css">
 	<style>
 		body {
 			margin: 0;
@@ -103,6 +105,84 @@
 		<label>Several dates <input type="text" id="date-multiple"></label>
 		<label>Month <input type="text" id="date-month"></label>
 		<label>Below the input <input type="text" id="date-inline"></label>
+	</div>
+
+	<h2 id="button">Button</h2>
+	<div class="row">
+		<button type="button" class="md-button md-button--filled">Filled</button>
+		<button type="button" class="md-button md-button--tonal">Tonal</button>
+		<button type="button" class="md-button md-button--outlined">Outlined</button>
+		<button type="button" class="md-button md-button--elevated">Elevated</button>
+		<button type="button" class="md-button">Text</button>
+	</div>
+	<div class="row">
+		<button type="button" class="md-button md-button--filled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Filled</button>
+		<button type="button" class="md-button md-button--tonal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Tonal</button>
+		<button type="button" class="md-button md-button--outlined"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Outlined</button>
+		<button type="button" class="md-button md-button--elevated"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Elevated</button>
+		<button type="button" class="md-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Text</button>
+	</div>
+	<div class="row">
+		<button type="button" class="md-button md-button--filled" disabled>Filled</button>
+		<button type="button" class="md-button md-button--tonal" disabled>Tonal</button>
+		<button type="button" class="md-button md-button--outlined" disabled>Outlined</button>
+		<button type="button" class="md-button md-button--elevated" disabled>Elevated</button>
+		<button type="button" class="md-button" disabled>Text</button>
+	</div>
+	<div class="row">
+		<button type="button" class="md-button md-button--filled" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Filled</button>
+		<button type="button" class="md-button md-button--tonal" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Tonal</button>
+		<button type="button" class="md-button md-button--outlined" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Outlined</button>
+		<button type="button" class="md-button md-button--elevated" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Elevated</button>
+		<button type="button" class="md-button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Text</button>
+	</div>
+	<div class="row">
+		<a class="md-button md-button--filled" href="#button">Link</a>
+		<a class="md-button md-button--outlined" href="#button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Link with icon</a>
+		<a class="md-button md-button--filled" role="link" aria-disabled="true">Disabled link</a>
+	</div>
+
+	<h2 id="icon-button">Icon button</h2>
+	<div class="row">
+		<button type="button" class="md-icon-button" aria-label="Standard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--filled" aria-label="Filled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--tonal" aria-label="Tonal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--outlined" aria-label="Outlined"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+	</div>
+	<div class="row">
+		<button type="button" class="md-icon-button" disabled aria-label="Standard, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--filled" disabled aria-label="Filled, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--tonal" disabled aria-label="Tonal, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--outlined" disabled aria-label="Outlined, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
+	</div>
+	<p>Toggles, click to switch</p>
+	<div class="row" data-toggles>
+		<button type="button" class="md-icon-button" aria-pressed="false" aria-label="Standard toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="false" aria-label="Filled toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="false" aria-label="Tonal toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="false" aria-label="Outlined toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+	</div>
+	<div class="row" data-toggles>
+		<button type="button" class="md-icon-button" aria-pressed="true" aria-label="Standard toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="true" aria-label="Filled toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="true" aria-label="Tonal toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="true" aria-label="Outlined toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+	</div>
+	<div class="row">
+		<button type="button" class="md-icon-button" aria-pressed="false" disabled aria-label="Standard toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="false" disabled aria-label="Filled toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="false" disabled aria-label="Tonal toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="false" disabled aria-label="Outlined toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+	</div>
+	<div class="row">
+		<button type="button" class="md-icon-button" aria-pressed="true" disabled aria-label="Standard toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="true" disabled aria-label="Filled toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="true" disabled aria-label="Tonal toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="true" disabled aria-label="Outlined toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
+	</div>
+	<div class="row">
+		<a class="md-icon-button" href="#icon-button" aria-label="Link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></a>
+		<a class="md-icon-button md-icon-button--filled" role="link" aria-disabled="true" aria-label="Disabled link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></a>
 	</div>
 
 	<script src="../dist/toast.global.js"></script>
@@ -203,6 +283,12 @@
 
 			if (show) show()
 		})
+
+		document.querySelectorAll('[data-toggles]').forEach(row => row.addEventListener('click', e => {
+			const button = e.target.closest('[aria-pressed]')
+
+			if (button) button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true')
+		}))
 
 		mdtimepicker('#time-12', { clearBtn: true, events: { timeChanged: data => mdtoast(data.value || 'Time cleared') } })
 		mdtimepicker('#time-24', { is24hour: true })

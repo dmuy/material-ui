@@ -1,0 +1,92 @@
+@use '../shared/mixins' as *;
+
+.md-icon-button {
+    // override these to restyle the icon buttons; without a modifier it is a standard icon button
+    --ibtn-container: transparent;
+    --ibtn-on-container: var(--md-on-surface-variant);
+    --ibtn-outline: transparent;
+    --ibtn-focus: var(--md-primary);
+    --ibtn-disabled: var(--md-on-surface);
+    --ibtn-radius: 20px;
+    // toggles: buttons with `aria-pressed`
+    --ibtn-unselected-container: var(--ibtn-container);
+    --ibtn-on-unselected-container: var(--ibtn-on-container);
+    --ibtn-selected-container: var(--ibtn-container);
+    --ibtn-on-selected-container: var(--md-primary);
+
+    flex: none;
+    width: 40px;
+    min-width: 0;
+    @include button-layout;
+
+    &--filled {
+        --ibtn-container: var(--md-primary);
+        --ibtn-on-container: var(--md-on-primary);
+        // not `highest`: the icon has less than 4.5:1 contrast on it in some dark themes
+        --ibtn-unselected-container: var(--md-surface-container-high);
+        --ibtn-on-unselected-container: var(--md-primary);
+        --ibtn-on-selected-container: var(--ibtn-on-container);
+    }
+
+    &--tonal {
+        --ibtn-container: var(--md-secondary-container);
+        --ibtn-on-container: var(--md-on-secondary-container);
+        --ibtn-unselected-container: var(--md-surface-container-highest);
+        --ibtn-on-unselected-container: var(--md-on-surface-variant);
+        --ibtn-on-selected-container: var(--ibtn-on-container);
+    }
+
+    &--outlined {
+        --ibtn-outline: var(--md-outline);
+        --ibtn-selected-container: var(--md-inverse-surface);
+        --ibtn-on-selected-container: var(--md-inverse-on-surface);
+    }
+}
+
+// repeated to win over a page's own styles, such as `button:hover:not(:disabled)`
+.md-icon-button.md-icon-button.md-icon-button {
+    padding: 0;
+    color: var(--ibtn-on-container);
+    background: var(--ibtn-container);
+    border: 1px solid var(--ibtn-outline);
+    border-radius: var(--ibtn-radius);
+    box-shadow: none;
+    transition: color .15s linear, background-color .15s linear;
+    @include button-reset;
+
+    // 48px touch target: 4px around the button and its 1px border
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -5px;
+    }
+
+    > svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    &[aria-pressed] {
+        color: var(--ibtn-on-unselected-container);
+        background: var(--ibtn-unselected-container);
+    }
+
+    &[aria-pressed='true'] {
+        color: var(--ibtn-on-selected-container);
+        background: var(--ibtn-selected-container);
+        border-color: transparent;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ibtn-focus);
+        outline-offset: 2px;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+        color: color-mix(in srgb, var(--ibtn-disabled) 38%, transparent);
+
+        &:is(.md-icon-button--filled, .md-icon-button--tonal, .md-icon-button--outlined[aria-pressed='true']) { background: color-mix(in srgb, var(--ibtn-disabled) 12%, transparent); }
+        &.md-icon-button--outlined:not([aria-pressed='true']) { border-color: color-mix(in srgb, var(--ibtn-disabled) 12%, transparent); }
+    }
+}

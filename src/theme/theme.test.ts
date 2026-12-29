@@ -36,6 +36,7 @@ const pairs = [
     ['on-primary', 'primary'],
     ['on-primary-container', 'primary-container'],
     ['on-secondary-container', 'secondary-container'],
+    ['primary', 'surface-container-low'],
     ['primary', 'surface-container-high'],
     ['on-surface', 'surface-container-highest'],
     ['on-surface-variant', 'surface-container-high'],
@@ -58,7 +59,7 @@ describe.each(Object.keys(themes))('%s theme', name => {
 })
 
 // Vite's production build does this by default
-it.each(['theme', 'toast', 'dialog', 'timepicker', 'datepicker'])('%s.css keeps light-dark() when built for older browsers', name => {
+it.each(['theme', 'toast', 'dialog', 'timepicker', 'datepicker', 'button', 'icon-button'])('%s.css keeps light-dark() when built for older browsers', name => {
     const { css } = compile(`src/${name}/${name}.scss`),
         { code } = transform({ filename: `${name}.css`, code: new TextEncoder().encode(css), minify: true, targets: { chrome: 111 << 16 } }),
         built = new TextDecoder().decode(code)

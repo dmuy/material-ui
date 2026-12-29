@@ -10,6 +10,8 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 | [Dialog](#dialog) | `@dmuy/material-ui/dialog` |
 | [Time picker](#time-picker) | `@dmuy/material-ui/timepicker` |
 | [Date picker](#date-picker) | `@dmuy/material-ui/datepicker` |
+| [Button](#button) | `@dmuy/material-ui/button.css` (CSS only) |
+| [Icon button](#icon-button) | `@dmuy/material-ui/icon-button.css` (CSS only) |
 
 ## Installation
 ```
@@ -366,6 +368,80 @@ createApp(App).use(datepicker, { format: 'dd/mm/yyyy' }) // options become the d
 <input v-du-datepicker="{ auto: true }">
 ```
 The component and directive are also exported as `DuDatepicker` and `vDuDatepicker`.
+
+## Button
+CSS classes for a native `<button>` or `<a>`. There is no JavaScript and no Vue plugin: the classes work in Vue templates as they are.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/button.css'
+```
+```html
+<button type="button" class="md-button md-button--filled">Save</button>
+<button type="button" class="md-button md-button--tonal">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+  Add
+</button>
+<a class="md-button" href="/help">Help</a>
+```
+| Class | Button |
+| ----- | ------ |
+| `md-button` | Text |
+| `md-button md-button--filled` | Filled |
+| `md-button md-button--tonal` | Tonal |
+| `md-button md-button--outlined` | Outlined |
+| `md-button md-button--elevated` | Elevated |
+
+For a leading icon, put an inline `<svg>` before the text. It is sized to 18px and takes the text color, unless the `<svg>` has its own `fill`.
+
+Disable a `<button>` with `disabled`. A link has no `disabled`: remove its `href` and add `role="link" aria-disabled="true"`. `aria-disabled` only changes the look, so a `<button>` with it still reacts to clicks.
+
+### Styling
+```css
+.md-button--filled {
+  --btn-container: #00639b;     /* background */
+  --btn-on-container: #fff;     /* text and icon */
+  --btn-radius: 8px;
+}
+```
+See [src/button/button.scss](src/button/button.scss) for the full list. Change colors with these properties. Setting `color` or `background` directly has no effect, because the button is protected from a page's own `button` styles. Margins and widths can be set as usual, with a class.
+
+## Icon button
+CSS classes, like the [button](#button). The inline `<svg>` is sized to 24px. Name the button with `aria-label`.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/icon-button.css'
+```
+```html
+<button type="button" class="md-icon-button" aria-label="Close">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 6.4-1.4-1.4L12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>
+</button>
+```
+| Class | Icon button |
+| ----- | ----------- |
+| `md-icon-button` | Standard |
+| `md-icon-button md-icon-button--filled` | Filled |
+| `md-icon-button md-icon-button--tonal` | Tonal |
+| `md-icon-button md-icon-button--outlined` | Outlined |
+
+The button is 40px with a 48px touch area, so keep 8px between two of them. Disable it like the button.
+
+### Toggles
+Add `aria-pressed` to make it a toggle. `"true"` shows the selected state. Change the attribute yourself, and keep the `aria-label` the same in both states:
+```html
+<!-- Vue -->
+<button type="button" class="md-icon-button" aria-label="Favorite" :aria-pressed="favorite" @click="favorite = !favorite">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+</button>
+```
+
+### Styling
+```css
+.md-icon-button {
+  --ibtn-on-container: #49454f;           /* icon */
+  --ibtn-on-selected-container: #00639b;  /* icon of a selected toggle */
+}
+```
+See [src/icon-button/icon-button.scss](src/icon-button/icon-button.scss) for the full list.
 
 ## Moving from the single packages
 For `@dmuy/toast` v3, `@dmuy/dialog` v2, `@dmuy/timepicker` v3 and `@dmuy/datepicker` v3:

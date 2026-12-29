@@ -1,0 +1,67 @@
+/// Material 3 state layer: a tint of the text color shown on hover, focus and press
+/// @param {Length} $inset Inset of the layer within the element
+/// @param {Number} $active Opacity on focus and press
+@mixin state-layer($inset: 0, $active: .12) {
+    &::after {
+        content: '';
+        position: absolute;
+        inset: $inset;
+        border-radius: inherit;
+        background-color: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .15s linear;
+    }
+
+    &:hover::after { opacity: .08; }
+    &:focus-visible::after,
+    &:active::after { opacity: $active; }
+}
+
+/// Layout of the button components. Include it in a single class, so that a page's classes can still change it.
+@mixin button-layout {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 40px;
+    margin: 0;
+    vertical-align: middle;
+
+    &[hidden] { display: none; }
+}
+
+/// Look of the button components that a page's own `button` and `a` styles could change
+@mixin button-reset {
+    font: 500 14px/20px Roboto, sans-serif;
+    letter-spacing: .1px;
+    text-decoration: none;
+    text-shadow: none;
+    text-transform: none;
+    white-space: nowrap;
+    opacity: 1;
+    outline: none;
+    overflow: visible;
+    appearance: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    // over the 1px border too
+    @include state-layer(-1px);
+
+    > svg {
+        display: block;
+        flex: none;
+
+        // icons drawn with strokes have `fill="none"`
+        &:not([fill]) { fill: currentColor; }
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+        cursor: default;
+
+        &::after { display: none; }
+    }
+}

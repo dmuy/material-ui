@@ -1,3 +1,5 @@
+@use '../shared/mixins' as *;
+
 // Material 3 motion: emphasized easing
 $ease: cubic-bezier(.2, 0, 0, 1);
 $ease-decelerate: cubic-bezier(.05, .7, .1, 1);
@@ -6,25 +8,6 @@ $ease-accelerate: cubic-bezier(.3, 0, .8, .15);
 $check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9 7 12.5l7.5-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
 // Material 3 elevation level 3
 $shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
-
-/// Material 3 state layer: a tint of the text color shown on hover, focus and press
-/// @param {String} $layer Pseudo-element that draws the layer
-@mixin state-layer($layer: '::after') {
-    &#{$layer} {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background-color: currentColor;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity .15s linear;
-    }
-
-    &:hover#{$layer} { opacity: .08; }
-    &:focus-visible#{$layer},
-    &:active#{$layer} { opacity: .12; }
-}
 
 /// Checkbox drawn on a label's `::before` (box) and `::after` (check mark)
 /// @param {String} $input Selector of the input, followed by the label
