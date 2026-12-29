@@ -14,6 +14,14 @@
         "typescript",
         "vue"
     ],
+    "homepage": "https://github.com/dmuy/material#readme",
+    "bugs": {
+        "url": "https://github.com/dmuy/material/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/dmuy/material.git"
+    },
     "license": "MIT",
     "author": {
         "name": "Dionlee Uy",
@@ -67,6 +75,9 @@
     "files": [
         "dist"
     ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build": "npm run clean && npm run build:js && npm run build:types && npm run build:css",
         "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
@@ -96,6 +107,7 @@
         "autoprefixer": "^10.7.1",
         "esbuild": "^0.28.2",
         "jsdom": "^31.1.0",
+        "lightningcss": "^1.33.0",
         "postcss": "^8.5.34",
         "postcss-cli": "^12.0.0",
         "rollup": "^4.70.2",

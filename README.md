@@ -22,6 +22,7 @@ import mdtoast from '@dmuy/material/toast'
 
 mdtoast('Hello!')
 ```
+If TypeScript reports the CSS imports (error TS2882), add `"types": ["vite/client"]` to your tsconfig with Vite, or `declare module '*.css'` in a `.d.ts` file.
 
 Without a bundler, `toast.global.js` adds a `mdtoast` global. The others work the same way: `dialog.global.js` adds `duDialog`, `timepicker.global.js` adds `mdtimepicker`, and `datepicker.global.js` adds `duDatepicker`:
 ```html

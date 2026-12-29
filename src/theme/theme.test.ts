@@ -1,3 +1,4 @@
+import { transform } from 'lightningcss'
 import { parse } from 'postcss'
 import { compile } from 'sass'
 import { describe, expect, it } from 'vitest'
@@ -54,4 +55,14 @@ describe.each(Object.keys(themes))('%s theme', name => {
             expect(contrast(themes[name][text][i], themes[name][surface][i])).toBeGreaterThanOrEqual(4.5)
         })
     })
+})
+
+// Vite's production build does this by default
+it.each(['theme', 'toast', 'dialog', 'timepicker', 'datepicker'])('%s.css keeps light-dark() when built for older browsers', name => {
+    const { css } = compile(`src/${name}/${name}.scss`),
+        { code } = transform({ filename: `${name}.css`, code: new TextEncoder().encode(css), minify: true, targets: { chrome: 111 << 16 } }),
+        built = new TextDecoder().decode(code)
+
+    expect(built).not.toContain('--lightningcss')
+    expect(built.split('light-dark(').length).toBe(css.split('light-dark(').length)
 })

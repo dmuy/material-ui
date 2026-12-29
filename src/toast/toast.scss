@@ -25,11 +25,14 @@ $types: (
     --mdt-radius: 4px;
     --mdt-offset: 24px;
 
-    @each $type, $colors in $types {
-        &.mdt--#{$type} {
-            --mdt-container: #{list.nth($colors, 1)};
-            --mdt-on-container: #{list.nth($colors, 2)};
-            --mdt-action: #{list.nth($colors, 3)};
+    // keeps build tools from replacing `light-dark()`, as in theme.scss
+    @supports (color: light-dark(#000, #fff)) {
+        @each $type, $colors in $types {
+            &.mdt--#{$type} {
+                --mdt-container: #{list.nth($colors, 1)};
+                --mdt-on-container: #{list.nth($colors, 2)};
+                --mdt-action: #{list.nth($colors, 3)};
+            }
         }
     }
 
