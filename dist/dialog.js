@@ -1,4 +1,4 @@
-/*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
 import { a as createElem, m as mergeOptions, f as applyDark, g as isPlainObject, d as trapTab } from './chunks/helpers.js';
 
 const BUTTONS = Object.freeze({

@@ -1,4 +1,4 @@
-/*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
 import { m as mergeOptions, f as applyDark } from './chunks/helpers.js';
 
 const DEFAULTS = Object.freeze({

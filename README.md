@@ -1,4 +1,4 @@
-# @dmuy/material
+# @dmuy/material-ui
 
 Material Design 3 components that work without a framework, with optional Vue 3 plugins. Written in TypeScript, with typings included and no runtime dependencies.
 
@@ -6,19 +6,19 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 
 | Component | Import |
 | --------- | ------ |
-| [Toast](#toast) | `@dmuy/material/toast` |
-| [Dialog](#dialog) | `@dmuy/material/dialog` |
-| [Time picker](#time-picker) | `@dmuy/material/timepicker` |
-| [Date picker](#date-picker) | `@dmuy/material/datepicker` |
+| [Toast](#toast) | `@dmuy/material-ui/toast` |
+| [Dialog](#dialog) | `@dmuy/material-ui/dialog` |
+| [Time picker](#time-picker) | `@dmuy/material-ui/timepicker` |
+| [Date picker](#date-picker) | `@dmuy/material-ui/datepicker` |
 
 ## Installation
 ```
-npm i @dmuy/material
+npm i @dmuy/material-ui
 ```
 ```javascript
-import '@dmuy/material/theme.css' // once, needed by every component
-import '@dmuy/material/toast.css'
-import mdtoast from '@dmuy/material/toast'
+import '@dmuy/material-ui/theme.css' // once, needed by every component
+import '@dmuy/material-ui/toast.css'
+import mdtoast from '@dmuy/material-ui/toast'
 
 mdtoast('Hello!')
 ```
@@ -116,13 +116,13 @@ mdtoast('Message archived', {
 ### Vue 3
 ```javascript
 import { createApp } from 'vue'
-import toast from '@dmuy/material/toast/vue'
+import toast from '@dmuy/material-ui/toast/vue'
 
 createApp(App).use(toast, { position: 'top center' }) // options become the defaults
 ```
 Use it as `this.$mdtoast()`, or in `<script setup>`:
 ```javascript
-import { useMdToast } from '@dmuy/material/toast/vue'
+import { useMdToast } from '@dmuy/material-ui/toast/vue'
 
 const mdtoast = useMdToast()
 ```
@@ -130,9 +130,9 @@ const mdtoast = useMdToast()
 ## Dialog
 Alerts, confirmations, and single or multiple selection lists.
 ```javascript
-import '@dmuy/material/theme.css'
-import '@dmuy/material/dialog.css'
-import duDialog from '@dmuy/material/dialog'
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/dialog.css'
+import duDialog from '@dmuy/material-ui/dialog'
 
 duDialog('Discard draft?', 'Your draft will be permanently deleted.', {
   buttons: 'OK_CANCEL',
@@ -204,7 +204,7 @@ See [src/dialog/dialog.scss](src/dialog/dialog.scss) for the full list.
 ### Vue 3
 ```javascript
 import { createApp } from 'vue'
-import dialog from '@dmuy/material/dialog/vue'
+import dialog from '@dmuy/material-ui/dialog/vue'
 
 createApp(App).use(dialog, { okText: 'Got it' }) // options become the defaults
 ```
@@ -213,9 +213,9 @@ Use it as `this.$duDialog()`, or `useDuDialog()` in `<script setup>`.
 ## Time picker
 Opens a clock dial when its input is clicked, or on Enter.
 ```javascript
-import '@dmuy/material/theme.css'
-import '@dmuy/material/timepicker.css'
-import mdtimepicker from '@dmuy/material/timepicker'
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/timepicker.css'
+import mdtimepicker from '@dmuy/material-ui/timepicker'
 
 mdtimepicker('#start', {
   minTime: '9:00 AM',
@@ -263,7 +263,7 @@ See [src/timepicker/timepicker.scss](src/timepicker/timepicker.scss) for the ful
 ### Vue 3
 ```javascript
 import { createApp } from 'vue'
-import timepicker from '@dmuy/material/timepicker/vue'
+import timepicker from '@dmuy/material-ui/timepicker/vue'
 
 createApp(App).use(timepicker, { is24hour: true }) // options become the defaults
 ```
@@ -276,9 +276,9 @@ The component and directive are also exported as `MdTimePicker` and `vMdTimePick
 ## Date picker
 Picks a date, a range, several dates, a month or a year. It opens when its input is clicked, or on Enter.
 ```javascript
-import '@dmuy/material/theme.css'
-import '@dmuy/material/datepicker.css'
-import duDatepicker from '@dmuy/material/datepicker'
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/datepicker.css'
+import duDatepicker from '@dmuy/material-ui/datepicker'
 
 duDatepicker('#due', {
   format: 'mmmm d, yyyy',
@@ -357,7 +357,7 @@ See [src/datepicker/datepicker.scss](src/datepicker/datepicker.scss) for the ful
 ### Vue 3
 ```javascript
 import { createApp } from 'vue'
-import datepicker from '@dmuy/material/datepicker/vue'
+import datepicker from '@dmuy/material-ui/datepicker/vue'
 
 createApp(App).use(datepicker, { format: 'dd/mm/yyyy' }) // options become the defaults
 ```
@@ -369,7 +369,7 @@ The component and directive are also exported as `DuDatepicker` and `vDuDatepick
 
 ## Moving from the single packages
 For `@dmuy/toast` v3, `@dmuy/dialog` v2, `@dmuy/timepicker` v3 and `@dmuy/datepicker` v3:
-* Import from `@dmuy/material/toast`, `/dialog`, `/timepicker` or `/datepicker`, and load `theme.css` before the component's CSS. The functions and options are the same, except for the points below.
+* Import from `@dmuy/material-ui/toast`, `/dialog`, `/timepicker` or `/datepicker`, and load `theme.css` before the component's CSS. The functions and options are the same, except for the points below.
 * `dark` is unset by default, which follows the page's `color-scheme`. It was `false`.
 * The CSS no longer loads Roboto.
 * There is no Vue 2 plugin and no CommonJS build. The single packages still have both.

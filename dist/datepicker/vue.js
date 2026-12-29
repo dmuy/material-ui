@@ -1,4 +1,4 @@
-/*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
 import { defineComponent, h } from 'vue';
 import duDatepicker from '../datepicker.js';
 import { w as withoutUndefined } from '../chunks/helpers.js';

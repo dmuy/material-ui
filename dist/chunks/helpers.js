@@ -1,4 +1,4 @@
-/*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.1.0 | (c) Dionlee Uy | MIT License */
 function applyDark(el, dark) {
   if (dark === null) el.style.removeProperty("color-scheme");
   else el.style.setProperty("color-scheme", dark === "auto" ? "light dark" : dark ? "dark" : "light");
