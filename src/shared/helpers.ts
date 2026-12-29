@@ -40,3 +40,36 @@ export function mergeOptions<T extends object>(...sources: (Partial<T> | null | 
 
     return result as T
 }
+
+/**
+ * Creates an HTML element
+ * @param tag HTML tag name
+ * @param attributes Attributes to set; `null` or `false` leaves an attribute out
+ * @param text Text content
+ */
+export function createElem<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    attributes?: Record<string, string | number | boolean | null | undefined> | null,
+    text?: string | number
+): HTMLElementTagNameMap[K] {
+    const el = document.createElement(tag)
+
+    if (attributes) setAttributes(el, attributes)
+    if (text !== undefined) el.textContent = String(text)
+
+    return el
+}
+
+/**
+ * Sets attributes on an element: `null`, `undefined` and `false` remove the attribute, `true` sets it empty
+ * @param el HTML element
+ * @param attrs Attributes to set
+ */
+export function setAttributes(el: Element, attrs: Record<string, string | number | boolean | null | undefined>): void {
+    Object.keys(attrs).forEach(name => {
+        const value = attrs[name]
+
+        if (value === null || value === undefined || value === false) el.removeAttribute(name)
+        else el.setAttribute(name, value === true ? '' : String(value))
+    })
+}

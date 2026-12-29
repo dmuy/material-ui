@@ -1,6 +1,7 @@
 /*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
 import { inject } from 'vue';
 import mdtoast from '../toast.js';
+import '../chunks/helpers.js';
 
 const mdtoastKey = /* @__PURE__ */ Symbol("mdtoast");
 function useMdToast() {

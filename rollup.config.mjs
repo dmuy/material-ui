@@ -8,21 +8,24 @@ const banner = `/*! ${pkg.name} v${pkg.version} | (c) ${pkg.author.name} | ${pkg
 // esbuild only transpiles; type checking and declarations are done by `tsc`
 const ts = () => esbuild({ target: 'es2017', tsconfig: './tsconfig.json' })
 
+// component folder: global name in the <script> tag build
+const components = { toast: 'mdtoast', dialog: 'duDialog' }
+
 export default [
     // ES modules; the Vue plugins share the core module instead of bundling their own copy
     {
-        input: {
-            toast: 'src/toast/index.ts',
-            'toast/vue': 'src/toast/vue.ts'
-        },
+        input: Object.fromEntries(Object.keys(components).flatMap(name => [
+            [name, `src/${name}/index.ts`],
+            [`${name}/vue`, `src/${name}/vue.ts`]
+        ])),
         external: ['vue'],
         output: { dir: 'dist', format: 'es', chunkFileNames: 'chunks/[name].js', banner },
         plugins: [ts()]
     },
     // <script> tag builds, one global per component
-    {
-        input: 'src/toast/global.ts',
-        output: { file: 'dist/toast.global.js', format: 'iife', name: 'mdtoast', exports: 'default', banner, plugins: [terser()] },
+    ...Object.entries(components).map(([name, global]) => ({
+        input: `src/${name}/global.ts`,
+        output: { file: `dist/${name}.global.js`, format: 'iife', name: global, exports: 'default', banner, plugins: [terser()] },
         plugins: [ts()]
-    }
+    }))
 ]

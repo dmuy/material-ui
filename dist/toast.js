@@ -1,25 +1,5 @@
 /*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
-function applyDark(el, dark) {
-  if (dark === null) el.style.removeProperty("color-scheme");
-  else el.style.setProperty("color-scheme", dark === "auto" ? "light dark" : dark ? "dark" : "light");
-}
-function isPlainObject(value) {
-  return Object.prototype.toString.call(value) === "[object Object]";
-}
-function mergeOptions(...sources) {
-  const result = {};
-  sources.forEach((source) => {
-    if (!source) return;
-    Object.keys(source).forEach((key) => {
-      const value = source[key];
-      if (value === void 0) return;
-      if (isPlainObject(value)) {
-        result[key] = mergeOptions(isPlainObject(result[key]) ? result[key] : {}, value);
-      } else result[key] = Array.isArray(value) ? value.slice() : value;
-    });
-  });
-  return result;
-}
+import { m as mergeOptions, a as applyDark } from './chunks/helpers.js';
 
 const DEFAULTS = Object.freeze({
   init: false,

@@ -7,6 +7,7 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 | Component | Import |
 | --------- | ------ |
 | [Toast](#toast) | `@dmuy/material/toast` |
+| [Dialog](#dialog) | `@dmuy/material/dialog` |
 
 ## Installation
 ```
@@ -20,7 +21,7 @@ import mdtoast from '@dmuy/material/toast'
 mdtoast('Hello!')
 ```
 
-Without a bundler, `toast.global.js` adds a `mdtoast` global:
+Without a bundler, `toast.global.js` adds a `mdtoast` global, and `dialog.global.js` adds `duDialog`:
 ```html
 <link rel="stylesheet" href="{path-to}/dist/theme.css">
 <link rel="stylesheet" href="{path-to}/dist/toast.css">
@@ -123,11 +124,101 @@ import { useMdToast } from '@dmuy/material/toast/vue'
 const mdtoast = useMdToast()
 ```
 
-### Moving from `@dmuy/toast` v3
-* Import from `@dmuy/material/toast`, and load `theme.css` before `toast.css`. The function and its options are the same.
+## Dialog
+Alerts, confirmations, and single or multiple selection lists.
+```javascript
+import '@dmuy/material/theme.css'
+import '@dmuy/material/dialog.css'
+import duDialog from '@dmuy/material/dialog'
+
+duDialog('Discard draft?', 'Your draft will be permanently deleted.', {
+  buttons: 'OK_CANCEL',
+  okText: 'Discard',
+  callbacks: {
+    okClick() {
+      this.setLoading(true)
+      discard().then(() => this.hide())
+    }
+  }
+})
+
+duDialog('Select a fruit', [{ id: 1, name: 'Apple' }, { id: 2, name: 'Mango' }], {
+  selection: true,
+  valueField: 'id',
+  textField: 'name',
+  callbacks: {
+    itemSelect(e, item) { console.log(this.value, item) } // 2, { id: 2, name: 'Mango' }
+  }
+})
+```
+The title can be `null`. The message is HTML; escape any user-provided text you put in it. Item text is shown as text. Group items with `{ group: 'Title', items: [...] }`.
+
+| Option | Default | Description |
+| ------ | ------- | ----------- |
+| id | `null` | `id` of the dialog element, for styling one dialog |
+| init | `false` | Create the dialog without showing it; call `show()` later |
+| dark | `null` | Dark mode: `true`, `false` or `'auto'` (follows the system). When not set, the dialog follows the page's `color-scheme`. |
+| theme | `null` | Theme of this dialog. When not set, it uses the page's theme. |
+| buttons | `'DEFAULT'` | `'NONE'`, `'DEFAULT'` (OK), `'OK_CANCEL'` or `'YES_NO_CANCEL'` |
+| okText, cancelText, yesText, noText | `'OK'`, `'Cancel'`, `'Yes'`, `'No'` | Button texts |
+| hideOnAction | `false` | Hide the dialog after a button's callback has run. A button without a callback always hides it. |
+| optOutCb | `false` | Show a "Don't show again" checkbox; its state is in `optOut` |
+| optOutText | `'Don\'t show again'` | Label of that checkbox |
+| selection | `false` | Selection dialog: the content is an array of items |
+| confirmSelect | `false` | Single selection: confirm with OK and Cancel |
+| multiple | `false` | Multiple selection |
+| minSelect, maxSelect | `1`, `null` | Number of items to select in multiple selection |
+| selectedValue | `null` | Selected value, or an array of values in multiple selection |
+| valueField, textField | `'value'`, `'item'` | Properties that hold an object item's value and text |
+| allowSearch | `false` | Show a search field in a selection dialog |
+| searchPlaceholder | `'Search'` | Placeholder of the search field |
+| callbacks | `null` | See below |
+
+| Callback | Called when |
+| -------- | ----------- |
+| `okClick(e)`, `cancelClick(e)`, `yesClick(e)`, `noClick(e)` | A button is clicked. It replaces hiding the dialog, unless `hideOnAction` is set. |
+| `itemSelect(e, item)` | An item is selected, or an array of items in multiple selection. `this.value` is the value or values. |
+| `itemRender(item)` | An item is drawn. Return its HTML. |
+| `onSearch(item, keyword)` | The search text changes. Return whether the item matches. |
+| `minRequired(min)`, `maxReached(max)` | Too few items are selected on OK, or the maximum is reached |
+| `optOutChanged(optOut)` | The "Don't show again" checkbox changes |
+
+In every callback except `itemSelect`, `this` is the dialog. It has `show()`, `hide()`, `isOpen` and `setLoading(loading, cancellable)`. `duDialog.defaults()` sets options for every dialog created afterwards.
+
+Focus moves into the dialog and back when it closes, and Tab stays inside. Escape cancels, or closes a dialog without buttons.
+
+### Styling
+```css
+.du-dialog {                /* or `#my-dialog`, with the `id` option */
+  --dlg-primary: #00639b;   /* buttons, radio buttons, checkboxes, progress */
+  --dlg-surface: #eef1f6;
+  --dlg-scrim: rgba(0, 0, 0, .32);
+  --dlg-radius: 28px;
+}
+```
+See [src/dialog/dialog.scss](src/dialog/dialog.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import dialog from '@dmuy/material/dialog/vue'
+
+createApp(App).use(dialog, { okText: 'Got it' }) // options become the defaults
+```
+Use it as `this.$duDialog()`, or `useDuDialog()` in `<script setup>`.
+
+## Moving from the single packages
+For `@dmuy/toast` v3 and `@dmuy/dialog` v2:
+* Import from `@dmuy/material/toast` or `@dmuy/material/dialog`, and load `theme.css` before the component's CSS. The functions and options are the same, except for the points below.
 * `dark` is unset by default, which follows the page's `color-scheme`. It was `false`.
-* Roboto is no longer loaded by the CSS.
-* There is no Vue 2 plugin and no CommonJS build. `@dmuy/toast` still has both.
+* The CSS no longer loads Roboto.
+* There is no Vue 2 plugin and no CommonJS build. The single packages still have both.
+
+Dialog only:
+* `theme` is unset by default, which follows the page's theme. It was `'blue'`; for that, use `<html data-md-theme="blue">`.
+* A custom theme is a `[data-md-theme='name']` rule that sets the `--md-*` colors.
+* Dark mode no longer adds the `dlg--dark` class. Use `light-dark()` in custom colors instead.
+* The dialog's `z-index` is 100000 instead of 999999, so toasts show above it.
 
 ## Development
 ```sh

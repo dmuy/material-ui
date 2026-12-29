@@ -1,0 +1,37 @@
+/*! @dmuy/material v0.1.0 | (c) Dionlee Uy | MIT License */
+function applyDark(el, dark) {
+  if (dark === null) el.style.removeProperty("color-scheme");
+  else el.style.setProperty("color-scheme", dark === "auto" ? "light dark" : dark ? "dark" : "light");
+}
+function isPlainObject(value) {
+  return Object.prototype.toString.call(value) === "[object Object]";
+}
+function mergeOptions(...sources) {
+  const result = {};
+  sources.forEach((source) => {
+    if (!source) return;
+    Object.keys(source).forEach((key) => {
+      const value = source[key];
+      if (value === void 0) return;
+      if (isPlainObject(value)) {
+        result[key] = mergeOptions(isPlainObject(result[key]) ? result[key] : {}, value);
+      } else result[key] = Array.isArray(value) ? value.slice() : value;
+    });
+  });
+  return result;
+}
+function createElem(tag, attributes, text) {
+  const el = document.createElement(tag);
+  if (attributes) setAttributes(el, attributes);
+  if (text !== void 0) el.textContent = String(text);
+  return el;
+}
+function setAttributes(el, attrs) {
+  Object.keys(attrs).forEach((name) => {
+    const value = attrs[name];
+    if (value === null || value === void 0 || value === false) el.removeAttribute(name);
+    else el.setAttribute(name, value === true ? "" : String(value));
+  });
+}
+
+export { applyDark as a, createElem as c, isPlainObject as i, mergeOptions as m };

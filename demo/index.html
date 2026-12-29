@@ -7,6 +7,7 @@
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
 	<link rel="stylesheet" href="../dist/theme.css">
 	<link rel="stylesheet" href="../dist/toast.css">
+	<link rel="stylesheet" href="../dist/dialog.css">
 	<style>
 		body {
 			margin: 0;
@@ -29,7 +30,7 @@
 			border-radius: 20px;
 			cursor: pointer;
 		}
-		label { display: inline-flex; align-items: center; gap: 8px; }
+		.row label, body > label { display: inline-flex; align-items: center; gap: 8px; }
 		select { height: 40px; padding: 0 8px; font: inherit; }
 	</style>
 </head>
@@ -76,7 +77,18 @@
 		</select>
 	</label>
 
+	<h2>Dialog</h2>
+	<div class="row" id="dialogs">
+		<button type="button" data-dialog="message">Message</button>
+		<button type="button" data-dialog="confirm">Confirm</button>
+		<button type="button" data-dialog="loading">Confirm with loading</button>
+		<button type="button" data-dialog="yesNoCancel">Yes / No / Cancel</button>
+		<button type="button" data-dialog="single">Single selection</button>
+		<button type="button" data-dialog="multiple">Multiple selection</button>
+	</div>
+
 	<script src="../dist/toast.global.js"></script>
+	<script src="../dist/dialog.global.js"></script>
 	<script>
 		const root = document.documentElement, $ = id => document.getElementById(id)
 
@@ -111,6 +123,65 @@
 			const show = toasts[e.target.dataset.toast]
 
 			if (show) show({ position: $('toast-position').value })
+		})
+
+		const fruits = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Blueberry', 'Cherry', 'Coconut', 'Dragonfruit', 'Durian', 'Fig', 'Grape', 'Guava', 'Kiwi', 'Lemon', 'Lime', 'Lychee', 'Mango', 'Orange', 'Papaya', 'Peach', 'Pear', 'Pineapple', 'Plum', 'Raspberry', 'Strawberry', 'Watermelon']
+		const groups = [
+			{ group: 'Red', items: ['Cherry', 'Raspberry', 'Strawberry'] },
+			{ group: 'Green', items: ['Avocado', 'Kiwi', 'Lime'] }
+		]
+		let fruit = null, picked = []
+
+		const dialogs = {
+			message: () => duDialog('Backup complete', 'All your files are up to date.'),
+			confirm: () => duDialog('Discard draft?', 'Your draft will be permanently deleted.', {
+				buttons: 'OK_CANCEL',
+				okText: 'Discard',
+				hideOnAction: true,
+				callbacks: { okClick: () => mdtoast('Draft discarded') }
+			}),
+			loading: () => duDialog(null, 'Empty the trash? This cannot be undone.', {
+				buttons: 'OK_CANCEL',
+				okText: 'Empty trash',
+				optOutCb: true,
+				callbacks: {
+					okClick() {
+						this.setLoading(true)
+						setTimeout(() => {
+							this.hide()
+							mdtoast('Trash emptied')
+						}, 2000)
+					}
+				}
+			}),
+			yesNoCancel: () => duDialog(null, 'You have unsaved changes. Save them?', { buttons: 'YES_NO_CANCEL', yesText: 'Save', noText: 'Discard' }),
+			single: () => duDialog('Select a fruit', fruits, {
+				selection: true,
+				confirmSelect: true,
+				allowSearch: true,
+				selectedValue: fruit,
+				callbacks: { itemSelect() { mdtoast(fruit = this.value) } }
+			}),
+			multiple: () => duDialog('Select up to 3 fruits', groups, {
+				selection: true,
+				multiple: true,
+				allowSearch: true,
+				maxSelect: 3,
+				selectedValue: picked,
+				callbacks: {
+					itemSelect() {
+						picked = this.value
+						mdtoast(picked.join(', '))
+					},
+					minRequired: () => mdtoast('Select at least one fruit')
+				}
+			})
+		}
+
+		$('dialogs').addEventListener('click', e => {
+			const show = dialogs[e.target.dataset.dialog]
+
+			if (show) show()
 		})
 	</script>
 </body>
