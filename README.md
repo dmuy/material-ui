@@ -48,7 +48,7 @@ The components use the Roboto font if the page has it. The CSS doesn't load it, 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
 ```
 
-The colors use CSS [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), and the menu, select and tooltip use the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), so browsers need to be from May 2024 or later (Chrome 123, Firefox 125, Safari 17.5).
+The colors use CSS [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), and the menu, select and tooltip use the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), so browsers need to be from July 2024 or later (Chrome 123, Firefox 128, Safari 17.5).
 
 ## Theme
 Pick a theme on the `<html>` element: `purple` (default, the Material 3 baseline), `blue`, `red`, `green`, `teal` or `indigo`.
@@ -882,6 +882,12 @@ Without a `value` it is indeterminate: it keeps moving. With reduced motion it f
 }
 ```
 See [src/progress/progress.scss](src/progress/progress.scss) for the full list. The linear one is as wide as its container. Set another `width` with a class.
+
+## Upgrading from 0.1
+The code stays the same, but the components follow the current Material 3 design and look different.
+
+* The time picker has a new layout, without the "Select time" title. `--mdtp-surface-highest` is now `--mdtp-surface-lowest`. `--mdtp-primary-container` and `--mdtp-on-primary-container` are gone: the active box uses `--mdtp-primary`, and AM/PM uses `--mdtp-period` and `--mdtp-on-period`.
+* The themes have more colors. In a custom theme, set the new ones too, or they stay purple. See [src/theme/theme.scss](src/theme/theme.scss) for the full list.
 
 ## Moving from the single packages
 For `@dmuy/toast` v3, `@dmuy/dialog` v2, `@dmuy/timepicker` v3 and `@dmuy/datepicker` v3:
