@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
 import { inject } from 'vue';
 import duDialog from '../dialog.js';
 import '../chunks/helpers.js';

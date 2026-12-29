@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
 import { i as isElement, m as mergeOptions, e as isElementList, s as setAttributes, f as applyDark } from './helpers.js';
 
 function componentFunction(name, selector, methods, defaults, create) {

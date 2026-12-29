@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
 import mdTooltip from '../tooltip.js';
 import '../chunks/component.js';
 import '../chunks/helpers.js';

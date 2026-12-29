@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
 import { defineComponent, withDirectives, h, vModelSelect } from 'vue';
 import mdSelect from '../select.js';
 import '../chunks/component.js';

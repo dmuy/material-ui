@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.2.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
 import { a as applyTheme } from './component.js';
 import { d as trapTab, h as tabStops, t as toggleClass, s as setAttributes } from './helpers.js';
 

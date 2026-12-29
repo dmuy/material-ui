@@ -1,6 +1,6 @@
 {
     "name": "@dmuy/material-ui",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Framework-free Material Design 3 components with optional Vue 3 plugins.",
     "keywords": [
         "material-design",
