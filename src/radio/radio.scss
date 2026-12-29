@@ -1,0 +1,57 @@
+@use '../shared/mixins' as *;
+
+// registered, so that the dot can grow; without support it just appears
+@property --md-radio-dot {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+.md-radio {
+    // override these to restyle the radio buttons
+    --radio-outline: var(--md-on-surface-variant);
+    --radio-selected: var(--md-primary);
+    --radio-focus: var(--md-primary);
+    --radio-disabled: var(--md-on-surface);
+
+    width: 20px;
+    height: 20px;
+    @include control-layout(14px);
+}
+
+// repeated to win over a page's own styles, such as `input[type='radio']:checked`
+.md-radio.md-radio.md-radio {
+    min-width: 20px;
+    min-height: 20px;
+    color: var(--radio-outline);
+    border-radius: 50%;
+    @include control-reset(-16px);
+
+    // The dot is a background in the same box as the ring, so it is always centered on it. As an element of its own
+    // it would be rounded to whole pixels separately, and be off-center on a screen scaled to 125%.
+    background: radial-gradient(circle, currentColor calc(var(--md-radio-dot) - .5px), transparent var(--md-radio-dot)) border-box;
+    transition: color .15s linear, --md-radio-dot .2s cubic-bezier(.2, 0, 0, 1);
+
+    &:checked {
+        --md-radio-dot: 5.25px;
+
+        color: var(--radio-selected);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--radio-focus);
+        outline-offset: 2px;
+    }
+
+    &:disabled { color: color-mix(in srgb, var(--radio-disabled) 38%, transparent); }
+
+    @include control-reduced-motion;
+
+    @media (forced-colors: active) {
+        --radio-outline: CanvasText;
+        --radio-selected: CanvasText;
+        --radio-focus: CanvasText;
+
+        &:disabled { color: GrayText; }
+    }
+}

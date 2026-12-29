@@ -68,6 +68,11 @@
         "./datepicker.css": "./dist/datepicker.css",
         "./button.css": "./dist/button.css",
         "./icon-button.css": "./dist/icon-button.css",
+        "./text-field.css": "./dist/text-field.css",
+        "./checkbox.css": "./dist/checkbox.css",
+        "./radio.css": "./dist/radio.css",
+        "./switch.css": "./dist/switch.css",
+        "./progress.css": "./dist/progress.css",
         "./dist/*": "./dist/*",
         "./package.json": "./package.json"
     },
@@ -85,7 +90,7 @@
         "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
         "build:js": "rollup --config rollup.config.mjs",
         "build:types": "tsc -p tsconfig.build.json",
-        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css src/datepicker/datepicker.scss:dist/datepicker.css src/button/button.scss:dist/button.css src/icon-button/icon-button.scss:dist/icon-button.css && postcss --no-map -u autoprefixer -r dist/*.css",
+        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css src/datepicker/datepicker.scss:dist/datepicker.css src/button/button.scss:dist/button.css src/icon-button/icon-button.scss:dist/icon-button.css src/text-field/text-field.scss:dist/text-field.css src/checkbox/checkbox.scss:dist/checkbox.css src/radio/radio.scss:dist/radio.css src/switch/switch.scss:dist/switch.css src/progress/progress.scss:dist/progress.css && postcss --no-map -u autoprefixer -r dist/*.css",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
         "prepublishOnly": "npm run typecheck && npm test && npm run build"

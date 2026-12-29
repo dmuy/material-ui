@@ -1,0 +1,111 @@
+@use '../shared/mixins' as *;
+
+// radius and center of the handle: registered, so that it can move; without support it jumps
+@property --md-switch-handle {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 8.25px;
+}
+
+@property --md-switch-position {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 16px;
+}
+
+.md-switch {
+    // override these to restyle the switches
+    --sw-container: var(--md-surface-container-highest);
+    --sw-outline: var(--md-outline);
+    // `outline` has less than 3:1 contrast on the tinted container in some dark themes
+    --sw-active-outline: var(--md-on-surface-variant);
+    --sw-selected: var(--md-primary);
+    --sw-on-selected: var(--md-on-primary);
+    --sw-focus: var(--md-primary);
+    --sw-disabled: var(--md-on-surface);
+    --sw-on-disabled: var(--md-surface-container-low);
+
+    width: 52px;
+    height: 32px;
+    @include control-layout(8px 0);
+}
+
+// repeated to win over a page's own styles, such as `input[type='checkbox']:checked`
+.md-switch.md-switch.md-switch {
+    --_handle: currentColor;
+
+    min-width: 52px;
+    min-height: 32px;
+    color: var(--sw-outline);
+    border-radius: 16px;
+    @include control-reset(-10px -6px);
+    // The handle is a background in the same box as the track, so it is always centered in it. As an element of its own
+    // it would be rounded to whole pixels separately, and be off-center on a screen scaled to 125%.
+    // It is 16px, 24px when on and 28px while pressed.
+    background: radial-gradient(circle at var(--md-switch-position) 50%, var(--_handle) calc(var(--md-switch-handle) - .5px), transparent var(--md-switch-handle)) border-box;
+    background-color: var(--sw-container);
+    transition: color .15s linear, background-color .15s linear, --md-switch-handle .2s cubic-bezier(.2, 0, 0, 1), --md-switch-position .2s cubic-bezier(.2, 0, 0, 1);
+
+    // the tint follows the handle
+    &::after {
+        mask-position: 0 50%;
+        transition: opacity .15s linear, mask-position .2s cubic-bezier(.2, 0, 0, 1);
+    }
+
+    &:is(:hover, :focus-visible, :active) { color: var(--sw-active-outline); }
+    &:active { --md-switch-handle: 14.25px; }
+
+    &:checked {
+        --_handle: var(--sw-on-selected);
+        --md-switch-position: 36px;
+
+        color: var(--sw-selected);
+        background-color: currentColor;
+
+        &:not(:active) { --md-switch-handle: 12.25px; }
+        &::after { mask-position: 100% 50%; }
+    }
+
+    // on is at the end of the line, so on the left in right-to-left pages
+    &:dir(rtl) { transform: scaleX(-1); }
+
+    &:focus-visible {
+        outline: 2px solid var(--sw-focus);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        color: color-mix(in srgb, var(--sw-disabled) 38%, transparent);
+        background-color: transparent;
+        border-color: color-mix(in srgb, var(--sw-disabled) 12%, transparent);
+
+        &:not(:checked) { --md-switch-handle: 8.25px; }
+
+        &:checked {
+            --_handle: var(--sw-on-disabled);
+            --md-switch-handle: 12.25px;
+
+            background-color: color-mix(in srgb, var(--sw-disabled) 12%, transparent);
+            border-color: transparent;
+        }
+    }
+
+    @include control-reduced-motion;
+
+    @media (forced-colors: active) {
+        --sw-container: Canvas;
+        --sw-outline: CanvasText;
+        --sw-active-outline: CanvasText;
+        --sw-selected: CanvasText;
+        --sw-on-selected: Canvas;
+        --sw-focus: CanvasText;
+        --sw-on-disabled: Canvas;
+
+        &:disabled {
+            color: GrayText;
+            border-color: GrayText;
+
+            &:checked { background-color: GrayText; }
+        }
+    }
+}

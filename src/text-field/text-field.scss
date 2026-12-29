@@ -1,0 +1,274 @@
+@use '../shared/mixins' as *;
+
+// width of the border's corner pieces: the gap for the label starts after the rounded corner
+$edge: max(12px, var(--tf-radius));
+
+.md-text-field {
+    // override these to restyle the text fields; without a modifier it is a filled text field
+    --tf-container: var(--md-surface-container-highest);
+    --tf-on-container: var(--md-on-surface);
+    --tf-label: var(--md-on-surface-variant);
+    --tf-outline: var(--md-on-surface-variant);
+    --tf-focus: var(--md-primary);
+    // `primary` itself has less than 4.5:1 contrast on the container in some light themes
+    --tf-focus-label: color-mix(in srgb, var(--tf-focus) 80%, var(--md-on-surface));
+    --tf-error: var(--md-error);
+    --tf-disabled: var(--md-on-surface);
+    --tf-radius: 4px;
+
+    display: inline-grid;
+    // the middle column is as wide as the label, which makes the gap in the outlined border
+    grid-template-columns: $edge minmax(0, auto) minmax($edge, 1fr);
+    align-content: start;
+    box-sizing: border-box;
+    width: 280px;
+    max-width: 100%;
+    margin: 0;
+    vertical-align: top;
+
+    &[hidden] { display: none; }
+
+    > textarea { resize: vertical; }
+
+    &--outlined {
+        --tf-outline: var(--md-outline);
+        --tf-focus-label: var(--tf-focus);
+
+        // room for the half of the label above the border, which a scrolling parent would cut off
+        padding-top: 8px;
+    }
+}
+
+// repeated to win over a page's own styles, such as `input[type='text']:focus`
+.md-text-field.md-text-field.md-text-field {
+    // current colors and border width, changed by the states below
+    --_container: var(--tf-container);
+    --_text: var(--tf-on-container);
+    --_label: var(--tf-label);
+    --_helper: var(--tf-label);
+    --_line: var(--tf-outline);
+    --_width: 1px;
+
+    // the filled container with its bottom line, or the start of the outlined border
+    &::before {
+        content: '';
+        grid-area: 1 / 1 / auto / -1;
+        box-sizing: border-box;
+        background: var(--_container);
+        border: 0 solid var(--_line);
+        border-bottom-width: var(--_width);
+        border-radius: var(--tf-radius) var(--tf-radius) 0 0;
+        pointer-events: none;
+        transition: background-color .15s linear;
+    }
+
+    > :is(input, textarea) {
+        grid-area: 1 / 1 / auto / -1;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        height: 56px;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+        padding: 22px calc($edge + 2px) 6px;
+        font: 400 16px/24px Roboto, sans-serif;
+        letter-spacing: .5px;
+        text-align: start;
+        text-shadow: none;
+        text-transform: none;
+        color: var(--_text);
+        caret-color: var(--_line);
+        background: none;
+        border: 2px solid transparent;
+        border-radius: 0;
+        box-shadow: none;
+        outline: none;
+        opacity: 1;
+        appearance: none;
+        transition: none;
+
+        &::placeholder {
+            color: var(--tf-label);
+            opacity: 1;
+        }
+
+        &:disabled {
+            // Safari has its own color and opacity for disabled text
+            -webkit-text-fill-color: var(--_text);
+
+            &::placeholder { -webkit-text-fill-color: var(--_text); }
+        }
+
+        // hides the browser's autofill background, whatever is behind the field
+        &:autofill {
+            -webkit-text-fill-color: var(--_text);
+            background-clip: text;
+        }
+    }
+
+    // the text scrolls inside the border, so a thick top border keeps it below the label
+    > textarea {
+        height: auto;
+        padding-top: 0;
+        border-top-width: 24px;
+    }
+
+    > label {
+        grid-area: 1 / 2;
+        align-self: start;
+        display: block;
+        box-sizing: border-box;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        margin: 0;
+        padding: 8px 4px 0;
+        font: 400 12px/16px Roboto, sans-serif;
+        letter-spacing: .4px;
+        text-align: start;
+        text-shadow: none;
+        text-transform: none;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--_label);
+        background: none;
+        border: 0 solid var(--_line);
+        opacity: 1;
+        overflow: hidden;
+        pointer-events: none;
+        transition: margin .15s, padding .15s, font-size .15s, line-height .15s;
+    }
+
+    // helper or error text
+    > p {
+        grid-column: 1 / -1;
+        margin: 4px 0 0;
+        padding: 0 16px;
+        font: 400 12px/16px Roboto, sans-serif;
+        letter-spacing: .4px;
+        text-align: start;
+        text-transform: none;
+        overflow-wrap: anywhere;
+        color: var(--_helper);
+    }
+
+    // The label rests on the line of an empty field. CSS can only tell that a field is empty by its placeholder,
+    // so a field without a label-only placeholder of one space keeps the label up.
+    &:has(> [placeholder=' ']:placeholder-shown:not(:focus):not(:autofill)) > label {
+        padding-top: 16px;
+        font-size: 16px;
+        line-height: 24px;
+        letter-spacing: .5px;
+    }
+
+    // The border has a gap without covering it with a background color: `::before` draws the start, `::after` the end,
+    // and the label the part in between, with a top border only while it rests.
+    &.md-text-field--outlined {
+        &::before,
+        &::after {
+            content: '';
+            box-sizing: border-box;
+            border: var(--_width) solid var(--_line);
+            pointer-events: none;
+        }
+
+        &::before {
+            grid-area: 1 / 1;
+            background: none;
+            border-inline-end: 0;
+            border-radius: 0;
+            border-start-start-radius: var(--tf-radius);
+            border-end-start-radius: var(--tf-radius);
+        }
+
+        &::after {
+            grid-area: 1 / 3;
+            border-inline-start: 0;
+            border-start-end-radius: var(--tf-radius);
+            border-end-end-radius: var(--tf-radius);
+        }
+
+        > :is(input, textarea) {
+            padding-block: 14px;
+        }
+
+        > textarea {
+            padding-top: 8px;
+            border-top-width: 8px;
+        }
+
+        > label {
+            align-self: stretch;
+            margin-top: -8px;
+            padding-top: 0;
+            border-bottom-width: var(--_width);
+        }
+
+        &:has(> [placeholder=' ']:placeholder-shown:not(:focus):not(:autofill)) > label {
+            margin-top: 0;
+            padding-top: 15px;
+            border-top-width: 1px;
+        }
+    }
+
+    // `:where()` keeps hover as specific as the states after it, which win
+    &:has(> :where(input, textarea):hover) {
+        --_container: color-mix(in srgb, var(--tf-on-container) 8%, var(--tf-container));
+        --_line: var(--tf-on-container);
+    }
+
+    &:has(> :focus) {
+        --_container: var(--tf-container);
+        --_label: var(--tf-focus-label);
+        --_line: var(--tf-focus);
+        --_width: 2px;
+    }
+
+    &:has(> [aria-invalid='true']) {
+        --_label: var(--tf-error);
+        --_helper: var(--tf-error);
+        --_line: var(--tf-error);
+
+        // stronger on the tint, where the error color itself has less than 4.5:1 contrast
+        &:has(> :where(input, textarea):hover:not(:focus)) {
+            --_label: color-mix(in srgb, var(--tf-error) 80%, var(--tf-on-container));
+            --_line: var(--_label);
+        }
+    }
+
+    &:has(> :disabled:disabled) {
+        --_container: color-mix(in srgb, var(--tf-disabled) 4%, transparent);
+        --_text: color-mix(in srgb, var(--tf-disabled) 38%, transparent);
+        --_label: var(--_text);
+        --_helper: var(--_text);
+        --_line: var(--_text);
+
+        &.md-text-field--outlined { --_line: color-mix(in srgb, var(--tf-disabled) 12%, transparent); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        > label { transition: none; }
+    }
+
+    @media (forced-colors: active) {
+        --tf-container: Canvas;
+        --tf-on-container: CanvasText;
+        --tf-label: CanvasText;
+        --tf-outline: CanvasText;
+        --tf-focus: CanvasText;
+        --tf-focus-label: CanvasText;
+        --tf-error: CanvasText;
+
+        // otherwise the transparent border of the input gets a color
+        forced-color-adjust: none;
+
+        &:has(> :disabled:disabled),
+        &.md-text-field--outlined:has(> :disabled:disabled) {
+            --_container: Canvas;
+            --_text: GrayText;
+            --_line: GrayText;
+        }
+    }
+}

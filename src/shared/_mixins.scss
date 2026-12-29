@@ -1,3 +1,6 @@
+// check mark of the checkboxes (18 × 18, centered)
+$check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9 7 12.5l7.5-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+
 /// Material 3 state layer: a tint of the text color shown on hover, focus and press
 /// @param {Length} $inset Inset of the layer within the element
 /// @param {Number} $active Opacity on focus and press
@@ -64,4 +67,62 @@
 
         &::after { display: none; }
     }
+}
+
+/// Layout of the checkbox, radio button and switch. Include it in a single class, so that a page's classes can still change it.
+/// @param {Length} $margin Space that makes the control 48px, so that the touch areas of two controls don't overlap
+@mixin control-layout($margin) {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    margin: $margin;
+    vertical-align: middle;
+
+    &[hidden] { display: none; }
+}
+
+/// No moving parts for people who prefer reduced motion. Include it after the transitions.
+@mixin control-reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &::before,
+        &::after { transition: none; }
+    }
+}
+
+/// Look of the checkbox, radio button and switch that a page's own `input` styles could change.
+/// The border and tint take the text color, so a state only has to set `color`.
+/// @param {Length} $touch Inset that makes the touch area 48px, from inside the 2px border
+@mixin control-reset($touch) {
+    box-sizing: border-box;
+    padding: 0;
+    background: none;
+    border: 2px solid currentColor;
+    box-shadow: none;
+    opacity: 1;
+    outline: none;
+    overflow: visible;
+    appearance: none;
+    cursor: pointer;
+    // a checked state is drawn with backgrounds, which browsers don't print by default
+    print-color-adjust: exact;
+    transition: color .15s linear, background-color .15s linear;
+    -webkit-tap-highlight-color: transparent;
+    @include state-layer($touch);
+
+    // the layer is also the touch area: a mask limits its tint to a 40px circle, but not the clicks
+    &::after {
+        border-radius: 0;
+        mask: radial-gradient(closest-side, #000 97%, transparent) center / 40px 40px no-repeat;
+        pointer-events: auto;
+    }
+
+    &:disabled {
+        cursor: default;
+
+        &::after { display: none; }
+    }
+
+    // the components set system colors themselves
+    @media (forced-colors: active) { forced-color-adjust: none; }
 }

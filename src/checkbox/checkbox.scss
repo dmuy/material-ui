@@ -1,0 +1,83 @@
+@use '../shared/mixins' as *;
+
+.md-checkbox {
+    // override these to restyle the checkboxes
+    --cb-outline: var(--md-on-surface-variant);
+    --cb-selected: var(--md-primary);
+    --cb-on-selected: var(--md-on-primary);
+    --cb-focus: var(--md-primary);
+    --cb-error: var(--md-error);
+    --cb-on-error: var(--md-on-error);
+    --cb-disabled: var(--md-on-surface);
+    --cb-on-disabled: var(--md-surface-container-low);
+    --cb-radius: 2px;
+
+    width: 18px;
+    height: 18px;
+    @include control-layout(15px);
+}
+
+// repeated to win over a page's own styles, such as `input[type='checkbox']:checked`
+.md-checkbox.md-checkbox.md-checkbox {
+    --_mark: var(--cb-on-selected);
+
+    min-width: 18px;
+    min-height: 18px;
+    color: var(--cb-outline);
+    border-radius: var(--cb-radius);
+    @include control-reset(-17px);
+
+    // check mark: a mask over the whole box, so it is centered on it exactly
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        background-color: var(--_mark);
+        mask: $check-mark center / 100% 100% no-repeat;
+        transform: scale(0);
+        transition: transform .15s cubic-bezier(.2, 0, 0, 1);
+    }
+
+    &:is(:checked, :indeterminate) {
+        color: var(--cb-selected);
+        background-color: currentColor;
+
+        &::before { transform: none; }
+    }
+
+    &:indeterminate::before { mask: linear-gradient(#000, #000) center / 10px 2px no-repeat; }
+
+    &[aria-invalid='true'] {
+        --_mark: var(--cb-on-error);
+
+        color: var(--cb-error);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--cb-focus);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        --_mark: var(--cb-on-disabled);
+
+        color: color-mix(in srgb, var(--cb-disabled) 38%, transparent);
+
+        // the background is under the border too
+        &:is(:checked, :indeterminate) { border-color: transparent; }
+    }
+
+    @include control-reduced-motion;
+
+    @media (forced-colors: active) {
+        --cb-outline: CanvasText;
+        --cb-selected: CanvasText;
+        --cb-on-selected: Canvas;
+        --cb-focus: CanvasText;
+        --cb-error: CanvasText;
+        --cb-on-error: Canvas;
+        --cb-on-disabled: Canvas;
+
+        &:disabled { color: GrayText; }
+    }
+}

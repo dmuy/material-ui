@@ -12,6 +12,11 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 | [Date picker](#date-picker) | `@dmuy/material-ui/datepicker` |
 | [Button](#button) | `@dmuy/material-ui/button.css` (CSS only) |
 | [Icon button](#icon-button) | `@dmuy/material-ui/icon-button.css` (CSS only) |
+| [Text field](#text-field) | `@dmuy/material-ui/text-field.css` (CSS only) |
+| [Checkbox](#checkbox) | `@dmuy/material-ui/checkbox.css` (CSS only) |
+| [Radio button](#radio-button) | `@dmuy/material-ui/radio.css` (CSS only) |
+| [Switch](#switch) | `@dmuy/material-ui/switch.css` (CSS only) |
+| [Progress indicator](#progress-indicator) | `@dmuy/material-ui/progress.css` (CSS only) |
 
 ## Installation
 ```
@@ -442,6 +447,161 @@ Add `aria-pressed` to make it a toggle. `"true"` shows the selected state. Chang
 }
 ```
 See [src/icon-button/icon-button.scss](src/icon-button/icon-button.scss) for the full list.
+
+## Text field
+CSS classes for a native `<input>` or `<textarea>`, without JavaScript. `v-model` works as usual.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/text-field.css'
+```
+```html
+<div class="md-text-field">
+  <label for="email">Email</label>
+  <input type="email" id="email" placeholder=" " aria-describedby="email-help">
+  <p id="email-help">We only use it to sign you in</p>
+</div>
+```
+| Class | Text field |
+| ----- | ---------- |
+| `md-text-field` | Filled |
+| `md-text-field md-text-field--outlined` | Outlined |
+
+Put the `<label>`, the `<input>` or `<textarea>`, and the optional `<p>` directly in the element with the class.
+
+**Always add a `placeholder`.** CSS needs it to see that the field is empty:
+* `placeholder=" "` (one space): the label rests in the empty field, and floats when the field has focus or a value.
+* `placeholder="name@example.com"`, or no `placeholder`: the label always floats.
+
+For a multi-line field, use a `<textarea>` and set its height with `rows`. A label that is too long for one line ends in "…".
+
+Show an error with `aria-invalid="true"`. It colors the border, the label and the text below. Link that text with `aria-describedby`, so that screen readers read it:
+```html
+<!-- Vue -->
+<div class="md-text-field md-text-field--outlined">
+  <label for="name">Name</label>
+  <input type="text" id="name" v-model="name" placeholder=" " :aria-invalid="!!error" aria-describedby="name-help">
+  <p id="name-help">{{ error || 'As shown on your passport' }}</p>
+</div>
+```
+Disable it with `disabled` on the input.
+
+### Styling
+```css
+.md-text-field {
+  --tf-container: #e6e0e9;  /* background */
+  --tf-focus: #00639b;      /* line, cursor and label with focus */
+  --tf-radius: 8px;
+}
+```
+See [src/text-field/text-field.scss](src/text-field/text-field.scss) for the full list. The field is 280px wide. Set another `width` or a `margin` with a class. Change colors with the properties, because the field is protected from a page's own `input` and `label` styles.
+
+## Checkbox
+A CSS class for a native checkbox, without JavaScript. `v-model` works as usual.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/checkbox.css'
+```
+```html
+<label><input type="checkbox" class="md-checkbox"> Remember me</label>
+```
+| State | How to set it |
+| ----- | ------------- |
+| Checked | `checked`, or `v-model` |
+| Indeterminate | `input.indeterminate = true` in JavaScript, or `:indeterminate="someSelected"` in Vue. HTML has no attribute for it. |
+| Error | `aria-invalid="true"` |
+| Disabled | `disabled` |
+
+The box is 18px, with a margin that makes room for the 48px touch area. Change the `margin` with a class, but keep the touch areas of two controls apart.
+
+### Styling
+```css
+.md-checkbox {
+  --cb-selected: #00639b;  /* checked box */
+  --cb-on-selected: #fff;  /* check mark */
+}
+```
+See [src/checkbox/checkbox.scss](src/checkbox/checkbox.scss) for the full list.
+
+## Radio button
+A CSS class for a native radio button, without JavaScript. `v-model` works as usual. Give the buttons of a group the same `name`, so that the arrow keys move between them.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/radio.css'
+```
+```html
+<fieldset>
+  <legend>Size</legend>
+  <label><input type="radio" class="md-radio" name="size" value="s" checked> Small</label>
+  <label><input type="radio" class="md-radio" name="size" value="l"> Large</label>
+</fieldset>
+```
+Select one with `checked` or `v-model`, and disable it with `disabled`. The circle is 20px, with a margin for the 48px touch area, like the [checkbox](#checkbox).
+
+### Styling
+```css
+.md-radio {
+  --radio-selected: #00639b;
+  --radio-outline: #49454f;  /* not selected */
+}
+```
+See [src/radio/radio.scss](src/radio/radio.scss) for the full list.
+
+## Switch
+A CSS class for a native checkbox, without JavaScript. `v-model` works as usual. `role="switch"` makes screen readers say "on" and "off".
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/switch.css'
+```
+```html
+<label><input type="checkbox" role="switch" class="md-switch"> Notifications</label>
+```
+Turn it on with `checked` or `v-model`, and disable it with `disabled`. It is 52px by 32px, with a margin above and below for the 48px touch area.
+
+### Styling
+```css
+.md-switch {
+  --sw-selected: #00639b;   /* track when on */
+  --sw-on-selected: #fff;   /* handle when on */
+  --sw-container: #e6e0e9;  /* track when off */
+  --sw-outline: #79747e;    /* border and handle when off */
+}
+```
+See [src/switch/switch.scss](src/switch/switch.scss) for the full list.
+
+## Progress indicator
+CSS classes for a native `<progress>`, without JavaScript. Name it with `aria-label`.
+```javascript
+import '@dmuy/material-ui/theme.css'
+import '@dmuy/material-ui/progress.css'
+```
+```html
+<progress class="md-progress" value=".4" aria-label="Uploading"></progress>
+<progress class="md-progress md-progress--circular" value=".4" style="--progress-value: .4" aria-label="Uploading"></progress>
+<progress class="md-progress" aria-label="Loading"></progress>
+```
+| Class | Progress indicator |
+| ----- | ------------------ |
+| `md-progress` | Linear |
+| `md-progress md-progress--circular` | Circular |
+
+Without a `value` it is indeterminate: it keeps moving. With reduced motion it fades in and out instead.
+
+**The circular one needs the value twice**, because CSS can't read `value` in every browser. Set `--progress-value` to the finished part, from 0 to 1. Without it the circle stays empty. Keep `value` too, for screen readers. With a `max`, divide by it:
+```html
+<!-- Vue -->
+<progress class="md-progress md-progress--circular" :value="done" :max="total" :style="{ '--progress-value': done / total }" aria-label="Uploading"></progress>
+```
+
+### Styling
+```css
+.md-progress {
+  --progress-indicator: #00639b;
+  --progress-track: #cde5ff;
+  --progress-thickness: 4px;
+  --progress-size: 48px;  /* diameter of the circular one */
+}
+```
+See [src/progress/progress.scss](src/progress/progress.scss) for the full list. The linear one is as wide as its container. Set another `width` with a class.
 
 ## Moving from the single packages
 For `@dmuy/toast` v3, `@dmuy/dialog` v2, `@dmuy/timepicker` v3 and `@dmuy/datepicker` v3:

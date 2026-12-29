@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<title>@dmuy/material-ui</title>
+	<title>@dmuy/material-ui demo</title>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
@@ -12,178 +12,700 @@
 	<link rel="stylesheet" href="../dist/datepicker.css">
 	<link rel="stylesheet" href="../dist/button.css">
 	<link rel="stylesheet" href="../dist/icon-button.css">
+	<link rel="stylesheet" href="../dist/text-field.css">
+	<link rel="stylesheet" href="../dist/checkbox.css">
+	<link rel="stylesheet" href="../dist/radio.css">
+	<link rel="stylesheet" href="../dist/switch.css">
+	<link rel="stylesheet" href="../dist/progress.css">
 	<style>
+		html { scroll-padding-top: 24px; }
 		body {
+			display: grid;
+			grid-template-columns: 248px minmax(0, 1fr);
 			margin: 0;
-			padding: 24px;
 			color: var(--md-on-surface);
 			background-color: light-dark(#fff, #141218);
 			font: 400 14px/20px Roboto, sans-serif;
 		}
-		h1 { font-weight: 400; font-size: 32px; line-height: 40px; margin: 0 0 24px; }
-		h2 { font-weight: 400; font-size: 24px; line-height: 32px; margin: 32px 0 16px; }
-		.row { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
-		button {
-			height: 40px;
-			padding: 0 24px;
-			color: var(--md-on-primary);
-			background-color: var(--md-primary);
-			font: 500 14px/20px Roboto, sans-serif;
-			letter-spacing: .1px;
-			border: none;
-			border-radius: 20px;
-			cursor: pointer;
+		code { font: 13px/20px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+		.demo-sidebar {
+			position: sticky;
+			top: 0;
+			align-self: start;
+			box-sizing: border-box;
+			height: 100vh;
+			padding: 24px 16px;
+			background-color: var(--md-surface-container-low);
+			overflow-y: auto;
 		}
-		.row label, body > label { display: inline-flex; align-items: center; gap: 8px; }
-		select, input[type='text'] { height: 40px; padding: 0 8px; box-sizing: border-box; font: inherit; }
+		.demo-sidebar h1 { margin: 0 12px 20px; font-size: 18px; font-weight: 500; line-height: 24px; }
+		.demo-settings { display: grid; gap: 12px; margin: 0 12px 16px; }
+		.demo-settings label { display: grid; gap: 4px; color: var(--md-on-surface-variant); font-size: 12px; line-height: 16px; }
+		.demo-select {
+			height: 40px;
+			padding: 0 8px;
+			color: var(--md-on-surface);
+			background-color: var(--md-surface-container-high);
+			font: 400 14px/20px Roboto, sans-serif;
+			border: 1px solid var(--md-outline);
+			border-radius: 4px;
+		}
+		.demo-sidebar nav h2 { margin: 16px 12px 4px; color: var(--md-on-surface-variant); font-size: 12px; font-weight: 500; line-height: 16px; }
+		.demo-sidebar ul { margin: 0; padding: 0; list-style: none; }
+		.demo-sidebar a { display: block; padding: 8px 12px; color: inherit; text-decoration: none; border-radius: 18px; }
+		.demo-sidebar a:hover { background-color: var(--md-surface-container-highest); }
+		.demo-sidebar a.demo-current { color: var(--md-on-secondary-container); background-color: var(--md-secondary-container); font-weight: 500; }
+		.demo-sidebar a:focus-visible, .demo-select:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+
+		main { box-sizing: border-box; width: 100%; max-width: 976px; padding: 40px 48px 96px; }
+		.demo-section + .demo-section { margin-top: 56px; }
+		.demo-section > h2 { margin: 0 0 4px; font-size: 28px; font-weight: 400; line-height: 36px; }
+		.demo-section > p { margin: 0 0 16px; color: var(--md-on-surface-variant); }
+		.demo-section > p > code:last-child { display: block; margin-top: 4px; }
+		.demo-panel { border: 1px solid var(--md-outline-variant); border-radius: 12px; }
+		.demo-row { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 16px 24px; }
+		.demo-row + .demo-row { border-top: 1px solid var(--md-outline-variant); }
+		.demo-row h3 { margin: 0; color: var(--md-on-surface-variant); font-size: 14px; font-weight: 400; line-height: 20px; }
+		.demo-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+		/* the filled field starts where the border of the outlined one next to it does */
+		.demo-items:has(> .md-text-field) { align-items: end; }
+		.demo-items:has(> .md-text-field > p) { align-items: start; }
+		.demo-items > .md-text-field:not(.md-text-field--outlined) { margin-top: 8px; }
+		.demo-items > .md-progress:not(.md-progress--circular) { flex: 1; max-width: 320px; margin-right: 16px; }
+		.demo-control { display: inline-flex; align-items: center; min-width: 136px; cursor: pointer; }
+		.demo-control:has(:disabled) { cursor: default; }
+		.demo-control > .md-checkbox, .demo-control > .md-radio { margin-left: 0; }
+		.demo-control > .md-switch { margin-right: 16px; }
+
+		@media (max-width: 839px) {
+			html { scroll-padding-top: 72px; }
+			body { display: block; }
+			.demo-sidebar { display: contents; }
+			.demo-sidebar h1 { margin: 20px 16px 16px; }
+			.demo-settings { grid-template-columns: 1fr 1fr; margin: 0 16px 16px; }
+			.demo-sidebar nav { position: sticky; top: 0; z-index: 2; display: flex; padding: 8px; background-color: var(--md-surface-container-low); overflow-x: auto; }
+			.demo-sidebar nav h2 { display: none; }
+			.demo-sidebar ul { display: flex; }
+			.demo-sidebar a { padding: 8px 12px; white-space: nowrap; }
+			.demo-sidebar a:focus-visible { outline-offset: -2px; }
+			main { padding: 24px 16px 64px; }
+			.demo-row { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+		}
 	</style>
 </head>
 <body>
-	<h1>@dmuy/material-ui</h1>
-	<div class="row">
-		<label>Theme
-			<select id="theme">
-				<option>purple</option>
-				<option>blue</option>
-				<option>red</option>
-				<option>green</option>
-				<option>teal</option>
-				<option>indigo</option>
-			</select>
-		</label>
-		<label>Color scheme
-			<select id="scheme">
-				<option value="light dark">System</option>
-				<option value="light">Light</option>
-				<option value="dark">Dark</option>
-			</select>
-		</label>
-	</div>
+	<svg style="display: none">
+		<symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></symbol>
+		<symbol id="icon-heart" viewBox="0 0 24 24"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></symbol>
+	</svg>
 
-	<h2>Toast</h2>
-	<div class="row" id="toasts">
-		<button type="button" data-toast="basic">Basic</button>
-		<button type="button" data-toast="action">With action</button>
-		<button type="button" data-toast="long">Long message</button>
-		<button type="button" data-toast="info">Info</button>
-		<button type="button" data-toast="error">Error</button>
-		<button type="button" data-toast="warning">Warning</button>
-		<button type="button" data-toast="success">Success</button>
-	</div>
-	<label>Position
-		<select id="toast-position">
-			<option>top left</option>
-			<option>top center</option>
-			<option>top right</option>
-			<option selected>bottom left</option>
-			<option>bottom center</option>
-			<option>bottom right</option>
-		</select>
-	</label>
+	<header class="demo-sidebar">
+		<h1>@dmuy/material-ui</h1>
+		<div class="demo-settings">
+			<label>Theme
+				<select id="theme" class="demo-select">
+					<option value="purple">Purple</option>
+					<option value="blue">Blue</option>
+					<option value="red">Red</option>
+					<option value="green">Green</option>
+					<option value="teal">Teal</option>
+					<option value="indigo">Indigo</option>
+				</select>
+			</label>
+			<label>Color scheme
+				<select id="scheme" class="demo-select">
+					<option value="light dark">System</option>
+					<option value="light">Light</option>
+					<option value="dark">Dark</option>
+				</select>
+			</label>
+		</div>
+		<nav aria-label="Components">
+			<h2>Buttons</h2>
+			<ul>
+				<li><a href="#button">Button</a></li>
+				<li><a href="#icon-button">Icon button</a></li>
+			</ul>
+			<h2>Input</h2>
+			<ul>
+				<li><a href="#text-field">Text field</a></li>
+				<li><a href="#checkbox">Checkbox</a></li>
+				<li><a href="#radio">Radio button</a></li>
+				<li><a href="#switch">Switch</a></li>
+			</ul>
+			<h2>Pickers</h2>
+			<ul>
+				<li><a href="#time-picker">Time picker</a></li>
+				<li><a href="#date-picker">Date picker</a></li>
+			</ul>
+			<h2>Feedback</h2>
+			<ul>
+				<li><a href="#toast">Toast</a></li>
+				<li><a href="#dialog">Dialog</a></li>
+				<li><a href="#progress">Progress indicator</a></li>
+			</ul>
+		</nav>
+	</header>
 
-	<h2>Dialog</h2>
-	<div class="row" id="dialogs">
-		<button type="button" data-dialog="message">Message</button>
-		<button type="button" data-dialog="confirm">Confirm</button>
-		<button type="button" data-dialog="loading">Confirm with loading</button>
-		<button type="button" data-dialog="yesNoCancel">Yes / No / Cancel</button>
-		<button type="button" data-dialog="single">Single selection</button>
-		<button type="button" data-dialog="multiple">Multiple selection</button>
-	</div>
+	<main>
+		<section id="button" class="demo-section">
+			<h2>Button</h2>
+			<p>CSS classes for a native button or link. <code>@dmuy/material-ui/button.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Default</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--filled">Filled</button>
+						<button type="button" class="md-button md-button--tonal">Tonal</button>
+						<button type="button" class="md-button md-button--outlined">Outlined</button>
+						<button type="button" class="md-button md-button--elevated">Elevated</button>
+						<button type="button" class="md-button">Text</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With an icon</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--filled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Filled</button>
+						<button type="button" class="md-button md-button--tonal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Tonal</button>
+						<button type="button" class="md-button md-button--outlined"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Outlined</button>
+						<button type="button" class="md-button md-button--elevated"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Elevated</button>
+						<button type="button" class="md-button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Text</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--filled" disabled>Filled</button>
+						<button type="button" class="md-button md-button--tonal" disabled>Tonal</button>
+						<button type="button" class="md-button md-button--outlined" disabled>Outlined</button>
+						<button type="button" class="md-button md-button--elevated" disabled>Elevated</button>
+						<button type="button" class="md-button" disabled>Text</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled, with an icon</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--filled" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Filled</button>
+						<button type="button" class="md-button md-button--tonal" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Tonal</button>
+						<button type="button" class="md-button md-button--outlined" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Outlined</button>
+						<button type="button" class="md-button md-button--elevated" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Elevated</button>
+						<button type="button" class="md-button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>Text</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Link</h3>
+					<div class="demo-items">
+						<a class="md-button md-button--filled" href="#button">Link</a>
+						<a class="md-button md-button--outlined" href="#button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg>With an icon</a>
+						<a class="md-button md-button--filled" role="link" aria-disabled="true">Disabled</a>
+					</div>
+				</div>
+			</div>
+		</section>
 
-	<h2>Time picker</h2>
-	<div class="row">
-		<label>12-hour <input type="text" id="time-12" value="2:30 PM"></label>
-		<label>24-hour <input type="text" id="time-24"></label>
-		<label>Office hours only <input type="text" id="time-office" data-mintime="9:00 AM" data-maxtime="5:00 PM"></label>
-	</div>
+		<section id="icon-button" class="demo-section">
+			<h2>Icon button</h2>
+			<p>Standard, filled, tonal and outlined. With <code>aria-pressed</code> they become toggles. <code>@dmuy/material-ui/icon-button.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Default</h3>
+					<div class="demo-items">
+						<button type="button" class="md-icon-button" aria-label="Standard"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--filled" aria-label="Filled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--tonal" aria-label="Tonal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--outlined" aria-label="Outlined"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-items">
+						<button type="button" class="md-icon-button" disabled aria-label="Standard, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--filled" disabled aria-label="Filled, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--tonal" disabled aria-label="Tonal, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--outlined" disabled aria-label="Outlined, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Toggle, off</h3>
+					<div class="demo-items" data-toggles>
+						<button type="button" class="md-icon-button" aria-pressed="false" aria-label="Standard toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="false" aria-label="Filled toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="false" aria-label="Tonal toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="false" aria-label="Outlined toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Toggle, on</h3>
+					<div class="demo-items" data-toggles>
+						<button type="button" class="md-icon-button" aria-pressed="true" aria-label="Standard toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="true" aria-label="Filled toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="true" aria-label="Tonal toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="true" aria-label="Outlined toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Toggle, off and disabled</h3>
+					<div class="demo-items">
+						<button type="button" class="md-icon-button" aria-pressed="false" disabled aria-label="Standard toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="false" disabled aria-label="Filled toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="false" disabled aria-label="Tonal toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="false" disabled aria-label="Outlined toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Toggle, on and disabled</h3>
+					<div class="demo-items">
+						<button type="button" class="md-icon-button" aria-pressed="true" disabled aria-label="Standard toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="true" disabled aria-label="Filled toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="true" disabled aria-label="Tonal toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+						<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="true" disabled aria-label="Outlined toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"/></svg></button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Link</h3>
+					<div class="demo-items">
+						<a class="md-icon-button" href="#icon-button" aria-label="Link"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></a>
+						<a class="md-icon-button md-icon-button--filled" role="link" aria-disabled="true" aria-label="Disabled link"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"/></svg></a>
+					</div>
+				</div>
+			</div>
+		</section>
 
-	<h2>Date picker</h2>
-	<div class="row">
-		<label>Date <input type="text" id="date"></label>
-		<label>Range <input type="text" id="date-range"></label>
-		<label>Several dates <input type="text" id="date-multiple"></label>
-		<label>Month <input type="text" id="date-month"></label>
-		<label>Below the input <input type="text" id="date-inline"></label>
-	</div>
+		<section id="text-field" class="demo-section">
+			<h2>Text field</h2>
+			<p>Filled and outlined, on a native input or textarea. <code>@dmuy/material-ui/text-field.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Empty</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-empty">Name</label>
+							<input type="text" id="filled-empty" placeholder=" ">
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-empty">Name</label>
+							<input type="text" id="outlined-empty" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With a value</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-value">Name</label>
+							<input type="text" id="filled-value" placeholder=" " value="Ada Lovelace">
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-value">Name</label>
+							<input type="text" id="outlined-value" placeholder=" " value="Ada Lovelace">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With a placeholder</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-placeholder">Email</label>
+							<input type="text" id="filled-placeholder" placeholder="name@example.com">
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-placeholder">Email</label>
+							<input type="text" id="outlined-placeholder" placeholder="name@example.com">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With helper text</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-help">Display name</label>
+							<input type="text" id="filled-help" placeholder=" " aria-describedby="filled-help-help">
+							<p id="filled-help-help">Shown on your public profile</p>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-help">Display name</label>
+							<input type="text" id="outlined-help" placeholder=" " aria-describedby="outlined-help-help">
+							<p id="outlined-help-help">Shown on your public profile</p>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Error</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-error">Email</label>
+							<input type="text" id="filled-error" placeholder=" " value="ada@" aria-invalid="true" aria-describedby="filled-error-help">
+							<p id="filled-error-help">Enter a full email address, such as name@example.com. This one has nothing after the @ sign.</p>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-error">Email</label>
+							<input type="text" id="outlined-error" placeholder=" " value="ada@" aria-invalid="true" aria-describedby="outlined-error-help">
+							<p id="outlined-error-help">Enter a full email address, such as name@example.com. This one has nothing after the @ sign.</p>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Error, empty</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-error-empty">Name</label>
+							<input type="text" id="filled-error-empty" placeholder=" " aria-invalid="true" aria-describedby="filled-error-empty-help">
+							<p id="filled-error-empty-help">Enter your name</p>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-error-empty">Name</label>
+							<input type="text" id="outlined-error-empty" placeholder=" " aria-invalid="true" aria-describedby="outlined-error-empty-help">
+							<p id="outlined-error-empty-help">Enter your name</p>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-disabled">Workspace</label>
+							<input type="text" id="filled-disabled" placeholder=" " disabled aria-describedby="filled-disabled-help">
+							<p id="filled-disabled-help">Only an owner can change this</p>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-disabled">Workspace</label>
+							<input type="text" id="outlined-disabled" placeholder=" " disabled aria-describedby="outlined-disabled-help">
+							<p id="outlined-disabled-help">Only an owner can change this</p>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled, with a value</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-disabled-value">Workspace</label>
+							<input type="text" id="filled-disabled-value" placeholder=" " value="Analytical Engine" disabled>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-disabled-value">Workspace</label>
+							<input type="text" id="outlined-disabled-value" placeholder=" " value="Analytical Engine" disabled>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long label</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-long">A long label that does not fit on one line of the field</label>
+							<input type="text" id="filled-long" placeholder=" ">
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-long">A long label that does not fit on one line of the field</label>
+							<input type="text" id="outlined-long" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Long label and value</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-long-value">A long label that does not fit on one line of the field</label>
+							<input type="text" id="filled-long-value" placeholder=" " value="A long value that does not fit on one line of the field">
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-long-value">A long label that does not fit on one line of the field</label>
+							<input type="text" id="outlined-long-value" placeholder=" " value="A long value that does not fit on one line of the field">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Multi-line</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-multi">Notes</label>
+							<textarea id="filled-multi" rows="3" placeholder=" "></textarea>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-multi">Notes</label>
+							<textarea id="outlined-multi" rows="3" placeholder=" "></textarea>
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Multi-line, scrolling</h3>
+					<div class="demo-items">
+						<div class="md-text-field">
+							<label for="filled-multi-value">Notes</label>
+							<textarea id="filled-multi-value" rows="3" placeholder=" ">The text scrolls below the label.
+It never runs through it.
+This is the third line.
+This is the fourth line.
+This is the fifth line.</textarea>
+						</div>
+						<div class="md-text-field md-text-field--outlined">
+							<label for="outlined-multi-value">Notes</label>
+							<textarea id="outlined-multi-value" rows="3" placeholder=" ">The text scrolls below the label.
+It never runs through it.
+This is the third line.
+This is the fourth line.
+This is the fifth line.</textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
 
-	<h2 id="button">Button</h2>
-	<div class="row">
-		<button type="button" class="md-button md-button--filled">Filled</button>
-		<button type="button" class="md-button md-button--tonal">Tonal</button>
-		<button type="button" class="md-button md-button--outlined">Outlined</button>
-		<button type="button" class="md-button md-button--elevated">Elevated</button>
-		<button type="button" class="md-button">Text</button>
-	</div>
-	<div class="row">
-		<button type="button" class="md-button md-button--filled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Filled</button>
-		<button type="button" class="md-button md-button--tonal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Tonal</button>
-		<button type="button" class="md-button md-button--outlined"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Outlined</button>
-		<button type="button" class="md-button md-button--elevated"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Elevated</button>
-		<button type="button" class="md-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Text</button>
-	</div>
-	<div class="row">
-		<button type="button" class="md-button md-button--filled" disabled>Filled</button>
-		<button type="button" class="md-button md-button--tonal" disabled>Tonal</button>
-		<button type="button" class="md-button md-button--outlined" disabled>Outlined</button>
-		<button type="button" class="md-button md-button--elevated" disabled>Elevated</button>
-		<button type="button" class="md-button" disabled>Text</button>
-	</div>
-	<div class="row">
-		<button type="button" class="md-button md-button--filled" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Filled</button>
-		<button type="button" class="md-button md-button--tonal" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Tonal</button>
-		<button type="button" class="md-button md-button--outlined" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Outlined</button>
-		<button type="button" class="md-button md-button--elevated" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Elevated</button>
-		<button type="button" class="md-button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Text</button>
-	</div>
-	<div class="row">
-		<a class="md-button md-button--filled" href="#button">Link</a>
-		<a class="md-button md-button--outlined" href="#button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>Link with icon</a>
-		<a class="md-button md-button--filled" role="link" aria-disabled="true">Disabled link</a>
-	</div>
+		<section id="checkbox" class="demo-section">
+			<h2>Checkbox</h2>
+			<p>A class for a native checkbox. <code>@dmuy/material-ui/checkbox.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Default</h3>
+					<div class="demo-items">
+						<label class="demo-control"><input type="checkbox" class="md-checkbox">Unchecked</label>
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" checked>Checked</label>
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" data-indeterminate>Indeterminate</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Error</h3>
+					<div class="demo-items">
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" aria-invalid="true">Unchecked</label>
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" aria-invalid="true" checked>Checked</label>
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" aria-invalid="true" data-indeterminate>Indeterminate</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-items">
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" disabled>Unchecked</label>
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" disabled checked>Checked</label>
+						<label class="demo-control"><input type="checkbox" class="md-checkbox" disabled data-indeterminate>Indeterminate</label>
+					</div>
+				</div>
+			</div>
+		</section>
 
-	<h2 id="icon-button">Icon button</h2>
-	<div class="row">
-		<button type="button" class="md-icon-button" aria-label="Standard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--filled" aria-label="Filled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--tonal" aria-label="Tonal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--outlined" aria-label="Outlined"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-	</div>
-	<div class="row">
-		<button type="button" class="md-icon-button" disabled aria-label="Standard, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--filled" disabled aria-label="Filled, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--tonal" disabled aria-label="Tonal, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--outlined" disabled aria-label="Outlined, disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></button>
-	</div>
-	<p>Toggles, click to switch</p>
-	<div class="row" data-toggles>
-		<button type="button" class="md-icon-button" aria-pressed="false" aria-label="Standard toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="false" aria-label="Filled toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="false" aria-label="Tonal toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="false" aria-label="Outlined toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-	</div>
-	<div class="row" data-toggles>
-		<button type="button" class="md-icon-button" aria-pressed="true" aria-label="Standard toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="true" aria-label="Filled toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="true" aria-label="Tonal toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="true" aria-label="Outlined toggle, first on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-	</div>
-	<div class="row">
-		<button type="button" class="md-icon-button" aria-pressed="false" disabled aria-label="Standard toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="false" disabled aria-label="Filled toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="false" disabled aria-label="Tonal toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="false" disabled aria-label="Outlined toggle, off and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-	</div>
-	<div class="row">
-		<button type="button" class="md-icon-button" aria-pressed="true" disabled aria-label="Standard toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--filled" aria-pressed="true" disabled aria-label="Filled toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--tonal" aria-pressed="true" disabled aria-label="Tonal toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-		<button type="button" class="md-icon-button md-icon-button--outlined" aria-pressed="true" disabled aria-label="Outlined toggle, on and disabled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6z"/></svg></button>
-	</div>
-	<div class="row">
-		<a class="md-icon-button" href="#icon-button" aria-label="Link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></a>
-		<a class="md-icon-button md-icon-button--filled" role="link" aria-disabled="true" aria-label="Disabled link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg></a>
-	</div>
+		<section id="radio" class="demo-section">
+			<h2>Radio button</h2>
+			<p>A class for a native radio button. The arrow keys move within a group. <code>@dmuy/material-ui/radio.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Default</h3>
+					<div class="demo-items" role="radiogroup" aria-label="Size">
+						<label class="demo-control"><input type="radio" class="md-radio" name="size" checked>Small</label>
+						<label class="demo-control"><input type="radio" class="md-radio" name="size">Medium</label>
+						<label class="demo-control"><input type="radio" class="md-radio" name="size">Large</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-items" role="radiogroup" aria-label="Size, disabled">
+						<label class="demo-control"><input type="radio" class="md-radio" name="size-disabled" disabled>Not selected</label>
+						<label class="demo-control"><input type="radio" class="md-radio" name="size-disabled" disabled checked>Selected</label>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="switch" class="demo-section">
+			<h2>Switch</h2>
+			<p>A class for a native checkbox with <code>role="switch"</code>. <code>@dmuy/material-ui/switch.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Default</h3>
+					<div class="demo-items">
+						<label class="demo-control"><input type="checkbox" role="switch" class="md-switch">Off</label>
+						<label class="demo-control"><input type="checkbox" role="switch" class="md-switch" checked>On</label>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Disabled</h3>
+					<div class="demo-items">
+						<label class="demo-control"><input type="checkbox" role="switch" class="md-switch" disabled>Off</label>
+						<label class="demo-control"><input type="checkbox" role="switch" class="md-switch" disabled checked>On</label>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="time-picker" class="demo-section">
+			<h2>Time picker</h2>
+			<p>A clock dial that opens from an input. <code>@dmuy/material-ui/timepicker</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>12-hour</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="time-12">Start time</label>
+							<input type="text" id="time-12" placeholder=" " value="2:30 PM">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>24-hour</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="time-24">Start time</label>
+							<input type="text" id="time-24" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With limits</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="time-office">Between 9 AM and 5 PM</label>
+							<input type="text" id="time-office" placeholder=" " data-mintime="9:00 AM" data-maxtime="5:00 PM">
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="date-picker" class="demo-section">
+			<h2>Date picker</h2>
+			<p>Picks a date, a range, several dates, a month or a year. <code>@dmuy/material-ui/datepicker</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Date</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="date">Due date</label>
+							<input type="text" id="date" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Range</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="date-range">Stay</label>
+							<input type="text" id="date-range" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Several dates</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="date-multiple">Days off</label>
+							<input type="text" id="date-multiple" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Month</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="date-month">Billing month</label>
+							<input type="text" id="date-month" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Below the input</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="date-inline">Birthday</label>
+							<input type="text" id="date-inline" placeholder=" ">
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="toast" class="demo-section">
+			<h2>Toast</h2>
+			<p>A short message at the edge of the screen. <code>@dmuy/material-ui/toast</code></p>
+			<div class="demo-panel" id="toasts">
+				<div class="demo-row">
+					<h3>Position</h3>
+					<div class="demo-items">
+						<select id="toast-position" class="demo-select" aria-label="Toast position">
+							<option value="top left">Top left</option>
+							<option value="top center">Top center</option>
+							<option value="top right">Top right</option>
+							<option value="bottom left" selected>Bottom left</option>
+							<option value="bottom center">Bottom center</option>
+							<option value="bottom right">Bottom right</option>
+						</select>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Message</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" data-toast="basic">Basic</button>
+						<button type="button" class="md-button md-button--tonal" data-toast="action">With an action</button>
+						<button type="button" class="md-button md-button--tonal" data-toast="long">Long message</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Type</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" data-toast="info">Info</button>
+						<button type="button" class="md-button md-button--tonal" data-toast="success">Success</button>
+						<button type="button" class="md-button md-button--tonal" data-toast="warning">Warning</button>
+						<button type="button" class="md-button md-button--tonal" data-toast="error">Error</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="dialog" class="demo-section">
+			<h2>Dialog</h2>
+			<p>Alerts, confirmations and selection lists. <code>@dmuy/material-ui/dialog</code></p>
+			<div class="demo-panel" id="dialogs">
+				<div class="demo-row">
+					<h3>Message</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" data-dialog="message">Message</button>
+						<button type="button" class="md-button md-button--tonal" data-dialog="confirm">Confirm</button>
+						<button type="button" class="md-button md-button--tonal" data-dialog="loading">Confirm with loading</button>
+						<button type="button" class="md-button md-button--tonal" data-dialog="yesNoCancel">Yes, no or cancel</button>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>Selection</h3>
+					<div class="demo-items">
+						<button type="button" class="md-button md-button--tonal" data-dialog="single">Single selection</button>
+						<button type="button" class="md-button md-button--tonal" data-dialog="multiple">Multiple selection</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="progress" class="demo-section">
+			<h2>Progress indicator</h2>
+			<p>Linear and circular, on a native <code>&lt;progress&gt;</code>. <code>@dmuy/material-ui/progress.css</code></p>
+			<div class="demo-panel">
+				<div class="demo-row">
+					<h3>Indeterminate</h3>
+					<div class="demo-items">
+						<progress class="md-progress" aria-label="Linear, indeterminate"></progress>
+						<progress class="md-progress md-progress--circular" aria-label="Circular, indeterminate"></progress>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>0%</h3>
+					<div class="demo-items">
+						<progress class="md-progress" value="0" aria-label="Linear, 0%"></progress>
+						<progress class="md-progress md-progress--circular" value="0" style="--progress-value: 0" aria-label="Circular, 0%"></progress>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>40%</h3>
+					<div class="demo-items">
+						<progress class="md-progress" value="0.4" aria-label="Linear, 40%"></progress>
+						<progress class="md-progress md-progress--circular" value="0.4" style="--progress-value: 0.4" aria-label="Circular, 40%"></progress>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>100%</h3>
+					<div class="demo-items">
+						<progress class="md-progress" value="1" aria-label="Linear, 100%"></progress>
+						<progress class="md-progress md-progress--circular" value="1" style="--progress-value: 1" aria-label="Circular, 100%"></progress>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
 
 	<script src="../dist/toast.global.js"></script>
 	<script src="../dist/dialog.global.js"></script>
@@ -200,6 +722,26 @@
 		$('theme').addEventListener('change', applyTheme)
 		$('scheme').addEventListener('change', applyTheme)
 		applyTheme()
+
+		// marks the section in view in the menu
+		const menu = [...document.querySelectorAll('nav a')], sections = menu.map(a => document.querySelector(a.hash))
+
+		function markCurrent() {
+			const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2,
+				current = atEnd ? sections.length - 1 : Math.max(0, sections.findLastIndex(s => s.getBoundingClientRect().top < innerHeight / 3))
+
+			menu.forEach((a, i) => {
+				a.classList.toggle('demo-current', i === current)
+				if (i !== current) return a.removeAttribute('aria-current')
+				a.setAttribute('aria-current', 'true')
+				// on small screens the menu is a row that scrolls sideways
+				a.closest('nav').scrollLeft = a.offsetLeft - 16
+			})
+		}
+
+		addEventListener('scroll', markCurrent, { passive: true })
+		addEventListener('resize', markCurrent)
+		markCurrent()
 
 		const toasts = {
 			basic: o => mdtoast('Photo saved to your library', o),
@@ -289,6 +831,9 @@
 
 			if (button) button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true')
 		}))
+
+		// only a script can set this state
+		document.querySelectorAll('[data-indeterminate]').forEach(input => input.indeterminate = true)
 
 		mdtimepicker('#time-12', { clearBtn: true, events: { timeChanged: data => mdtoast(data.value || 'Time cleared') } })
 		mdtimepicker('#time-24', { is24hour: true })
