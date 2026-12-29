@@ -38,6 +38,7 @@ const pairs = [
     ['primary', 'surface-container-high'],
     ['on-surface', 'surface-container-highest'],
     ['on-surface-variant', 'surface-container-high'],
+    ['on-surface-variant', 'surface-container-highest'],
     ['error', 'surface-container-high'],
     ['inverse-on-surface', 'inverse-surface'],
     ['inverse-primary', 'inverse-surface']

@@ -33,5 +33,16 @@ function setAttributes(el, attrs) {
     else el.setAttribute(name, value === true ? "" : String(value));
   });
 }
+function toggleClass(el, className, force) {
+  if (force) el.classList.add(className);
+  else el.classList.remove(className);
+}
+function withoutUndefined(obj) {
+  const result = {};
+  Object.keys(obj).forEach((key) => {
+    if (obj[key] !== void 0) result[key] = obj[key];
+  });
+  return result;
+}
 
-export { applyDark as a, createElem as c, isPlainObject as i, mergeOptions as m };
+export { applyDark as a, createElem as c, isPlainObject as i, mergeOptions as m, setAttributes as s, toggleClass as t, withoutUndefined as w };

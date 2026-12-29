@@ -73,3 +73,28 @@ export function setAttributes(el: Element, attrs: Record<string, string | number
         else el.setAttribute(name, value === true ? '' : String(value))
     })
 }
+
+/**
+ * Adds or removes a class
+ * @param el HTML element
+ * @param className Class name
+ * @param force `true` to add, `false` to remove
+ */
+export function toggleClass(el: Element, className: string, force: boolean): void {
+    if (force) el.classList.add(className)
+    else el.classList.remove(className)
+}
+
+/**
+ * Returns a copy of the object without its `undefined` properties
+ * @param obj Source object
+ */
+export function withoutUndefined<T extends object>(obj: T): Partial<T> {
+    const result: Partial<T> = {}
+
+    ;(Object.keys(obj) as Array<keyof T>).forEach(key => {
+        if (obj[key] !== undefined) result[key] = obj[key]
+    })
+
+    return result
+}

@@ -8,6 +8,7 @@ Based on the Material Design guidelines by Google. Not affiliated with or endors
 | --------- | ------ |
 | [Toast](#toast) | `@dmuy/material/toast` |
 | [Dialog](#dialog) | `@dmuy/material/dialog` |
+| [Time picker](#time-picker) | `@dmuy/material/timepicker` |
 
 ## Installation
 ```
@@ -21,7 +22,7 @@ import mdtoast from '@dmuy/material/toast'
 mdtoast('Hello!')
 ```
 
-Without a bundler, `toast.global.js` adds a `mdtoast` global, and `dialog.global.js` adds `duDialog`:
+Without a bundler, `toast.global.js` adds a `mdtoast` global. `dialog.global.js` adds `duDialog`, and `timepicker.global.js` adds `mdtimepicker`:
 ```html
 <link rel="stylesheet" href="{path-to}/dist/theme.css">
 <link rel="stylesheet" href="{path-to}/dist/toast.css">
@@ -207,17 +208,84 @@ createApp(App).use(dialog, { okText: 'Got it' }) // options become the defaults
 ```
 Use it as `this.$duDialog()`, or `useDuDialog()` in `<script setup>`.
 
+## Time picker
+Opens a clock dial when its input is clicked, or on Enter.
+```javascript
+import '@dmuy/material/theme.css'
+import '@dmuy/material/timepicker.css'
+import mdtimepicker from '@dmuy/material/timepicker'
+
+mdtimepicker('#start', {
+  minTime: '9:00 AM',
+  events: {
+    timeChanged(data) { console.log(data.value, data.time) } // 2:30 PM, 14:30:00.000
+  }
+})
+
+mdtimepicker('#start', 'setValue', '2:30 PM')
+```
+The first argument is a selector, an input, or a list of inputs. Without it, `mdtimepicker(options)` uses every `.mdtimepicker-input`.
+
+| Option | Default | Attribute on the input | Description |
+| ------ | ------- | ---------------------- | ----------- |
+| format | `'h:mm tt'` | | Format of the input value. It is `'hh:mm'` when `is24hour` is set. |
+| timeFormat | `'hh:mm:ss.000'` | | Format of `data.time` and the input's `data-time` attribute |
+| is24hour | `false` | | Use a 24-hour dial |
+| hourPadding | `false` | | Show `02:30 PM` instead of `2:30 PM` |
+| minTime, maxTime | | `data-mintime`, `data-maxtime` | Earliest and latest time, written in `format`, or `'now'` |
+| clearBtn | `false` | | Show a Clear button |
+| theme | `null` | `data-theme` | Theme of this picker. When not set, it uses the page's theme. |
+| dark | `null` | `data-dark` | Dark mode: `true`, `false` or `'auto'` (follows the system). When not set, the picker follows the page's `color-scheme`. |
+| events | | | `ready(picker)`, `timeChanged(data, picker)`, `shown(picker)` and `hidden(picker)` |
+
+An attribute overrides its option. In formats, `h` is the 12-hour hour, `hh` the 24-hour hour, `mm` minutes, `ss` seconds (always 00), and `t` or `tt` is am or AM.
+
+The input also gets a `change` event and a `timechanged` event with the data on `event.detail`. When the time is cleared, `data.time` is `null` and `data.value` is empty.
+
+Methods, called as `mdtimepicker(target, 'name', ...args)`: `show`, `hide`, `setValue`, `setMinTime`, `setMaxTime`, `setHour`, `setMinute`, `setPeriod`, `resetSelected` and `destroy`. Call `destroy` before removing the input from the page.
+
+`mdtimepicker.defaults()` sets options for every time picker created afterwards.
+
+### Styling
+```css
+.mdtp__wrapper {
+  --mdtp-primary: #00639b;            /* hand, selected digit, buttons */
+  --mdtp-primary-container: #cde5ff;  /* active hour or minute box */
+  --mdtp-period: #e6f0fa;             /* selected AM/PM */
+}
+```
+See [src/timepicker/timepicker.scss](src/timepicker/timepicker.scss) for the full list.
+
+### Vue 3
+```javascript
+import { createApp } from 'vue'
+import timepicker from '@dmuy/material/timepicker/vue'
+
+createApp(App).use(timepicker, { is24hour: true }) // options become the defaults
+```
+```html
+<mdtimepicker :options="{ clearBtn: true }" @timechanged="e => save(e.detail)" />
+<input v-mdtimepicker="{ is24hour: true }">
+```
+The component and directive are also exported as `MdTimePicker` and `vMdTimePicker`.
+
 ## Moving from the single packages
-For `@dmuy/toast` v3 and `@dmuy/dialog` v2:
-* Import from `@dmuy/material/toast` or `@dmuy/material/dialog`, and load `theme.css` before the component's CSS. The functions and options are the same, except for the points below.
+For `@dmuy/toast` v3, `@dmuy/dialog` v2 and `@dmuy/timepicker` v3:
+* Import from `@dmuy/material/toast`, `/dialog` or `/timepicker`, and load `theme.css` before the component's CSS. The functions and options are the same, except for the points below.
 * `dark` is unset by default, which follows the page's `color-scheme`. It was `false`.
 * The CSS no longer loads Roboto.
 * There is no Vue 2 plugin and no CommonJS build. The single packages still have both.
 
-Dialog only:
+Dialog and time picker:
 * `theme` is unset by default, which follows the page's theme. It was `'blue'`; for that, use `<html data-md-theme="blue">`.
 * A custom theme is a `[data-md-theme='name']` rule that sets the `--md-*` colors.
-* Dark mode no longer adds the `dlg--dark` class. Use `light-dark()` in custom colors instead.
+* Dark mode no longer adds the `dlg--dark` or `mdtp--dark` class. Use `light-dark()` in custom colors instead.
+
+Time picker only:
+* The `darkMode` option is now `dark`, and the `data-dark-mode` attribute is now `data-dark`.
+* `theme: 'dark'` is gone. Use `dark: true`.
+
+Dialog only:
 * The dialog's `z-index` is 100000 instead of 999999, so toasts show above it.
 
 ## Development

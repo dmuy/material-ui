@@ -27,3 +27,15 @@ export declare function createElem<K extends keyof HTMLElementTagNameMap>(tag: K
  * @param attrs Attributes to set
  */
 export declare function setAttributes(el: Element, attrs: Record<string, string | number | boolean | null | undefined>): void;
+/**
+ * Adds or removes a class
+ * @param el HTML element
+ * @param className Class name
+ * @param force `true` to add, `false` to remove
+ */
+export declare function toggleClass(el: Element, className: string, force: boolean): void;
+/**
+ * Returns a copy of the object without its `undefined` properties
+ * @param obj Source object
+ */
+export declare function withoutUndefined<T extends object>(obj: T): Partial<T>;

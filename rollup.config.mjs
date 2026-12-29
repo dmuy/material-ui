@@ -9,7 +9,7 @@ const banner = `/*! ${pkg.name} v${pkg.version} | (c) ${pkg.author.name} | ${pkg
 const ts = () => esbuild({ target: 'es2017', tsconfig: './tsconfig.json' })
 
 // component folder: global name in the <script> tag build
-const components = { toast: 'mdtoast', dialog: 'duDialog' }
+const components = { toast: 'mdtoast', dialog: 'duDialog', timepicker: 'mdtimepicker' }
 
 export default [
     // ES modules; the Vue plugins share the core module instead of bundling their own copy

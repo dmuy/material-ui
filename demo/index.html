@@ -8,6 +8,7 @@
 	<link rel="stylesheet" href="../dist/theme.css">
 	<link rel="stylesheet" href="../dist/toast.css">
 	<link rel="stylesheet" href="../dist/dialog.css">
+	<link rel="stylesheet" href="../dist/timepicker.css">
 	<style>
 		body {
 			margin: 0;
@@ -31,7 +32,7 @@
 			cursor: pointer;
 		}
 		.row label, body > label { display: inline-flex; align-items: center; gap: 8px; }
-		select { height: 40px; padding: 0 8px; font: inherit; }
+		select, input[type='text'] { height: 40px; padding: 0 8px; box-sizing: border-box; font: inherit; }
 	</style>
 </head>
 <body>
@@ -87,8 +88,16 @@
 		<button type="button" data-dialog="multiple">Multiple selection</button>
 	</div>
 
+	<h2>Time picker</h2>
+	<div class="row">
+		<label>12-hour <input type="text" id="time-12" value="2:30 PM"></label>
+		<label>24-hour <input type="text" id="time-24"></label>
+		<label>Office hours only <input type="text" id="time-office" data-mintime="9:00 AM" data-maxtime="5:00 PM"></label>
+	</div>
+
 	<script src="../dist/toast.global.js"></script>
 	<script src="../dist/dialog.global.js"></script>
+	<script src="../dist/timepicker.global.js"></script>
 	<script>
 		const root = document.documentElement, $ = id => document.getElementById(id)
 
@@ -183,6 +192,10 @@
 
 			if (show) show()
 		})
+
+		mdtimepicker('#time-12', { clearBtn: true, events: { timeChanged: data => mdtoast(data.value || 'Time cleared') } })
+		mdtimepicker('#time-24', { is24hour: true })
+		mdtimepicker('#time-office')
 	</script>
 </body>
 </html>

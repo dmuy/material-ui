@@ -8,6 +8,7 @@
         "components",
         "dialog",
         "snackbar",
+        "time-picker",
         "toast",
         "typescript",
         "vue"
@@ -38,6 +39,15 @@
             "default": "./dist/dialog/vue.js"
         },
         "./dialog.css": "./dist/dialog.css",
+        "./timepicker": {
+            "types": "./dist/types/timepicker/index.d.ts",
+            "default": "./dist/timepicker.js"
+        },
+        "./timepicker/vue": {
+            "types": "./dist/types/timepicker/vue.d.ts",
+            "default": "./dist/timepicker/vue.js"
+        },
+        "./timepicker.css": "./dist/timepicker.css",
         "./dist/*": "./dist/*",
         "./package.json": "./package.json"
     },
@@ -52,7 +62,7 @@
         "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
         "build:js": "rollup --config rollup.config.mjs",
         "build:types": "tsc -p tsconfig.build.json",
-        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css && postcss --no-map -u autoprefixer -r dist/*.css",
+        "build:css": "sass --no-source-map --style=compressed src/theme/theme.scss:dist/theme.css src/toast/toast.scss:dist/toast.css src/dialog/dialog.scss:dist/dialog.css src/timepicker/timepicker.scss:dist/timepicker.css && postcss --no-map -u autoprefixer -r dist/*.css",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
         "prepublishOnly": "npm run typecheck && npm test && npm run build"
