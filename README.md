@@ -255,6 +255,8 @@ The first argument is a selector, an input, or a list of inputs. Without it, `md
 | is24hour | `false` | | Use a 24-hour dial |
 | hourPadding | `false` | | Show `02:30 PM` instead of `2:30 PM` |
 | minTime, maxTime | | `data-mintime`, `data-maxtime` | Earliest and latest time, written in `format`, or `'now'` |
+| timeRanges | | | Parts of the day that can or can't be selected, see [Time ranges and intervals](#time-ranges-and-intervals) |
+| hourInterval, minuteInterval | `1` | | Steps between the hours and minutes that can be selected |
 | clearBtn | `false` | | Show a Clear button |
 | theme | `null` | `data-theme` | Theme of this picker. When not set, it uses the page's theme. |
 | dark | `null` | `data-dark` | Dark mode: `true`, `false` or `'auto'` (follows the system). When not set, the picker follows the page's `color-scheme`. |
@@ -264,11 +266,37 @@ An attribute overrides its option. In formats, `h` is the 12-hour hour, `hh` the
 
 The input also gets a `change` event and a `timechanged` event with the data on `event.detail`. When the time is cleared, `data.time` is `null` and `data.value` is empty.
 
-With the keyboard, Tab moves between the hour, minute, AM/PM and the buttons. In the hour or minute, Up and Down change it by 1, and Page Up and Page Down by 5; values outside the limits are skipped. Enter opens the picker, and Escape closes it without saving.
+With the keyboard, Tab moves between the hour, minute, AM/PM and the buttons. In the hour or minute, Up and Down change it by 1, and Page Up and Page Down by 5; disabled values are skipped. Enter opens the picker, and Escape closes it without saving.
 
-Methods, called as `mdtimepicker(target, 'name', ...args)`: `show`, `hide`, `setValue`, `setMinTime`, `setMaxTime`, `setHour`, `setMinute`, `setPeriod`, `resetSelected` and `destroy`. Call `destroy` before removing the input from the page.
+An empty input opens on the first time from now that can be selected. OK is greyed out while the selected time is disabled.
+
+Methods, called as `mdtimepicker(target, 'name', ...args)`: `show`, `hide`, `setValue`, `setMinTime`, `setMaxTime`, `setTimeRanges`, `setHourInterval`, `setMinuteInterval`, `setHour`, `setMinute`, `setPeriod`, `resetSelected` and `destroy`. Call `destroy` before removing the input from the page.
 
 `mdtimepicker.defaults()` sets options for every time picker created afterwards.
+
+### Time ranges and intervals
+```javascript
+mdtimepicker('#visit', {
+  minuteInterval: 5, // 9:00, 9:05, 9:10, ...
+  timeRanges: [
+    { from: '9:00 AM', to: '1:00 PM', enabled: true },
+    { from: '1:01 PM', to: '2:00 PM', enabled: false },
+    { from: '2:01 PM', to: '6:00 PM', enabled: true }
+  ]
+})
+```
+* Times are written in `format`, and both ends are part of the range. `enabled` is `true` when not set.
+* With an enabled range, every time outside the enabled ranges is disabled. With only disabled ranges, every other time stays enabled.
+* Where ranges overlap, the disabled one wins. `minTime` and `maxTime` still apply.
+* A range that ends before it starts runs past midnight.
+* Hours count from midnight: `hourInterval: 2` gives 12, 2, 4 and so on. Minutes count from the start of the hour.
+* A wrong time or interval throws an error.
+
+Change them later with the methods. The input keeps its value, even if it is no longer allowed:
+```javascript
+mdtimepicker('#visit', 'setTimeRanges', [{ from: '8:00 AM', to: '12:00 PM' }]) // replaces all ranges; null removes them
+mdtimepicker('#visit', 'setMinuteInterval', 15)
+```
 
 ### Styling
 ```css

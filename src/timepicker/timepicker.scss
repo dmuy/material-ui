@@ -283,6 +283,9 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
                     cursor: not-allowed;
                 }
 
+                // a press here goes to the clock face, which picks the nearest minute of the interval
+                &.digit--skipped { pointer-events: none; }
+
                 &.inner--digit {
                     width: 36%;
                     left: 14%;
@@ -350,6 +353,15 @@ $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84
             &.clear-btn {
                 margin-right: auto;
                 color: var(--mdtp-error);
+            }
+
+            &[aria-disabled='true'] {
+                color: color-mix(in srgb, var(--mdtp-on-surface) 38%, transparent);
+                cursor: default;
+
+                &::after { display: none; }
+
+                @media (forced-colors: active) { color: GrayText; }
             }
         }
     }

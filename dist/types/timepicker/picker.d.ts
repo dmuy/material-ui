@@ -1,6 +1,6 @@
 import { MDTP_DATA } from './vars.js';
 import { Time } from './time.js';
-import type { Period, TimePickerConfig, TimePickerView } from './types.js';
+import type { Period, TimePickerConfig, TimePickerView, TimeRange } from './types.js';
 /** Input element that holds a time picker instance */
 export interface PickerHost extends HTMLInputElement {
     [MDTP_DATA]?: MDTimePicker;
@@ -25,6 +25,12 @@ export declare class MDTimePicker {
     minTime?: string | null;
     /** Maximum time constraint */
     maxTime?: string | null;
+    /** Hours between selectable hours */
+    hourInterval: number;
+    /** Minutes between selectable minutes */
+    minuteInterval: number;
+    /** Time ranges in minutes since midnight */
+    private ranges;
     /** Time picker elements */
     readonly timepicker: {
         overlay: HTMLDivElement;
@@ -106,6 +112,21 @@ export declare class MDTimePicker {
      */
     setMaxTime(time: string | null | undefined): void;
     /**
+     * Sets the enabled and disabled time ranges, replacing the current ones
+     * @param ranges Time ranges (in `format`), or `null` to remove
+     */
+    setTimeRanges(ranges: TimeRange[] | null | undefined): void;
+    /**
+     * Sets the hours between selectable hours
+     * @param interval Whole number of at least 1
+     */
+    setHourInterval(interval: number): void;
+    /**
+     * Sets the minutes between selectable minutes
+     * @param interval Whole number of at least 1
+     */
+    setMinuteInterval(interval: number): void;
+    /**
      * Determines if the given time is disabled
      * @param hour Hour value
      * @param minute Minute value
@@ -127,6 +148,10 @@ export declare class MDTimePicker {
      * Returns the current client (system) time
      */
     getSystemTime(): Time;
+    /**
+     * Returns the time an empty input opens with: the first selectable time from now on, continuing past midnight
+     */
+    private getDefaultTime;
     /**
      * Parses the given time string into a Time object
      * @param time Time value
@@ -150,7 +175,11 @@ export declare class MDTimePicker {
      */
     private setup;
     /**
-     * Sets the disabled digits of the clock
+     * Greys out OK while the selected time is disabled; it stays focusable, as the last stop of the focus trap
+     */
+    private updateOk;
+    /**
+     * Sets the disabled digits of the clock, and the OK button
      * @param view View name
      */
     private setDisabled;
@@ -168,7 +197,7 @@ export declare class MDTimePicker {
      */
     private bindTimeBox;
     /**
-     * Moves the hour or minute shown, past disabled values and around the end
+     * Moves the hour or minute shown around the dial; from a disabled value it goes on to the next enabled one
      * @param step Amount to add
      */
     private step;

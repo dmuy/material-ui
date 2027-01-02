@@ -81,6 +81,35 @@ describe('time picker keyboard', () => {
         expect(picker.selected.minute).toBe(0)
     })
 
+    it('moves by the interval, also from a value outside it', () => {
+        const picker = setup('10:03 AM', { minuteInterval: 5, hourInterval: 2 }), { hour, minute } = picker.timepicker.timeHolder
+        const minuteAfter = (from: number, key: string) => {
+            picker.setMinute(from)
+            press(key)
+
+            return picker.selected.minute
+        }
+
+        minute.focus()
+        expect([minuteAfter(3, 'ArrowUp'), minuteAfter(3, 'ArrowDown')]).toEqual([5, 0])
+        expect([minuteAfter(3, 'PageUp'), minuteAfter(3, 'PageDown')]).toEqual([10, 55])
+        expect([minuteAfter(55, 'ArrowUp'), minuteAfter(0, 'PageDown')]).toEqual([0, 55])
+
+        hour.focus()
+        press('ArrowUp')
+        expect(picker.selected.hour).toBe(12)
+    })
+
+    it('keeps a greyed out OK in the Tab order', () => {
+        const picker = setup('10:03 AM', { minuteInterval: 5 }), ok = picker.timepicker.clockHolder.buttonsHolder.btnOk
+
+        expect(ok.getAttribute('aria-disabled')).toBe('true')
+        press('Tab', { shiftKey: true })
+        expect(document.activeElement).toBe(ok)
+        press('Tab')
+        expect(document.activeElement).toBe(picker.timepicker.timeHolder.hour)
+    })
+
     it('keeps Tab within the picker', () => {
         const picker = setup('10:00 AM'), { timeHolder, clockHolder } = picker.timepicker, ok = clockHolder.buttonsHolder.btnOk
 

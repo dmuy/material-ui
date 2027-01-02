@@ -1710,6 +1710,24 @@ This is the fifth line.</textarea>
 						</div>
 					</div>
 				</div>
+				<div class="demo-row">
+					<h3>5-minute steps</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="time-steps">Start time</label>
+							<input type="text" id="time-steps" placeholder=" ">
+						</div>
+					</div>
+				</div>
+				<div class="demo-row">
+					<h3>With a lunch break</h3>
+					<div class="demo-items">
+						<div class="md-text-field md-text-field--outlined">
+							<label for="time-lunch">9 AM to 6 PM, closed 1 to 2 PM</label>
+							<input type="text" id="time-lunch" placeholder=" ">
+						</div>
+					</div>
+				</div>
 			</div>
 		</section>
 
@@ -2287,6 +2305,14 @@ This is the fifth line.</textarea>
 		mdtimepicker('#time-12', { clearBtn: true, events: { timeChanged: data => mdtoast(data.value || 'Time cleared') } })
 		mdtimepicker('#time-24', { is24hour: true })
 		mdtimepicker('#time-office')
+		mdtimepicker('#time-steps', { minuteInterval: 5 })
+		mdtimepicker('#time-lunch', {
+			timeRanges: [
+				{ from: '9:00 AM', to: '1:00 PM', enabled: true },
+				{ from: '1:01 PM', to: '2:00 PM', enabled: false },
+				{ from: '2:01 PM', to: '6:00 PM', enabled: true }
+			]
+		})
 
 		duDatepicker('#date', { format: 'mmmm d, yyyy', clearBtn: true, todayBtn: true, events: { dateChanged: data => mdtoast(data.date || 'Date cleared') } })
 		duDatepicker('#date-range', { range: true, rangeDelim: ' – ' })

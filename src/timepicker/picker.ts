@@ -2,7 +2,7 @@ import { MDTP_DATA, HOUR_START_DEG, HOUR_DEG_INCR, MIN_START_DEG, MIN_DEG_INCR, 
 import { applyPickerTheme, createButton, createElem, setAttributes, toggleClass, trapTab } from '../shared/helpers.js'
 import { pad, triggerChange } from './helpers.js'
 import { Time, parseTime } from './time.js'
-import type { Period, TimeChangedData, TimePickerConfig, TimePickerEvents, TimePickerView } from './types.js'
+import type { Period, TimeChangedData, TimePickerConfig, TimePickerEvents, TimePickerView, TimeRange } from './types.js'
 
 /** Input element that holds a time picker instance */
 export interface PickerHost extends HTMLInputElement {
@@ -38,6 +38,12 @@ export class MDTimePicker {
     minTime?: string | null
     /** Maximum time constraint */
     maxTime?: string | null
+    /** Hours between selectable hours */
+    hourInterval = 1
+    /** Minutes between selectable minutes */
+    minuteInterval = 1
+    /** Time ranges in minutes since midnight */
+    private ranges: Array<{ from: number, to: number, enabled: boolean }> = []
     /** Time picker elements */
     readonly timepicker = {
         overlay: createElem('div', { class: 'mdtimepicker hidden' }),
@@ -100,6 +106,11 @@ export class MDTimePicker {
 
         this.input = el
         this.config = config
+        // these throw on invalid values, so run them before changing the input
+        this.setTimeRanges(config.timeRanges)
+        this.setHourInterval(config.hourInterval)
+        this.setMinuteInterval(config.minuteInterval)
+
         this.wasReadOnly = el.readOnly
         this.input.readOnly = true
         this.input.setAttribute('aria-haspopup', 'dialog')
@@ -131,7 +142,8 @@ export class MDTimePicker {
             // the input may have been disabled while the picker was open
             if (this.isInputDisabled()) return this.hide()
 
-            if (this.isDisabled(selected.getHour(), selected.getMinutes(), false)) return
+            // with a `'now'` limit the time may have become disabled since OK was last updated
+            if (this.isDisabled(selected.getHour(), selected.getMinutes(), false)) return this.updateOk()
 
             this.setValue(selected)
 
@@ -161,7 +173,7 @@ export class MDTimePicker {
         const initial = this.input.value !== '' ? this.parseTime(this.input.value) : null
 
         if (initial && initial.isValid()) this.setValue(initial)
-        else this.time = this.getSystemTime()
+        else this.time = this.getDefaultTime()
 
         this.resetSelected()
         this.switchView(this.activeView)
@@ -189,6 +201,7 @@ export class MDTimePicker {
             setSelected(div, Number(div.dataset.hour) === selectedH)
         })
         this.moveHand()
+        this.updateOk()
     }
 
     /**
@@ -208,6 +221,7 @@ export class MDTimePicker {
             setSelected(div, Number(div.dataset.minute) === value)
         })
         this.moveHand()
+        this.updateOk()
     }
 
     /**
@@ -257,13 +271,59 @@ export class MDTimePicker {
      * Sets the minimum time constraint
      * @param time Minimum time (in `format`), `'now'`, or `null` to remove
      */
-    setMinTime(time: string | null | undefined): void { this.minTime = time }
+    setMinTime(time: string | null | undefined): void {
+        this.minTime = time
+        this.setDisabled(this.activeView)
+    }
 
     /**
      * Sets the maximum time constraint
      * @param time Maximum time (in `format`), `'now'`, or `null` to remove
      */
-    setMaxTime(time: string | null | undefined): void { this.maxTime = time }
+    setMaxTime(time: string | null | undefined): void {
+        this.maxTime = time
+        this.setDisabled(this.activeView)
+    }
+
+    /**
+     * Sets the enabled and disabled time ranges, replacing the current ones
+     * @param ranges Time ranges (in `format`), or `null` to remove
+     */
+    setTimeRanges(ranges: TimeRange[] | null | undefined): void {
+        const toMinutes = (value: string): number => {
+            const time = this.parseTime(value)
+
+            if (!time.isValid()) throw new Error(`Invalid time in timeRanges: ${value}`)
+
+            return time.hour * 60 + time.minute
+        }
+
+        this.ranges = (ranges || []).map(({ from, to, enabled = true }) =>
+            ({ from: toMinutes(from), to: toMinutes(to), enabled }))
+        this.setDisabled(this.activeView)
+    }
+
+    /**
+     * Sets the hours between selectable hours
+     * @param interval Whole number of at least 1
+     */
+    setHourInterval(interval: number): void {
+        if (!Number.isInteger(interval) || interval < 1) throw new Error('hourInterval must be a whole number of at least 1.')
+
+        this.hourInterval = interval
+        this.setDisabled(this.activeView)
+    }
+
+    /**
+     * Sets the minutes between selectable minutes
+     * @param interval Whole number of at least 1
+     */
+    setMinuteInterval(interval: number): void {
+        if (!Number.isInteger(interval) || interval < 1) throw new Error('minuteInterval must be a whole number of at least 1.')
+
+        this.minuteInterval = interval
+        this.setDisabled(this.activeView)
+    }
 
     /**
      * Determines if the given time is disabled
@@ -272,24 +332,38 @@ export class MDTimePicker {
      * @param renderMode `true` if called upon rendering; `false` otherwise
      */
     isDisabled(hour: number, minute: number, renderMode: boolean): boolean {
-        const now = new Date(),
-            time = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute, 0, 0),
-            hourView = this.activeView === 'hours'
+        const { hourInterval, minuteInterval } = this
 
-        const toDate = (constraint: string | null | undefined): Date | null => {
+        // an hour digit is disabled only if none of its minutes can be selected
+        if (renderMode && this.activeView === 'hours') {
+            for (let m = 0; m < 60; m += minuteInterval) {
+                if (!this.isDisabled(hour, m, false)) return false
+            }
+
+            return true
+        }
+
+        if (hour % hourInterval !== 0 || minute % minuteInterval !== 0) return true
+
+        const time = hour * 60 + minute
+
+        const toMinutes = (constraint: string | null | undefined): number | null => {
             if (!constraint) return null
 
             const t = constraint === 'now' ? this.getSystemTime() : this.parseTime(constraint)
 
-            if (!t.isValid()) return null
-
-            return new Date(now.getFullYear(), now.getMonth(), now.getDate(),
-                t.getHour(), hourView && renderMode ? 0 : t.getMinutes(), 0, 0)
+            return t.isValid() ? t.hour * 60 + t.minute : null
         }
 
-        const min = toDate(this.minTime), max = toDate(this.maxTime)
+        const min = toMinutes(this.minTime), max = toMinutes(this.maxTime)
 
-        return (min !== null && time < min) || (max !== null && time > max)
+        if ((min !== null && time < min) || (max !== null && time > max)) return true
+
+        const matches = this.ranges.filter(({ from, to }) =>
+            from <= to ? time >= from && time <= to : time >= from || time <= to)
+
+        return matches.some(range => !range.enabled)
+            || (matches.length === 0 && this.ranges.some(range => range.enabled))
     }
 
     /**
@@ -321,6 +395,22 @@ export class MDTimePicker {
     }
 
     /**
+     * Returns the time an empty input opens with: the first selectable time from now on, continuing past midnight
+     */
+    private getDefaultTime(): Time {
+        const now = this.getSystemTime()
+
+        for (let i = 0; i < 1440; i++) {
+            const minutes = (now.hour * 60 + now.minute + i) % 1440,
+                time = new Time(Math.floor(minutes / 60), minutes % 60)
+
+            if (!this.isDisabled(time.hour, time.minute, false)) return time
+        }
+
+        return now
+    }
+
+    /**
      * Parses the given time string into a Time object
      * @param time Time value
      * @param format Time format; defaults to the `format` configuration
@@ -335,7 +425,7 @@ export class MDTimePicker {
     show(): void {
         if (this.isInputDisabled()) return
 
-        if (this.input.value === '') this.time = this.getSystemTime()
+        if (this.input.value === '') this.time = this.getDefaultTime()
 
         this.resetSelected()
 
@@ -485,7 +575,15 @@ export class MDTimePicker {
     }
 
     /**
-     * Sets the disabled digits of the clock
+     * Greys out OK while the selected time is disabled; it stays focusable, as the last stop of the focus trap
+     */
+    private updateOk(): void {
+        this.timepicker.clockHolder.buttonsHolder.btnOk.setAttribute('aria-disabled',
+            String(this.isDisabled(this.selected.hour, this.selected.minute, false)))
+    }
+
+    /**
+     * Sets the disabled digits of the clock, and the OK button
      * @param view View name
      */
     private setDisabled(view: TimePickerView): void {
@@ -501,11 +599,14 @@ export class MDTimePicker {
             })
         } else {
             clock.minutes.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(minute => {
-                const disabled = this.isDisabled(this.selected.getHour(), Number(minute.dataset.minute), true)
+                const value = Number(minute.dataset.minute)
 
-                setDigitDisabled(minute, disabled)
+                toggleClass(minute, 'digit--skipped', value % this.minuteInterval !== 0)
+                setDigitDisabled(minute, this.isDisabled(this.selected.getHour(), value, true))
             })
         }
+
+        this.updateOk()
     }
 
     /**
@@ -579,7 +680,7 @@ export class MDTimePicker {
     }
 
     /**
-     * Moves the hour or minute shown, past disabled values and around the end
+     * Moves the hour or minute shown around the dial; from a disabled value it goes on to the next enabled one
      * @param step Amount to add
      */
     private step(step: number): void {
@@ -588,8 +689,8 @@ export class MDTimePicker {
             count = hours ? 24 : 60,
             current = hours ? selected.hour : selected.minute
 
-        for (let i = 1; i < count; i++) {
-            const value = (((current + step * i) % count) + count) % count
+        for (let i = 0; i < count; i++) {
+            const value = (((current + step + Math.sign(step) * i) % count) + count) % count
 
             if (hours ? this.isDisabled(value, 0, true) : this.isDisabled(selected.hour, value, true)) continue
 
@@ -699,7 +800,9 @@ export class MDTimePicker {
             if (this.isDisabled(hour, 0, true)) return
             if (hour !== this.selected.hour) this.setHour(hour)
         } else {
-            const minute = Math.round(angle / MIN_DEG_INCR) % 60
+            const interval = this.minuteInterval,
+                nearest = Math.round(angle / MIN_DEG_INCR / interval) * interval,
+                minute = nearest < 60 ? nearest : 0
 
             if (this.isDisabled(this.selected.getHour(), minute, true)) return
             if (minute !== this.selected.minute) this.setMinute(minute)
