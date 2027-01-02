@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.4.0 | (c) Dionlee Uy | MIT License */
 import { defineComponent, h, Teleport } from 'vue';
 import mdSideSheet from '../side-sheet.js';
 import '../chunks/component.js';

@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.4.0 | (c) Dionlee Uy | MIT License */
 import { c as componentFunction } from './chunks/component.js';
 import { s as setAttributes } from './chunks/helpers.js';
 

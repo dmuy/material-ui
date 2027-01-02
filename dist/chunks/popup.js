@@ -1,4 +1,4 @@
-/*! @dmuy/material-ui v0.3.0 | (c) Dionlee Uy | MIT License */
+/*! @dmuy/material-ui v0.4.0 | (c) Dionlee Uy | MIT License */
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
